@@ -242,7 +242,7 @@ export function MobileNavigation({
             <Button asChild variant="coral" className="w-full">
               <Link href={cta.href} onClick={() => handleOpenChange(false)}>
                 <span>{cta.label}</span>
-                <SignatureArrowIcon className="h-4 w-4" />
+                <SignatureArrowIcon className="h-4.5 w-4.5" />
               </Link>
             </Button>
           </div>

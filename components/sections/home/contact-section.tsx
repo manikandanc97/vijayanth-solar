@@ -132,7 +132,7 @@ export function ContactSection({ content }: ContactSectionProps) {
                     >
                       <WhatsAppIcon className="h-5 w-5" />
                       <span>{content.directWhatsappLabel}</span>
-                      <SignatureArrowIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
+                      <SignatureArrowIcon className="h-4.5 w-4.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
                     </a>
                   </Button>
                 ) : (
@@ -141,7 +141,9 @@ export function ContactSection({ content }: ContactSectionProps) {
                     disabled
                     aria-describedby="whatsapp-unavailable-note"
                     leadingIcon={<WhatsAppIcon className="h-5 w-5" />}
-                    trailingIcon={<SignatureArrowIcon className="h-4 w-4" />}
+                    trailingIcon={
+                      <SignatureArrowIcon className="h-4.5 w-4.5" />
+                    }
                     className="w-full disabled:border-forest/50 disabled:text-forest disabled:opacity-100 sm:w-auto"
                   >
                     {content.directWhatsappLabel}

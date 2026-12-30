@@ -1,3 +1,4 @@
+import { Mail } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SignatureArrowIcon } from "@/components/icons/signature-arrow-icon";
@@ -54,7 +55,10 @@ export default function NotFound() {
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg">
-              <Link href="/#contact">Get in Touch</Link>
+              <Link href="/#contact">
+                <Mail className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
+                <span>Get in Touch</span>
+              </Link>
             </Button>
           </div>
 

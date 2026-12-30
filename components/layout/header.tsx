@@ -28,7 +28,7 @@ export async function Header() {
           <Button asChild variant="coral">
             <Link href={headerCta.href}>
               <span>{headerCta.label}</span>
-              <SignatureArrowIcon className="h-4 w-4" />
+              <SignatureArrowIcon className="h-4.5 w-4.5" />
             </Link>
           </Button>
         </div>

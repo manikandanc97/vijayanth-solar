@@ -37,15 +37,64 @@ export const buttonVariants = cva(
   },
 );
 
-export interface ButtonProps
+export type ButtonVariant = NonNullable<
+  VariantProps<typeof buttonVariants>["variant"]
+>;
+export type ButtonSize = NonNullable<
+  VariantProps<typeof buttonVariants>["size"]
+>;
+
+interface ButtonBaseProps
   extends
-    ComponentPropsWithoutRef<"button">,
+    Omit<ComponentPropsWithoutRef<"button">, "color">,
     VariantProps<typeof buttonVariants> {
-  asChild?: boolean;
   loading?: boolean;
+}
+
+type ButtonRequiredIconProps =
+  | {
+      leadingIcon: ReactNode;
+      trailingIcon?: ReactNode;
+    }
+  | {
+      leadingIcon?: ReactNode;
+      trailingIcon: ReactNode;
+    };
+
+type StandardButtonProps = ButtonBaseProps &
+  ButtonRequiredIconProps & {
+    asChild?: false;
+    variant?: Exclude<ButtonVariant, "link">;
+    size?: Exclude<ButtonSize, "icon">;
+  };
+
+type LinkButtonProps = ButtonBaseProps & {
+  asChild?: false;
+  variant: "link";
+  size?: Exclude<ButtonSize, "icon">;
   leadingIcon?: ReactNode;
   trailingIcon?: ReactNode;
-}
+};
+
+type IconOnlyButtonProps = ButtonBaseProps & {
+  asChild?: false;
+  size: "icon";
+  "aria-label": string;
+  leadingIcon?: ReactNode;
+  trailingIcon?: ReactNode;
+};
+
+type AsChildButtonProps = ButtonBaseProps & {
+  asChild: true;
+  leadingIcon?: never;
+  trailingIcon?: never;
+};
+
+export type ButtonProps =
+  | StandardButtonProps
+  | LinkButtonProps
+  | IconOnlyButtonProps
+  | AsChildButtonProps;
 
 export function Button({
   asChild = false,
@@ -71,6 +120,8 @@ export function Button({
     );
   }
 
+  const isIconOnly = size === "icon";
+
   return (
     <button
       type={type}
@@ -82,13 +133,19 @@ export function Button({
       {loading ? (
         <Loader2 className="h-5 w-5 shrink-0 animate-spin" aria-hidden="true" />
       ) : leadingIcon ? (
-        <span className="inline-flex shrink-0 items-center" aria-hidden="true">
+        <span
+          className="inline-flex shrink-0 items-center justify-center text-current"
+          aria-hidden="true"
+        >
           {leadingIcon}
         </span>
       ) : null}
-      {children}
+      {isIconOnly && loading ? null : children}
       {!loading && trailingIcon ? (
-        <span className="inline-flex shrink-0 items-center" aria-hidden="true">
+        <span
+          className="inline-flex shrink-0 items-center justify-center text-current"
+          aria-hidden="true"
+        >
           {trailingIcon}
         </span>
       ) : null}

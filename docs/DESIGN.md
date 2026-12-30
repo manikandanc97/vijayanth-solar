@@ -83,10 +83,22 @@ Applied consistently across desktop (`components/layout/desktop-navigation.tsx`)
 - **No layout shift:** Each label reserves `font-semibold` width via an `aria-hidden` inline-grid spacer (`col-start-1 row-start-1`), and the underline is `absolute`.
 - **No decorative clutter:** No extra icons, dots, pills, or background highlights on navigation states.
 
-## 6. Buttons
+## 6. Buttons & Permanent Button Icon Standard
 
-Standard height `h-button` (`48px`), `rounded-button` (`8px`), `px-6`, `text-button`, icon size `18–20px`, gap `10px`.
+Standard height `h-button` (`48px`), `rounded-button` (`8px`), `px-6`, `text-button`, icon size `18–20px` (`h-4.5 w-4.5` or `h-5 w-5`), text-to-icon gap `8–12px` (`gap-2.5` default).
 Variants: `coral` (default — `#FF7867` bg, `#F26655` hover, `#174D35` `coral-foreground` text/icon), `coral-accessible` (optional AA alternative — `#B53D2F` bg, `#9E3327` hover), `outline`, `outline-light`, `forest`, `light`, `link`, plus `IconButton` for icon-only actions with required `aria-label`.
+
+### Mandatory Button Icon Rules
+
+- **Meaningful icon required:** Every actionable `<Button>` (non-`link`, non-`asChild`) enforces `leadingIcon` or `trailingIcon` at the TypeScript level. `<Button asChild>` links must include a matching icon element (checked by `npm run check:design`). Standard navigation text links and purely decorative elements are exempt.
+- **Purpose-matched selection:** Never reuse the same arrow icon for every button.
+  - `SignatureArrowIcon`: Directional/navigation CTA actions only.
+  - `SolarPanelIcon`, `WindTurbineIcon`, `PowerEnergyIcon`, `TransmissionTowerIcon`: Corresponding renewable energy actions.
+  - `WhatsAppIcon` and recognizable communication/social brand icons: Messaging and social actions.
+  - `lucide-react` utility icons (e.g. `Mail`, `Send`, `LayoutGrid`, `ArrowUp`): Contextual utility actions.
+- **Visual consistency:** `18–20px` icon size, `8–12px` gap, consistent optical weight/alignment, inherit `currentColor`. No emojis, random icons, or mixed visual styles.
+- **Semantic colors:** Coral buttons use Forest Green (`#174D35`) text and icons; all other variants preserve their semantic foreground colors.
+- **Loading & accessibility:** Loading states (`loading={true}`) replace action icons with a spinning `Loader2` icon. Icon-only buttons (`IconButton` / `size="icon"`) require an explicit `aria-label`.
 
 ## 7. Custom Renewable Energy Icon System
 

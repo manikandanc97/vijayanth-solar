@@ -33,13 +33,15 @@ Ensure every shared component is single-responsibility, strictly typed, accessib
 
 - No `any` types.
 - No nested `<button>` inside `<a>` or `<a>` inside `<button>`.
-- Navigation actions use `<Link>` (or `<Button asChild><Link .../></Button>`).
+- Navigation actions use `<Link>` (or `<Button asChild><Link .../></Button>` with a matching icon).
+- **Permanent Button Icon Standard:** Every actionable button requires a meaningful, purpose-matched icon (`18–20px`, `8–12px` gap, `currentColor`). Reuse custom renewable energy icons (`SignatureArrowIcon` directional-only; `SolarPanelIcon`, `WindTurbineIcon`, `PowerEnergyIcon`, `TransmissionTowerIcon` energy actions; `WhatsAppIcon` brand icon; `lucide-react` utilities). No emojis, repeated arrows, or mixed styles. Loading states replace action icons with a spinner; icon-only buttons require `aria-label`.
 
 ## Validation Checklist
 
 - [ ] Component has a single, clear responsibility.
 - [ ] Zero arbitrary Tailwind values or inline visual styles.
-- [ ] Focus-visible styling and disabled/loading states handled cleanly.
+- [ ] Focus-visible styling and disabled/loading states handled cleanly (loading replaces icon with spinner).
+- [ ] Every actionable button has a meaningful, purpose-matched `18–20px` icon (`8–12px` gap, `currentColor`), and icon-only buttons have `aria-label`.
 - [ ] `docs/COMPONENTS.md` updated.
 
 ## Expected Output

@@ -36,11 +36,13 @@ Translate approved Google Stitch references into faithful, responsive, productio
 - Zero arbitrary Tailwind values, arbitrary variants, inline `style={{}}`, or hardcoded hex colors.
 - Use Manrope (`font-display`) and Inter (`font-sans`).
 - Keep content separated in `content/` and accessed via `services/content.service.ts`.
+- Follow the **Permanent Button Icon Standard** (`docs/DESIGN.md`): every actionable button has a meaningful, purpose-matched `18–20px` icon (`8–12px` gap, `currentColor`); reuse approved custom renewable energy icons and preserve recognizable communication/social icons; never reuse the same arrow for every button.
 
 ## Validation Checklist
 
 - [ ] Matches approved Stitch composition, colors, typography, and spacing.
 - [ ] Uses `Container`, `Section`, `SectionHeading`, and shared primitives.
+- [ ] Every actionable button complies with the Permanent Button Icon Standard (purpose-matched `18–20px` icon, `8–12px` gap, `currentColor`, coral buttons use Forest Green `#174D35` text & icons).
 - [ ] Works cleanly at 320px, 390px, 768px, 1024px, 1280px, 1440px, and 1920px.
 - [ ] `npm run check` and `npm run build` pass.
 

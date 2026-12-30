@@ -42,6 +42,7 @@ Catch rule violations, regressions, duplication, and quality issues before marki
 - [ ] Zero TypeScript, ESLint, Prettier, or `check:design` errors.
 - [ ] Server/Client boundaries are minimal.
 - [ ] Reusable components and design tokens used consistently.
+- [ ] Button Icon Standard verified (every actionable button has a purpose-matched `18–20px` icon, `8–12px` gap, no repeated default arrows, loading replaces icon with spinner, icon-only buttons have `aria-label`).
 - [ ] No placeholder data presented as verified client fact.
 
 ## Expected Output

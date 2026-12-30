@@ -105,7 +105,90 @@ function checkTemplateExpression(node, filePath, sourceFile, inClassContext) {
   }
 }
 
-function visitNode(node, filePath, sourceFile, inClassContext) {
+function collectIconImports(sourceFile) {
+  const iconNames = new Set();
+  for (const stmt of sourceFile.statements) {
+    if (!ts.isImportDeclaration(stmt) || !stmt.importClause?.namedBindings) {
+      continue;
+    }
+    const moduleText = ts.isStringLiteral(stmt.moduleSpecifier)
+      ? stmt.moduleSpecifier.text
+      : "";
+    if (moduleText !== "lucide-react" && !moduleText.includes("/icons/")) {
+      continue;
+    }
+    if (ts.isNamedImports(stmt.importClause.namedBindings)) {
+      for (const el of stmt.importClause.namedBindings.elements) {
+        iconNames.add(el.name.text);
+      }
+    }
+  }
+  return iconNames;
+}
+
+function hasJsxAttribute(openingElement, name) {
+  return openingElement.attributes.properties.some(
+    (prop) =>
+      ts.isJsxAttribute(prop) &&
+      ts.isIdentifier(prop.name) &&
+      prop.name.text === name,
+  );
+}
+
+function getStringJsxAttribute(openingElement, name) {
+  for (const prop of openingElement.attributes.properties) {
+    if (
+      ts.isJsxAttribute(prop) &&
+      ts.isIdentifier(prop.name) &&
+      prop.name.text === name &&
+      prop.initializer &&
+      ts.isStringLiteral(prop.initializer)
+    ) {
+      return prop.initializer.text;
+    }
+  }
+  return undefined;
+}
+
+function containsIconElement(rootNode, iconNames) {
+  let found = false;
+  function search(node) {
+    if (found) return;
+    if (ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) {
+      if (ts.isIdentifier(node.tagName)) {
+        const name = node.tagName.text;
+        if (name === "svg" || iconNames.has(name)) {
+          found = true;
+          return;
+        }
+      }
+    }
+    ts.forEachChild(node, search);
+  }
+  ts.forEachChild(rootNode, search);
+  return found;
+}
+
+function visitNode(node, filePath, sourceFile, inClassContext, iconNames) {
+  // Check Button asChild includes a contextual icon (exempt variant="link")
+  if (
+    ts.isJsxElement(node) &&
+    ts.isIdentifier(node.openingElement.tagName) &&
+    node.openingElement.tagName.text === "Button" &&
+    hasJsxAttribute(node.openingElement, "asChild") &&
+    getStringJsxAttribute(node.openingElement, "variant") !== "link" &&
+    !containsIconElement(node, iconNames)
+  ) {
+    addViolation(
+      filePath,
+      sourceFile,
+      node.openingElement.getStart(sourceFile),
+      "button-icon-required",
+      "Actionable <Button asChild> must include a meaningful, purpose-matched icon (lucide-react or components/icons/).",
+      node.openingElement.getText(sourceFile),
+    );
+  }
+
   // Check inline style={{ ... }} in JSX
   if (
     ts.isJsxAttribute(node) &&
@@ -184,7 +267,7 @@ function visitNode(node, filePath, sourceFile, inClassContext) {
   }
 
   ts.forEachChild(node, (child) =>
-    visitNode(child, filePath, sourceFile, nextClassContext),
+    visitNode(child, filePath, sourceFile, nextClassContext, iconNames),
   );
 }
 
@@ -216,7 +299,8 @@ function walkDir(dir) {
       true,
       scriptKind,
     );
-    visitNode(sourceFile, fullPath, sourceFile, false);
+    const iconNames = collectIconImports(sourceFile);
+    visitNode(sourceFile, fullPath, sourceFile, false, iconNames);
   }
 }
 
