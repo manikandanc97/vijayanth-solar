@@ -25,7 +25,8 @@ export default function NotFound() {
   return (
     <main
       id="main-content"
-      className="footer-curtain relative z-10 flex flex-1 flex-col bg-cream"
+      tabIndex={-1}
+      className="footer-curtain relative z-10 flex flex-1 flex-col overflow-x-clip bg-cream"
     >
       <Section
         surface="cream"

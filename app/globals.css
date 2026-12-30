@@ -82,18 +82,12 @@
     background-color: var(--color-cream);
     color: var(--color-forest);
     font-family: var(--font-sans);
-    scroll-behavior: smooth;
     scroll-padding-top: 7.5rem;
     scrollbar-width: thin;
     scrollbar-color: color-mix(in srgb, var(--color-forest) 35%, transparent)
       var(--color-cream);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  /* Disable native CSS smooth scrolling while Lenis manages the single scroll loop */
-  html.lenis-active {
-    scroll-behavior: auto;
   }
 
   ::-webkit-scrollbar {

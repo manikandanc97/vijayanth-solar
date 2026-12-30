@@ -17,11 +17,13 @@ import { registerGsapPlugins, ScrollTrigger } from "@/lib/animations/gsap";
 interface LoaderContextValue {
   isLoaderReady: boolean;
   markLoaderReady: () => void;
+  unlockScroll: () => void;
 }
 
 const LoaderContext = createContext<LoaderContextValue>({
   isLoaderReady: true,
   markLoaderReady: () => {},
+  unlockScroll: () => {},
 });
 
 /**
@@ -50,33 +52,56 @@ export function AnimationProvider({
   hasInitialLoader = false,
 }: AnimationProviderProps) {
   const pathname = usePathname();
-  const prevPathnameRef = useRef(pathname);
+  const scheduleRefreshRef = useRef<(() => void) | null>(null);
   const [isLoaderReady, setIsLoaderReady] = useState(!hasInitialLoader);
+  const [isScrollUnlocked, setIsScrollUnlocked] = useState(!hasInitialLoader);
 
   const markLoaderReady = useCallback(() => {
     setIsLoaderReady(true);
   }, []);
+  const unlockScroll = useCallback(() => {
+    setIsScrollUnlocked(true);
+  }, []);
 
   const loaderValue = useMemo(
-    () => ({ isLoaderReady, markLoaderReady }),
-    [isLoaderReady, markLoaderReady],
+    () => ({ isLoaderReady, markLoaderReady, unlockScroll }),
+    [isLoaderReady, markLoaderReady, unlockScroll],
   );
 
   useEffect(() => {
     registerGsapPlugins();
+    ScrollTrigger.config({ autoRefreshEvents: "none" });
 
     let refreshTimerId: number | null = null;
-    let lastBodyHeight = document.body.scrollHeight;
+    let lastBodyHeight = document.body.offsetHeight;
+    let lastWidth = window.innerWidth;
+    let lastHeight = window.innerHeight;
 
-    // Single coalesced ScrollTrigger refresh scheduler (prevents layout thrashing storms).
-    const scheduleRefresh = (delay = 180) => {
+    const scheduleRefresh = () => {
       if (refreshTimerId !== null) {
         window.clearTimeout(refreshTimerId);
       }
       refreshTimerId = window.setTimeout(() => {
         refreshTimerId = null;
         ScrollTrigger.refresh();
-      }, delay);
+      }, 160);
+    };
+    scheduleRefreshRef.current = scheduleRefresh;
+
+    const onResize = () => {
+      const { innerWidth, innerHeight } = window;
+      if (
+        innerWidth === lastWidth &&
+        ScrollTrigger.isTouch === 1 &&
+        Math.abs(innerHeight - lastHeight) <= lastHeight * 0.25
+      )
+        return;
+      lastWidth = innerWidth;
+      lastHeight = innerHeight;
+      scheduleRefresh();
+    };
+    const onVisible = () => {
+      if (!document.hidden) scheduleRefresh();
     };
 
     // Keep ScrollTrigger offsets accurate when accordions (e.g. FAQ) expand/collapse
@@ -84,20 +109,19 @@ export function AnimationProvider({
     let resizeObserver: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
       resizeObserver = new ResizeObserver(() => {
-        const nextHeight = document.body.scrollHeight;
-        if (Math.abs(nextHeight - lastBodyHeight) > 12) {
+        const nextHeight = document.body.offsetHeight;
+        if (nextHeight !== lastBodyHeight) {
           lastBodyHeight = nextHeight;
-          scheduleRefresh(220);
+          scheduleRefresh();
         }
       });
       resizeObserver.observe(document.body);
     }
 
-    if (typeof document !== "undefined" && document.fonts?.ready) {
-      void document.fonts.ready.then(() => {
-        scheduleRefresh(120);
-      });
-    }
+    document.fonts.addEventListener("loadingdone", scheduleRefresh);
+    window.addEventListener("resize", onResize);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pageshow", scheduleRefresh);
 
     const updateRippleOrigin = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
@@ -118,24 +142,21 @@ export function AnimationProvider({
     document.addEventListener("pointerleave", updateRippleOrigin, true);
 
     return () => {
+      scheduleRefreshRef.current = null;
       if (refreshTimerId !== null) window.clearTimeout(refreshTimerId);
       resizeObserver?.disconnect();
+      document.fonts.removeEventListener("loadingdone", scheduleRefresh);
+      window.removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pageshow", scheduleRefresh);
       document.removeEventListener("pointerenter", updateRippleOrigin, true);
       document.removeEventListener("pointerleave", updateRippleOrigin, true);
     };
   }, []);
 
-  // Re-calibrate ScrollTrigger once after genuine App Router navigation (skip initial mount).
   useEffect(() => {
-    if (prevPathnameRef.current === pathname) return;
-    prevPathnameRef.current = pathname;
-    registerGsapPlugins();
-    const timerId = window.setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 150);
-
-    return () => window.clearTimeout(timerId);
-  }, [pathname]);
+    scheduleRefreshRef.current?.();
+  }, [pathname, isScrollUnlocked]);
 
   return (
     <LoaderContext.Provider value={loaderValue}>
@@ -143,7 +164,7 @@ export function AnimationProvider({
         data-loader-ready={isLoaderReady ? "true" : "false"}
         className="contents"
       >
-        {enableSmoothScroll ? <SmoothScroll /> : null}
+        {enableSmoothScroll && isScrollUnlocked ? <SmoothScroll /> : null}
         {children}
       </div>
     </LoaderContext.Provider>

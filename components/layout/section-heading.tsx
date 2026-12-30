@@ -118,7 +118,7 @@ export function SectionHeading({
           )
         ) : null}
         {animate ? (
-          <RevealText variant="heading">{headingNode}</RevealText>
+          <RevealText immediate={as === "h1"}>{headingNode}</RevealText>
         ) : (
           headingNode
         )}

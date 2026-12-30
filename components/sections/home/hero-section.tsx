@@ -30,7 +30,7 @@ export function HeroSection({ content }: HeroSectionProps) {
       aria-labelledby="hero-heading"
       className="relative flex min-h-hero w-full items-end overflow-hidden rounded-none bg-dark"
     >
-      <ParallaxMedia settleOnMount={false} lagRatio={0.45}>
+      <ParallaxMedia>
         <Image
           src={content.image.src}
           alt={content.image.alt}
@@ -48,8 +48,6 @@ export function HeroSection({ content }: HeroSectionProps) {
           immediate
           direction="up"
           distance={MOTION_PRESETS.distance.subtle}
-          delay={0}
-          duration={MOTION_PRESETS.duration.fade}
           className="inline-flex items-center gap-2 self-start rounded-full border border-cream/30 bg-dark/80 px-3 py-1 lg:px-4 lg:py-1.5"
         >
           <span
@@ -59,7 +57,11 @@ export function HeroSection({ content }: HeroSectionProps) {
           <span className="text-eyebrow text-cream">{content.eyebrow}</span>
         </FadeIn>
 
-        <RevealText variant="hero" immediate delay={0.08}>
+        <RevealText
+          variant="hero"
+          immediate
+          delay={MOTION_PRESETS.heroDelay.title}
+        >
           <h1
             id="hero-heading"
             className="max-w-3xl text-hero-h1 text-balance text-cream"
@@ -72,8 +74,7 @@ export function HeroSection({ content }: HeroSectionProps) {
           immediate
           direction="up"
           distance={MOTION_PRESETS.distance.subtle}
-          delay={0.22}
-          duration={MOTION_PRESETS.duration.fade}
+          delay={MOTION_PRESETS.heroDelay.description}
         >
           <p className="max-w-2xl text-body text-pretty text-cream/90 lg:text-lg lg:leading-relaxed">
             {content.description}
@@ -83,8 +84,7 @@ export function HeroSection({ content }: HeroSectionProps) {
         <StaggerReveal
           immediate
           stagger={MOTION_PRESETS.stagger.hero}
-          delay={0.34}
-          duration={MOTION_PRESETS.duration.staggerItem}
+          delay={MOTION_PRESETS.heroDelay.actions}
           distance={MOTION_PRESETS.distance.subtle}
           className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 lg:pt-2"
         >

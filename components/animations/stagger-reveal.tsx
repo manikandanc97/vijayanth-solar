@@ -2,12 +2,7 @@
 
 import { type ReactNode, useRef } from "react";
 import { useLoaderReady } from "@/components/animations/animation-provider";
-import {
-  gsap,
-  prefersReducedMotion,
-  registerGsapPlugins,
-  useGSAP,
-} from "@/lib/animations/gsap";
+import { gsap, ScrollTrigger, useMotion } from "@/lib/animations/gsap";
 import { MOTION_PRESETS } from "@/lib/animations/presets";
 import { cn } from "@/lib/utils/cn";
 
@@ -29,8 +24,7 @@ export interface StaggerRevealProps {
  * accordion panels, and footer columns. Uses direct children by default (or an explicit `selector`).
  *
  * - `"fade-up"`: crisp directional fade & lift (default).
- * - `"curtain-up"`: architectural bottom-to-top clip-path shutter + subtle lift & scale
- *   designed for tall showcase panels without interfering with CSS `flex-grow` transitions.
+ * - `"curtain-up"`: bottom-to-top clip-path with a subtle lift for showcase panels.
  */
 export function StaggerReveal({
   children,
@@ -41,94 +35,68 @@ export function StaggerReveal({
   duration = MOTION_PRESETS.duration.staggerItem,
   selector,
   immediate = false,
-  start = MOTION_PRESETS.trigger.start,
+  start = MOTION_PRESETS.trigger.contentStart,
   className,
 }: StaggerRevealProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const { isLoaderReady } = useLoaderReady();
+  const canPlay = !immediate || isLoaderReady;
 
-  useGSAP(
-    () => {
+  useMotion(
+    (context, revealed) => {
       const container = containerRef.current;
-      if (!container || prefersReducedMotion()) return;
+      if (!container || !canPlay) return;
 
-      registerGsapPlugins();
-
-      const targets = selector
-        ? Array.from(container.querySelectorAll<HTMLElement>(selector))
-        : (Array.from(container.children) as HTMLElement[]);
+      const targets = (
+        selector
+          ? Array.from(container.querySelectorAll<HTMLElement>(selector))
+          : Array.from(container.children)
+      ).filter((target) => !revealed.has(target));
 
       if (targets.length === 0) return;
 
-      const startVars: gsap.TweenVars =
-        effect === "curtain-up"
-          ? {
-              clipPath: "inset(100% 0% 0% 0%)",
-              y: distance,
-              scale: 0.985,
-              opacity: 0.45,
-            }
-          : {
-              opacity: 0,
-              y: distance,
-            };
+      const isCurtain = effect === "curtain-up";
+      const stage: gsap.TweenVars = isCurtain
+        ? { clipPath: "inset(100% 0% 0% 0%)" }
+        : { opacity: 0 };
 
-      const ease = MOTION_PRESETS.ease.out;
-
-      // Pre-stage immediate elements behind the initial loader so they never
-      // sit static at opacity: 1 and then blink out before animating.
-      if (immediate && !isLoaderReady) {
-        gsap.set(targets, startVars);
-        return;
-      }
+      const reveal = (items: Element[]) => {
+        items.forEach((item) => revealed.add(item));
+        gsap.from(items, {
+          ...stage,
+          y: distance,
+          duration,
+          delay,
+          stagger,
+          ease: isCurtain
+            ? MOTION_PRESETS.ease.image
+            : MOTION_PRESETS.ease.reveal,
+          clearProps: isCurtain ? "clipPath,transform" : "transform,opacity",
+        });
+      };
 
       if (immediate) {
-        const endVars: gsap.TweenVars =
-          effect === "curtain-up"
-            ? {
-                clipPath: "inset(0% 0% 0% 0%)",
-                y: 0,
-                scale: 1,
-                opacity: 1,
-                duration,
-                delay,
-                stagger,
-                ease,
-                force3D: true,
-                clearProps: "clipPath,transform,opacity",
-              }
-            : {
-                opacity: 1,
-                y: 0,
-                duration,
-                delay,
-                stagger,
-                ease,
-                force3D: true,
-                clearProps: "transform,opacity",
-              };
-
-        gsap.fromTo(targets, startVars, endVars);
+        reveal(targets);
         return;
       }
 
-      gsap.from(targets, {
-        ...startVars,
-        duration,
-        delay,
-        stagger,
-        ease,
-        force3D: true,
-        clearProps:
-          effect === "curtain-up"
-            ? "clipPath,transform,opacity"
-            : "transform,opacity",
-        scrollTrigger: {
-          trigger: container,
-          start,
-          once: MOTION_PRESETS.trigger.once,
-          toggleActions: MOTION_PRESETS.trigger.toggleActions,
-        },
+      const stages = new Map(
+        targets.map((target) => [target, gsap.set(target, stage)]),
+      );
+      const revealBatch = context.add("revealBatch", (items: Element[]) => {
+        const visible = items.filter((item) => {
+          stages.get(item)?.revert();
+          stages.delete(item);
+          revealed.add(item);
+          return item.getBoundingClientRect().bottom > 0;
+        });
+        if (visible.length) reveal(visible);
+      });
+
+      ScrollTrigger.batch(targets, {
+        start,
+        once: MOTION_PRESETS.trigger.once,
+        onEnter: (items) => revealBatch(items),
       });
     },
     {
@@ -141,7 +109,7 @@ export function StaggerReveal({
         duration,
         selector,
         immediate,
-        isLoaderReady,
+        canPlay,
         start,
       ],
     },

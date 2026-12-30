@@ -109,7 +109,10 @@ export function MobileNavigation({
 
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-dark/50 backdrop-blur-xs lg:hidden" />
-        <DialogPrimitive.Content className="fixed inset-x-4 top-24 z-50 flex max-h-mobile-menu flex-col overflow-y-auto rounded-card border border-subtle bg-cream p-5 text-forest shadow-floating focus:outline-none md:inset-x-8 md:top-28 lg:hidden">
+        <DialogPrimitive.Content
+          data-lenis-prevent=""
+          className="fixed inset-x-4 top-24 z-50 flex max-h-mobile-menu flex-col overflow-y-auto rounded-card border border-subtle bg-cream p-5 text-forest shadow-floating focus:outline-none md:inset-x-8 md:top-28 lg:hidden"
+        >
           <div className="mb-4 flex items-center justify-between border-b border-subtle pb-3">
             <DialogPrimitive.Title className="font-display text-base font-semibold text-forest">
               {companyName}

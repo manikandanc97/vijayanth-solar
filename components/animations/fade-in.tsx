@@ -2,12 +2,7 @@
 
 import { type ReactNode, useRef } from "react";
 import { useLoaderReady } from "@/components/animations/animation-provider";
-import {
-  gsap,
-  prefersReducedMotion,
-  registerGsapPlugins,
-  useGSAP,
-} from "@/lib/animations/gsap";
+import { gsap, useMotion } from "@/lib/animations/gsap";
 import { MOTION_PRESETS } from "@/lib/animations/presets";
 import { cn } from "@/lib/utils/cn";
 
@@ -36,18 +31,17 @@ export function FadeIn({
   duration = MOTION_PRESETS.duration.fade,
   scale,
   immediate = false,
-  start = MOTION_PRESETS.trigger.start,
+  start = MOTION_PRESETS.trigger.contentStart,
   className,
 }: FadeInProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const { isLoaderReady } = useLoaderReady();
+  const canPlay = !immediate || isLoaderReady;
 
-  useGSAP(
-    () => {
+  useMotion(
+    (_, revealed) => {
       const el = ref.current;
-      if (!el || prefersReducedMotion()) return;
-
-      registerGsapPlugins();
+      if (!el || !canPlay || revealed.has(el)) return;
 
       const startVars: gsap.TweenVars = { opacity: 0 };
       if (direction === "up") startVars.y = distance;
@@ -56,43 +50,23 @@ export function FadeIn({
       if (direction === "right") startVars.x = -distance;
       if (scale !== undefined) startVars.scale = scale;
 
-      // Pre-stage immediate elements behind the initial loader so they never
-      // flash static at opacity: 1 before animating in.
-      if (immediate && !isLoaderReady) {
-        gsap.set(el, startVars);
-        return;
-      }
-
-      if (immediate) {
-        const endVars: gsap.TweenVars = {
-          opacity: 1,
-          x: 0,
-          y: 0,
-          duration,
-          delay,
-          ease: MOTION_PRESETS.ease.out,
-          force3D: true,
-          clearProps: "transform,opacity",
-        };
-        if (scale !== undefined) endVars.scale = 1;
-
-        gsap.fromTo(el, startVars, endVars);
-        return;
-      }
-
       gsap.from(el, {
         ...startVars,
         duration,
         delay,
-        ease: MOTION_PRESETS.ease.out,
-        force3D: true,
+        ease: MOTION_PRESETS.ease.reveal,
         clearProps: "transform,opacity",
-        scrollTrigger: {
-          trigger: el,
-          start,
-          once: MOTION_PRESETS.trigger.once,
-          toggleActions: MOTION_PRESETS.trigger.toggleActions,
+        onStart: () => {
+          revealed.add(el);
         },
+        scrollTrigger: immediate
+          ? undefined
+          : {
+              trigger: el,
+              start,
+              once: MOTION_PRESETS.trigger.once,
+              toggleActions: MOTION_PRESETS.trigger.toggleActions,
+            },
       });
     },
     {
@@ -104,7 +78,7 @@ export function FadeIn({
         duration,
         scale,
         immediate,
-        isLoaderReady,
+        canPlay,
         start,
       ],
     },

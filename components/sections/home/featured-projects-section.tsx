@@ -1,7 +1,6 @@
 import { CheckCircle2, MapPin, RefreshCw } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { RevealImage } from "@/components/animations/reveal-image";
 import { StaggerReveal } from "@/components/animations/stagger-reveal";
 import { SignatureArrowIcon } from "@/components/icons/signature-arrow-icon";
 import { SolarPanelIcon } from "@/components/icons/solar-panel-icon";
@@ -95,10 +94,7 @@ export function FeaturedProjectsSection({
                     className="group flex w-full flex-col overflow-hidden p-0 transition-colors duration-200 hover:border-forest/40"
                   >
                     <div className="p-3 pb-0 lg:p-4 lg:pb-0">
-                      <RevealImage
-                        direction="left"
-                        className="image-anime aspect-project-card w-full rounded-button bg-muted"
-                      >
+                      <div className="image-anime aspect-project-card w-full overflow-hidden rounded-button bg-muted">
                         <Link
                           href={project.href}
                           className="relative block h-full w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
@@ -111,7 +107,7 @@ export function FeaturedProjectsSection({
                             className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
                           />
                         </Link>
-                      </RevealImage>
+                      </div>
                     </div>
 
                     <div className="flex flex-1 flex-col justify-between gap-4 p-5 lg:gap-6 lg:p-6">

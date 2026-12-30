@@ -1,12 +1,8 @@
 "use client";
 
 import { type ReactNode, useRef } from "react";
-import {
-  gsap,
-  prefersReducedMotion,
-  registerGsapPlugins,
-  useGSAP,
-} from "@/lib/animations/gsap";
+import { gsap, useMotion } from "@/lib/animations/gsap";
+import { MOTION_PRESETS } from "@/lib/animations/presets";
 import { cn } from "@/lib/utils/cn";
 
 export interface ParallaxMediaProps {
@@ -20,67 +16,52 @@ export interface ParallaxMediaProps {
  * Jarallax-style vertical scroll parallax wrapper for full-bleed hero banners
  * matching the Solor reference (`translate3d` upward lag, no scale/opacity fade).
  *
- * - Pairs with `.parallax-media-layer` (`top: -45%; height: 145%` on `>= 768px`)
+ * - Pairs with `.parallax-media-layer` (`top: -45%; height: 145%` at desktop widths)
  *   so the image never exposes a top or bottom gap while lagging behind scroll.
  * - Initial paint remains at full opacity for immediate LCP.
- * - Scroll-scrubbed parallax runs at tablet/desktop widths (`>= 768px`)
+ * - Scroll-scrubbed parallax runs at desktop widths only
  *   to preserve native mobile touch scrolling.
  * - Fully disabled under `prefers-reduced-motion: reduce`.
  */
 export function ParallaxMedia({
   children,
   settleOnMount = false,
-  lagRatio = 0.45,
+  lagRatio = MOTION_PRESETS.parallax.lagRatio,
   className,
 }: ParallaxMediaProps) {
   const outerRef = useRef<HTMLDivElement | null>(null);
   const mediaRef = useRef<HTMLDivElement | null>(null);
 
-  useGSAP(
+  useMotion(
     () => {
       const outer = outerRef.current;
       const media = mediaRef.current;
-      if (!outer || !media || prefersReducedMotion()) return;
-
-      registerGsapPlugins();
+      if (!outer || !media) return;
 
       if (settleOnMount) {
         gsap.from(media, {
-          scale: 1.07,
-          duration: 1.8,
-          ease: "power2.out",
-          clearProps: "scale",
+          scale: MOTION_PRESETS.parallax.scaleFrom,
+          duration: MOTION_PRESETS.parallax.duration,
+          ease: MOTION_PRESETS.ease.out,
         });
       }
 
       const mm = gsap.matchMedia();
-      mm.add("(min-width: 768px)", () => {
-        gsap.set(media, { willChange: "transform" });
-        gsap.fromTo(
-          media,
-          { y: 0 },
-          {
-            y: () => outer.offsetHeight * lagRatio,
-            ease: "none",
-            force3D: true,
-            scrollTrigger: {
-              trigger: outer,
-              start: "top top",
-              end: "bottom top",
-              scrub: true,
-              invalidateOnRefresh: true,
-            },
+      mm.add(MOTION_PRESETS.desktopQuery, () => {
+        gsap.to(media, {
+          y: () => outer.offsetHeight * lagRatio,
+          ease: "none",
+          scrollTrigger: {
+            trigger: outer,
+            start: "top top",
+            end: "bottom top",
+            scrub: MOTION_PRESETS.parallax.scrub,
+            invalidateOnRefresh: true,
           },
-        );
-
-        return () => {
-          gsap.set(media, { clearProps: "willChange,transform" });
-        };
+        });
       });
 
-      return () => {
-        mm.revert();
-      };
+      return () => mm.revert();
     },
     { scope: outerRef, dependencies: [settleOnMount, lagRatio] },
   );

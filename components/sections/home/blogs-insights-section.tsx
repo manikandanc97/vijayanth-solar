@@ -54,52 +54,46 @@ export function BlogsInsightsSection({ content }: BlogsInsightsSectionProps) {
           <div className="grid grid-cols-insights-split items-stretch gap-6 lg:gap-8">
             {/* Featured Article */}
             {featuredArticle ? (
-              <FadeIn
-                direction="up"
-                distance={MOTION_PRESETS.distance.large}
-                className="h-full"
-              >
-                <article className="group relative flex h-full flex-col overflow-hidden rounded-card bg-forest text-cream">
-                  <div className="image-anime relative min-h-insight-featured flex-1 overflow-hidden bg-dark">
-                    <RevealImage direction="left" className="h-full w-full">
-                      <ResponsiveImage
-                        src={featuredArticle.image.src}
-                        alt={featuredArticle.image.alt}
-                        fill
-                        sizes="(max-width: 1023px) 100vw, 55vw"
-                        frameClassName="h-full w-full rounded-none bg-dark"
-                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
-                      />
-                    </RevealImage>
-                    <span className="absolute top-3 left-3 z-20 inline-flex items-center gap-2 rounded-full bg-forest px-3 py-1 text-eyebrow font-sans text-cream lg:top-4 lg:left-4">
-                      <span
-                        aria-hidden="true"
-                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-coral"
-                      />
-                      {content.featuredBadgeLabel}
+              <article className="group relative flex h-full flex-col overflow-hidden rounded-card bg-forest text-cream">
+                <div className="image-anime relative min-h-insight-featured flex-1 overflow-hidden bg-dark">
+                  <RevealImage direction="left" className="h-full w-full">
+                    <ResponsiveImage
+                      src={featuredArticle.image.src}
+                      alt={featuredArticle.image.alt}
+                      fill
+                      sizes="(max-width: 1023px) 100vw, 55vw"
+                      frameClassName="h-full w-full rounded-none bg-dark"
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
+                    />
+                  </RevealImage>
+                  <span className="absolute top-3 left-3 z-20 inline-flex items-center gap-2 rounded-full bg-forest px-3 py-1 text-eyebrow font-sans text-cream lg:top-4 lg:left-4">
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-coral"
+                    />
+                    {content.featuredBadgeLabel}
+                  </span>
+                </div>
+
+                <div className="flex items-end justify-between gap-4 bg-forest p-5 lg:p-6">
+                  <div className="flex flex-col gap-1.5 lg:gap-2">
+                    <span className="text-eyebrow font-sans font-semibold text-coral">
+                      {featuredArticle.category}
                     </span>
+                    <h3 className="text-feature-title font-display font-semibold text-balance text-cream lg:text-card-title">
+                      {featuredArticle.title}
+                    </h3>
                   </div>
 
-                  <div className="flex items-end justify-between gap-4 bg-forest p-5 lg:p-6">
-                    <div className="flex flex-col gap-1.5 lg:gap-2">
-                      <span className="text-eyebrow font-sans font-semibold text-coral">
-                        {featuredArticle.category}
-                      </span>
-                      <h3 className="text-feature-title font-display font-semibold text-balance text-cream lg:text-card-title">
-                        {featuredArticle.title}
-                      </h3>
-                    </div>
-
-                    <Link
-                      href={featuredArticle.href}
-                      aria-label={`Read ${featuredArticle.title}`}
-                      className="inline-flex min-h-touch min-w-touch shrink-0 items-center justify-center rounded-full bg-coral text-coral-foreground transition-colors duration-200 group-hover:bg-coral-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream motion-reduce:transition-none"
-                    >
-                      <SignatureArrowIcon className="h-4.5 w-4.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
-                    </Link>
-                  </div>
-                </article>
-              </FadeIn>
+                  <Link
+                    href={featuredArticle.href}
+                    aria-label={`Read ${featuredArticle.title}`}
+                    className="inline-flex min-h-touch min-w-touch shrink-0 items-center justify-center rounded-full bg-coral text-coral-foreground transition-colors duration-200 group-hover:bg-coral-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream motion-reduce:transition-none"
+                  >
+                    <SignatureArrowIcon className="h-4.5 w-4.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
+                  </Link>
+                </div>
+              </article>
             ) : null}
 
             {/* Right Column: Secondary Article Rows + Integrated CTA */}
@@ -118,11 +112,7 @@ export function BlogsInsightsSection({ content }: BlogsInsightsSectionProps) {
                         : "group grid grid-cols-insight-row items-center gap-4 border-b border-subtle py-4 sm:gap-6 lg:py-6"
                     }
                   >
-                    <RevealImage
-                      direction="left"
-                      delay={index * 0.08}
-                      className="image-anime h-full min-h-insight-thumb rounded-button bg-muted"
-                    >
+                    <div className="image-anime h-full min-h-insight-thumb overflow-hidden rounded-button bg-muted">
                       <ResponsiveImage
                         src={article.image.src}
                         alt={article.image.alt}
@@ -131,7 +121,7 @@ export function BlogsInsightsSection({ content }: BlogsInsightsSectionProps) {
                         frameClassName="min-h-insight-thumb h-full w-full rounded-none bg-muted"
                         className="object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
                       />
-                    </RevealImage>
+                    </div>
 
                     <div className="flex flex-col gap-1.5 sm:gap-2">
                       <span className="text-eyebrow font-sans font-semibold text-heading-accent">

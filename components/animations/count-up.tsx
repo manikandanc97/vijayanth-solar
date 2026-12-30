@@ -1,12 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import {
-  gsap,
-  prefersReducedMotion,
-  registerGsapPlugins,
-  useGSAP,
-} from "@/lib/animations/gsap";
+import { gsap, useMotion } from "@/lib/animations/gsap";
 import { MOTION_PRESETS } from "@/lib/animations/presets";
 import { cn } from "@/lib/utils/cn";
 
@@ -84,20 +79,18 @@ export function CountUp({
   value,
   duration = MOTION_PRESETS.duration.counter,
   delay = 0,
-  start = "top 94%",
+  start = MOTION_PRESETS.trigger.counterStart,
   className,
 }: CountUpProps) {
   const spanRef = useRef<HTMLSpanElement | null>(null);
 
-  useGSAP(
-    () => {
+  useMotion(
+    (_, revealed) => {
       const el = spanRef.current;
-      if (!el || prefersReducedMotion()) return;
+      if (!el || revealed.has(el)) return;
 
       const parsed = parseNumericValue(value.trim());
       if (!parsed || parsed.number === 0) return;
-
-      registerGsapPlugins();
 
       // Avoid choppy multi-second integer steps for very small counts like "03".
       const absNum = Math.abs(parsed.number);
@@ -107,28 +100,39 @@ export function CountUp({
           : duration;
 
       const counter = { val: 0 };
+      let renderedValue = value;
 
       gsap.to(counter, {
         val: parsed.number,
         duration: effectiveDuration,
         delay,
         ease: MOTION_PRESETS.ease.counter,
+        onStart: () => {
+          revealed.add(el);
+        },
         scrollTrigger: {
           trigger: el,
           start,
           once: MOTION_PRESETS.trigger.once,
           toggleActions: MOTION_PRESETS.trigger.toggleActions,
-          onEnter: () => {
-            el.textContent = formatCountValue(0, parsed);
-          },
         },
         onUpdate: () => {
-          el.textContent = formatCountValue(counter.val, parsed);
+          const nextValue = formatCountValue(counter.val, parsed);
+          if (nextValue === renderedValue) return;
+          renderedValue = nextValue;
+          el.textContent = nextValue;
         },
         onComplete: () => {
+          renderedValue = value;
           el.textContent = value;
         },
       });
+
+      return () => {
+        if (el.textContent === renderedValue && renderedValue !== value) {
+          el.textContent = value;
+        }
+      };
     },
     { scope: spanRef, dependencies: [value, duration, delay, start] },
   );

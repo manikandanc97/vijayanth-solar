@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUp } from "lucide-react";
+import Lenis from "lenis";
 
 /**
  * Accessible Back to Top button for the global footer.
@@ -8,13 +9,12 @@ import { ArrowUp } from "lucide-react";
  */
 export function BackToTopButton() {
   function handleScrollTop() {
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    window.scrollTo({
-      top: 0,
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-    });
+    const lenis = Lenis.get(document.documentElement);
+    if (lenis) {
+      lenis.scrollTo(0);
+    } else {
+      window.scrollTo({ top: 0 });
+    }
   }
 
   return (

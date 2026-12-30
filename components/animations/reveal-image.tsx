@@ -1,12 +1,7 @@
 "use client";
 
 import { type ReactNode, useRef } from "react";
-import {
-  gsap,
-  prefersReducedMotion,
-  registerGsapPlugins,
-  useGSAP,
-} from "@/lib/animations/gsap";
+import { gsap, useMotion } from "@/lib/animations/gsap";
 import { MOTION_PRESETS } from "@/lib/animations/presets";
 import { cn } from "@/lib/utils/cn";
 
@@ -35,7 +30,7 @@ export function RevealImage({
   delay = 0,
   duration = MOTION_PRESETS.duration.image,
   scale = false,
-  start = MOTION_PRESETS.trigger.start,
+  start = MOTION_PRESETS.trigger.imageStart,
   className,
   innerClassName,
 }: RevealImageProps) {
@@ -43,57 +38,41 @@ export function RevealImage({
   const curtainRef = useRef<HTMLDivElement | null>(null);
   const innerRef = useRef<HTMLDivElement | null>(null);
 
-  useGSAP(
-    () => {
+  useMotion(
+    (_, revealed) => {
       const frame = frameRef.current;
       const curtain = curtainRef.current;
       const inner = innerRef.current;
-      if (!frame || !curtain || !inner || prefersReducedMotion()) return;
-
-      registerGsapPlugins();
+      if (!frame || !curtain || !inner || revealed.has(frame)) return;
 
       const isUp = direction === "up";
       const curtainFrom: gsap.TweenVars = isUp
         ? { yPercent: 100 }
         : { xPercent: direction === "right" ? 100 : -100 };
       const innerFrom: gsap.TweenVars = isUp
-        ? { yPercent: -100, scale: scale ? 1.04 : 1 }
-        : {
-            xPercent: direction === "right" ? -100 : 100,
-            scale: scale ? 1.04 : 1,
-          };
+        ? { yPercent: -100 }
+        : { xPercent: direction === "right" ? -100 : 100 };
+      if (scale) innerFrom.scale = MOTION_PRESETS.scale.imageFrom;
 
       const tl = gsap.timeline({
-        delay,
+        onStart: () => {
+          revealed.add(frame);
+        },
+        defaults: {
+          duration,
+          ease: MOTION_PRESETS.ease.image,
+          clearProps: "transform",
+          immediateRender: true,
+        },
         scrollTrigger: {
           trigger: frame,
           start,
           once: MOTION_PRESETS.trigger.once,
           toggleActions: MOTION_PRESETS.trigger.toggleActions,
         },
-        onComplete: () => {
-          gsap.set([curtain, inner], { clearProps: "willChange,transform" });
-        },
       });
 
-      gsap.set([curtain, inner], { willChange: "transform" });
-      tl.from(curtain, {
-        ...curtainFrom,
-        duration,
-        ease: MOTION_PRESETS.ease.image,
-        force3D: true,
-        clearProps: "transform",
-      }).from(
-        inner,
-        {
-          ...innerFrom,
-          duration,
-          ease: MOTION_PRESETS.ease.image,
-          force3D: true,
-          clearProps: "transform",
-        },
-        0,
-      );
+      tl.from(curtain, curtainFrom, delay).from(inner, innerFrom, delay);
     },
     {
       scope: frameRef,

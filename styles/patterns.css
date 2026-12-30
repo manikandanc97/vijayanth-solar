@@ -115,7 +115,7 @@
   height: 100%;
 }
 
-@media (width >= 48rem) {
+@media (width >= 64rem) {
   .parallax-media-layer {
     top: -45%;
     height: 145%;
@@ -370,12 +370,10 @@
  * - Scrolling back up above half of hero, it glides smoothly back up off-screen. */
 .header-dock-enter {
   animation: header-dock-slide-in 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity;
 }
 
 .header-dock-exit {
   animation: header-dock-slide-out 440ms cubic-bezier(0.4, 0, 0.2, 1) both;
-  will-change: transform, opacity;
   pointer-events: none;
 }
 

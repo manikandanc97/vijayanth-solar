@@ -74,7 +74,7 @@ export function WhyChooseUsSection({ content }: WhyChooseUsSectionProps) {
 
           {/* 3-Column Asymmetric Bento Grid: Left Image (2 Rows on lg+) + Right 2x2 Feature Cards */}
           <StaggerReveal
-            selector="[data-bento-item]"
+            selector="article"
             stagger={MOTION_PRESETS.stagger.card}
             className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-2 lg:gap-4"
           >

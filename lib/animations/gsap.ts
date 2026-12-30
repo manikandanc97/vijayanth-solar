@@ -7,6 +7,8 @@ import { SplitText } from "gsap/SplitText";
 
 let pluginsRegistered = false;
 
+export const MOTION_ALLOWED_QUERY = "(prefers-reduced-motion: no-preference)";
+
 /**
  * Idempotently registers GSAP plugins once on the client runtime.
  */
@@ -28,4 +30,31 @@ export function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export { gsap, ScrollTrigger, SplitText, useGSAP };
+export function useMotion(
+  animate: (
+    context: gsap.Context,
+    revealed: WeakSet<Element>,
+  ) => void | (() => void),
+  {
+    scope,
+    dependencies,
+  }: { scope: { current: Element | null }; dependencies?: unknown[] },
+) {
+  useGSAP(
+    () => {
+      registerGsapPlugins();
+      const media = gsap.matchMedia();
+      // Preserve one-shot reveals when the system motion setting changes.
+      const revealed = new WeakSet<Element>();
+      media.add(
+        MOTION_ALLOWED_QUERY,
+        (context) => animate(context, revealed),
+        scope.current ?? undefined,
+      );
+      return () => media.revert();
+    },
+    { scope, dependencies, revertOnUpdate: true },
+  );
+}
+
+export { gsap, ScrollTrigger, SplitText };

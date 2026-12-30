@@ -71,6 +71,7 @@ export function EnergyCapacitySection({ content }: EnergyCapacitySectionProps) {
           {/* Supporting Capacity Metrics: 3-Column Editorial Grid with Dividers */}
           <StaggerReveal
             selector="[data-metric-id]"
+            distance={0}
             stagger={MOTION_PRESETS.stagger.card}
             className="grid grid-cols-1 divide-y divide-subtle border-y border-subtle md:grid-cols-3 md:divide-x md:divide-y-0"
           >

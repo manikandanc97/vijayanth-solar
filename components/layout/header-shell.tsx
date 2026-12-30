@@ -1,13 +1,9 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLoaderReady } from "@/components/animations/animation-provider";
-import {
-  gsap,
-  prefersReducedMotion,
-  registerGsapPlugins,
-  useGSAP,
-} from "@/lib/animations/gsap";
+import { gsap, prefersReducedMotion, useMotion } from "@/lib/animations/gsap";
 import { MOTION_PRESETS } from "@/lib/animations/presets";
 import { cn } from "@/lib/utils/cn";
 
@@ -46,9 +42,11 @@ export function HeaderShell({ children, hasTopBar = false }: HeaderShellProps) {
   const headerStateRef = useRef<HeaderScrollState>("top");
   const exitTimerRef = useRef<number | null>(null);
   const barRef = useRef<HTMLDivElement | null>(null);
+  const pathname = usePathname();
   const { isLoaderReady } = useLoaderReady();
 
   useEffect(() => {
+    let dockAt = getDockThreshold();
     const clearExitTimer = () => {
       if (exitTimerRef.current !== null) {
         window.clearTimeout(exitTimerRef.current);
@@ -64,7 +62,6 @@ export function HeaderShell({ children, hasTopBar = false }: HeaderShellProps) {
 
     const updateScrollState = () => {
       const y = window.scrollY;
-      const dockAt = getDockThreshold();
       const current = headerStateRef.current;
 
       if (current === "top") {
@@ -101,72 +98,40 @@ export function HeaderShell({ children, hasTopBar = false }: HeaderShellProps) {
       }
     };
 
+    const updateDockThreshold = () => {
+      dockAt = getDockThreshold();
+      updateScrollState();
+    };
+    const hero = document.getElementById("home");
+    const observer = hero ? new ResizeObserver(updateDockThreshold) : null;
+    if (hero) observer?.observe(hero);
+
     updateScrollState();
     window.addEventListener("scroll", updateScrollState, { passive: true });
-    window.addEventListener("resize", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateDockThreshold, { passive: true });
     return () => {
       clearExitTimer();
       window.removeEventListener("scroll", updateScrollState);
-      window.removeEventListener("resize", updateScrollState);
+      window.removeEventListener("resize", updateDockThreshold);
+      observer?.disconnect();
     };
-  }, []);
+  }, [pathname]);
 
-  useGSAP(
-    () => {
+  useMotion(
+    (_, revealed) => {
       const bar = barRef.current;
-      if (!bar || prefersReducedMotion()) return;
+      if (!bar || !isLoaderReady || revealed.has(bar)) return;
       // Skip the hero entrance if the visitor refreshed while already scrolled down.
       if (window.scrollY >= getDockThreshold()) return;
+      revealed.add(bar);
 
-      registerGsapPlugins();
-
-      const inner = bar.querySelector<HTMLElement>("[data-header-inner]");
-      const items = inner
-        ? Array.from(
-            inner.querySelectorAll<HTMLElement>(
-              ":scope > a, :scope nav > ul > li, :scope > div:last-child",
-            ),
-          )
-        : [];
-
-      // Pre-stage behind the initial loader so the bar never sits static before animating.
-      if (!isLoaderReady) {
-        gsap.set(bar, { y: -18, opacity: 0 });
-        if (items.length > 0) {
-          gsap.set(items, { y: -8, opacity: 0 });
-        }
-        return;
-      }
-
-      const tl = gsap.timeline();
-
-      tl.fromTo(
-        bar,
-        { y: -18, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: MOTION_PRESETS.duration.header,
-          ease: MOTION_PRESETS.ease.out,
-          clearProps: "transform,opacity",
-        },
-      );
-
-      if (items.length > 0) {
-        tl.fromTo(
-          items,
-          { y: -8, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.65,
-            stagger: 0.055,
-            ease: MOTION_PRESETS.ease.out,
-            clearProps: "transform,opacity",
-          },
-          0.16,
-        );
-      }
+      gsap.from(bar, {
+        y: -MOTION_PRESETS.distance.subtle,
+        opacity: 0,
+        duration: MOTION_PRESETS.duration.header,
+        ease: MOTION_PRESETS.ease.reveal,
+        clearProps: "transform,opacity",
+      });
     },
     { scope: barRef, dependencies: [isLoaderReady] },
   );

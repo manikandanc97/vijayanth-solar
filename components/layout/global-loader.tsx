@@ -29,7 +29,7 @@ const MAX_WAIT_MS = 1400;
  * - Never blocks visitors with JavaScript disabled (`<noscript>` hides the overlay).
  */
 export function GlobalLoader() {
-  const { markLoaderReady } = useLoaderReady();
+  const { markLoaderReady, unlockScroll } = useLoaderReady();
   const [phase, setPhase] = useState<LoaderPhase>("loading");
 
   useEffect(() => {
@@ -44,6 +44,12 @@ export function GlobalLoader() {
     let heroTimerId: number | null = null;
     let unlockTimerId: number | null = null;
     let unmountTimerId: number | null = null;
+    let fontTimerId: number | null = null;
+
+    const releaseScroll = () => {
+      html.classList.remove("loader-scroll-lock");
+      unlockScroll();
+    };
 
     const startExit = () => {
       if (cancelled || started) return;
@@ -55,7 +61,7 @@ export function GlobalLoader() {
       }
 
       if (prefersReducedMotion()) {
-        html.classList.remove("loader-scroll-lock");
+        releaseScroll();
         markLoaderReady();
         setPhase("done");
         return;
@@ -75,9 +81,7 @@ export function GlobalLoader() {
           }, HERO_REVEAL_DELAY_MS);
 
           // Release scroll lock partway through the fade to prevent a frame-1 reflow jank.
-          unlockTimerId = window.setTimeout(() => {
-            html.classList.remove("loader-scroll-lock");
-          }, SCROLL_UNLOCK_MS);
+          unlockTimerId = window.setTimeout(releaseScroll, SCROLL_UNLOCK_MS);
 
           unmountTimerId = window.setTimeout(() => {
             if (!cancelled) setPhase("done");
@@ -93,13 +97,8 @@ export function GlobalLoader() {
         document.fonts.status !== "loaded" &&
         document.fonts.ready
       ) {
-        const fontCap = new Promise<void>((resolve) => {
-          window.setTimeout(resolve, FONT_WAIT_CAP_MS);
-        });
-        void Promise.race([
-          document.fonts.ready.then(() => undefined),
-          fontCap,
-        ]).then(startExit);
+        fontTimerId = window.setTimeout(startExit, FONT_WAIT_CAP_MS);
+        void document.fonts.ready.then(startExit);
       } else {
         startExit();
       }
@@ -126,9 +125,10 @@ export function GlobalLoader() {
       if (heroTimerId !== null) window.clearTimeout(heroTimerId);
       if (unlockTimerId !== null) window.clearTimeout(unlockTimerId);
       if (unmountTimerId !== null) window.clearTimeout(unmountTimerId);
+      if (fontTimerId !== null) window.clearTimeout(fontTimerId);
       document.removeEventListener("DOMContentLoaded", waitForFontsThenExit);
     };
-  }, [markLoaderReady]);
+  }, [markLoaderReady, unlockScroll]);
 
   if (phase === "done") {
     return null;
