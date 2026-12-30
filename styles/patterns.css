@@ -408,6 +408,7 @@
   --btn-ripple-x: 50%;
   --btn-ripple-y: 50%;
   --btn-ripple-color: var(--color-forest);
+  --btn-hover-text: var(--color-cream);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -433,8 +434,26 @@
   will-change: transform;
 }
 
-.btn-sunex:hover::before,
-.btn-sunex:focus-visible::before {
+@media (hover: hover) and (pointer: fine) {
+  .btn-sunex:not(:disabled):not([aria-disabled="true"]):hover {
+    color: var(--btn-hover-text);
+  }
+
+  .btn-sunex:not(:disabled):not([aria-disabled="true"]):hover::before {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .btn-sunex:not(:disabled):not([aria-disabled="true"]):hover
+    .signature-arrow-icon {
+    transform: rotate(45deg);
+  }
+}
+
+.btn-sunex:not(:disabled):not([aria-disabled="true"]):focus-visible {
+  color: var(--btn-hover-text);
+}
+
+.btn-sunex:not(:disabled):not([aria-disabled="true"]):focus-visible::before {
   transform: translate(-50%, -50%) scale(1);
 }
 
@@ -443,39 +462,45 @@
   display: none;
 }
 
-/* Variant-matched ripple fill colors (brand palette tokens only) */
+/* Variant-matched ripple fill & contrasting text colors (brand palette tokens only) */
 .btn-sunex-coral {
   --btn-ripple-color: var(--color-forest);
+  --btn-hover-text: var(--color-cream);
 }
 
 .btn-sunex-coral-accessible {
   --btn-ripple-color: var(--color-dark);
+  --btn-hover-text: var(--color-cream);
 }
 
 .btn-sunex-forest {
   --btn-ripple-color: var(--color-dark);
+  --btn-hover-text: var(--color-cream);
 }
 
 .btn-sunex-outline {
   --btn-ripple-color: var(--color-forest);
+  --btn-hover-text: var(--color-cream);
 }
 
 .btn-sunex-outline-light {
   --btn-ripple-color: var(--color-cream);
+  --btn-hover-text: var(--color-dark);
 }
 
 .btn-sunex-light {
   --btn-ripple-color: var(--color-forest);
+  --btn-hover-text: var(--color-cream);
 }
 
-/* Sunex signature directional arrow rotation (↗ → →) on button hover */
+/* Sunex signature directional arrow rotation (↗ → →) on button hover/focus */
 .btn-sunex .signature-arrow-icon {
   transition: transform 550ms cubic-bezier(0.4, 0, 0.2, 1);
   will-change: transform;
 }
 
-.btn-sunex:hover .signature-arrow-icon,
-.btn-sunex:focus-visible .signature-arrow-icon {
+.btn-sunex:not(:disabled):not([aria-disabled="true"]):focus-visible
+  .signature-arrow-icon {
   transform: rotate(45deg);
 }
 
