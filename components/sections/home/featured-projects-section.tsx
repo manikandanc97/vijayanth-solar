@@ -2,6 +2,7 @@ import { CheckCircle2, MapPin, RefreshCw } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { ParallaxHoverImage } from "@/components/animations/parallax-hover-image";
+import { RevealImage } from "@/components/animations/reveal-image";
 import { StaggerReveal } from "@/components/animations/stagger-reveal";
 import { SignatureArrowIcon } from "@/components/icons/signature-arrow-icon";
 import { SolarPanelIcon } from "@/components/icons/solar-panel-icon";
@@ -76,7 +77,7 @@ export function FeaturedProjectsSection({
             selector="article"
             className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6"
           >
-            {content.projects.map((project) => {
+            {content.projects.map((project, index) => {
               const isCompleted = project.status === "completed";
               const capacityLabel =
                 project.capacityType === "installed"
@@ -96,7 +97,11 @@ export function FeaturedProjectsSection({
                     className="group flex w-full flex-col overflow-hidden p-0 transition-colors duration-200 hover:border-forest/40"
                   >
                     <div className="p-3 pb-0 lg:p-4 lg:pb-0">
-                      <div className="aspect-project-card w-full overflow-hidden rounded-button bg-muted">
+                      <RevealImage
+                        direction="left"
+                        delay={index * 0.08}
+                        className="aspect-project-card w-full rounded-button bg-muted"
+                      >
                         <Link
                           href={project.href}
                           className="relative block h-full w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
@@ -112,7 +117,7 @@ export function FeaturedProjectsSection({
                             />
                           </ParallaxHoverImage>
                         </Link>
-                      </div>
+                      </RevealImage>
                     </div>
 
                     <div className="flex flex-1 flex-col justify-between gap-4 p-5 lg:gap-6 lg:p-6">
