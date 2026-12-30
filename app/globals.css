@@ -148,7 +148,7 @@
     min-height: 43.75rem; /* 700px tablet */
   }
   @media (width >= 64rem) {
-    min-height: 47.5rem; /* 760px desktop — matches Stitch Home Desktop */
+    min-height: 100svh; /* full viewport height fit on desktop */
   }
 }
 
