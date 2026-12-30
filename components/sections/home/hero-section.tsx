@@ -1,9 +1,14 @@
 import { LayoutGrid } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { FadeIn } from "@/components/animations/fade-in";
+import { ParallaxMedia } from "@/components/animations/parallax-media";
+import { RevealText } from "@/components/animations/reveal-text";
+import { StaggerReveal } from "@/components/animations/stagger-reveal";
 import { PowerEnergyIcon } from "@/components/icons/power-energy-icon";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
+import { MOTION_PRESETS } from "@/lib/animations/presets";
 import type { HeroContent } from "@/types/content";
 
 export interface HeroSectionProps {
@@ -25,38 +30,58 @@ export function HeroSection({ content }: HeroSectionProps) {
       aria-labelledby="hero-heading"
       className="relative flex min-h-hero w-full items-end overflow-hidden rounded-none bg-dark"
     >
-      <Image
-        src={content.image.src}
-        alt={content.image.alt}
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-hero-focal"
-      />
+      <ParallaxMedia settleOnMount driftPercent={10}>
+        <Image
+          src={content.image.src}
+          alt={content.image.alt}
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-hero-focal"
+        />
+      </ParallaxMedia>
 
       <div className="hero-overlay absolute inset-0" aria-hidden="true" />
 
       <Container className="relative z-10 flex w-full flex-col gap-5 pt-32 pb-12 sm:pt-36 lg:gap-6 lg:pt-40 lg:pb-20">
-        <div className="hero-reveal inline-flex items-center gap-2 self-start rounded-full border border-cream/30 bg-dark/80 px-3 py-1 lg:px-4 lg:py-1.5">
+        <FadeIn
+          immediate
+          direction="up"
+          distance={MOTION_PRESETS.distance.subtle}
+          delay={0.15}
+          duration={0.9}
+          className="inline-flex items-center gap-2 self-start rounded-full border border-cream/30 bg-dark/80 px-3 py-1 lg:px-4 lg:py-1.5"
+        >
           <span
             className="h-1.5 w-1.5 shrink-0 rounded-full bg-coral"
             aria-hidden="true"
           />
           <span className="text-eyebrow text-cream">{content.eyebrow}</span>
-        </div>
+        </FadeIn>
 
-        <h1
-          id="hero-heading"
-          className="hero-reveal hero-reveal-1 max-w-3xl text-hero-h1 text-balance text-cream"
+        <RevealText variant="hero" immediate delay={0.22}>
+          <h1
+            id="hero-heading"
+            className="max-w-3xl text-hero-h1 text-balance text-cream"
+          >
+            {content.heading}
+          </h1>
+        </RevealText>
+
+        <FadeIn immediate direction="up" delay={0.48} duration={0.95}>
+          <p className="max-w-2xl text-body text-pretty text-cream/90 lg:text-lg lg:leading-relaxed">
+            {content.description}
+          </p>
+        </FadeIn>
+
+        <StaggerReveal
+          immediate
+          stagger={0.12}
+          delay={0.62}
+          duration={0.9}
+          distance={MOTION_PRESETS.distance.subtle}
+          className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 lg:pt-2"
         >
-          {content.heading}
-        </h1>
-
-        <p className="hero-reveal hero-reveal-2 max-w-2xl text-body text-pretty text-cream/90 lg:text-lg lg:leading-relaxed">
-          {content.description}
-        </p>
-
-        <div className="hero-reveal hero-reveal-3 flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 lg:pt-2">
           <Button asChild variant="coral" className="group w-full sm:w-auto">
             <Link href={content.primaryCta.href}>
               <span>{content.primaryCta.label}</span>
@@ -77,7 +102,7 @@ export function HeroSection({ content }: HeroSectionProps) {
               />
             </Link>
           </Button>
-        </div>
+        </StaggerReveal>
       </Container>
     </section>
   );

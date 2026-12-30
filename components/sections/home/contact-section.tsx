@@ -1,4 +1,6 @@
 import { Mail, MapPin, Phone } from "lucide-react";
+import { FadeIn } from "@/components/animations/fade-in";
+import { StaggerReveal } from "@/components/animations/stagger-reveal";
 import { SignatureArrowIcon } from "@/components/icons/signature-arrow-icon";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { Container } from "@/components/layout/container";
@@ -6,6 +8,7 @@ import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { EnquiryForm } from "@/components/sections/home/enquiry-form";
 import { Button } from "@/components/ui/button";
+import { MOTION_PRESETS } from "@/lib/animations/presets";
 import { buildWhatsAppDirectLink } from "@/lib/utils/whatsapp";
 import type { ContactSectionContent } from "@/types/content";
 
@@ -51,7 +54,11 @@ export function ContactSection({ content }: ContactSectionProps) {
             />
 
             {/* Contact Information Rows */}
-            <div className="flex flex-col divide-y divide-subtle border-y border-subtle">
+            <StaggerReveal
+              stagger={MOTION_PRESETS.stagger.column}
+              distance={MOTION_PRESETS.distance.subtle}
+              className="flex flex-col divide-y divide-subtle border-y border-subtle"
+            >
               <div className="flex items-center gap-4 py-4">
                 <span
                   aria-hidden="true"
@@ -114,10 +121,14 @@ export function ContactSection({ content }: ContactSectionProps) {
                   </span>
                 </div>
               </div>
-            </div>
+            </StaggerReveal>
 
             {/* Direct WhatsApp CTA & Subtle Solar Graphic */}
-            <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+            <FadeIn
+              direction="up"
+              delay={0.14}
+              className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+            >
               <div className="flex flex-col gap-2">
                 {directWhatsApp.isConfigured && directWhatsApp.href ? (
                   <Button
@@ -186,11 +197,15 @@ export function ContactSection({ content }: ContactSectionProps) {
                 </g>
                 <circle cx="60" cy="60" r="14" className="fill-coral" />
               </svg>
-            </div>
+            </FadeIn>
           </div>
 
           {/* Right Column: Forest Green Enquiry Form Card */}
-          <div className="flex flex-col gap-6 rounded-card bg-forest p-6 lg:col-span-6 lg:p-8">
+          <FadeIn
+            direction="up"
+            delay={0.18}
+            className="flex flex-col gap-6 rounded-card bg-forest p-6 lg:col-span-6 lg:p-8"
+          >
             <div className="flex flex-col gap-1.5">
               <h3 className="text-card-title font-display font-semibold text-cream">
                 {content.formTitle}
@@ -207,7 +222,7 @@ export function ContactSection({ content }: ContactSectionProps) {
               manualSendNote={content.manualSendNote}
               whatsappUnavailableNote={content.whatsappUnavailableNote}
             />
-          </div>
+          </FadeIn>
         </div>
       </Container>
     </Section>

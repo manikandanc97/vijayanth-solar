@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/animations/count-up";
 import { PowerEnergyIcon } from "@/components/icons/power-energy-icon";
 import { SolarPanelIcon } from "@/components/icons/solar-panel-icon";
 import { WindTurbineIcon } from "@/components/icons/wind-turbine-icon";
@@ -74,9 +75,10 @@ export function CapacityMetric({
       >
         <p className="text-eyebrow text-forest">{label}</p>
         <div className="flex items-baseline gap-2.5 lg:gap-3">
-          <span className="text-hero-h1 font-display leading-none font-bold tracking-tight text-forest tabular-nums">
-            {value}
-          </span>
+          <CountUp
+            value={value}
+            className="text-hero-h1 font-display leading-none font-bold tracking-tight text-forest"
+          />
           <span className="text-heading-3 font-display leading-none text-dark">
             {unit}
           </span>
@@ -98,9 +100,10 @@ export function CapacityMetric({
         {icon ? <MetricIcon icon={icon} /> : null}
       </div>
       <div className="flex items-baseline gap-2">
-        <span className="text-heading-2 font-display leading-none text-forest tabular-nums">
-          {value}
-        </span>
+        <CountUp
+          value={value}
+          className="text-heading-2 font-display leading-none text-forest"
+        />
         <span className="text-card-title font-display leading-none text-dark">
           {unit}
         </span>

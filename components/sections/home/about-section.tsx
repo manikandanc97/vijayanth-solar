@@ -1,5 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CountUp } from "@/components/animations/count-up";
+import { FadeIn } from "@/components/animations/fade-in";
+import { RevealImage } from "@/components/animations/reveal-image";
+import { StaggerReveal } from "@/components/animations/stagger-reveal";
 import { PowerEnergyIcon } from "@/components/icons/power-energy-icon";
 import { SignatureArrowIcon } from "@/components/icons/signature-arrow-icon";
 import { SolarPanelIcon } from "@/components/icons/solar-panel-icon";
@@ -7,6 +11,7 @@ import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { Button } from "@/components/ui/button";
+import { MOTION_PRESETS } from "@/lib/animations/presets";
 import type { AboutContent, AboutFeatureIconName } from "@/types/content";
 
 export interface AboutSectionProps {
@@ -51,7 +56,10 @@ export function AboutSection({ content }: AboutSectionProps) {
           {/* Left Column (~48%): Asymmetric Image Collage + Circular Badge + 03 Highlight */}
           <div className="relative min-h-about-collage w-full lg:col-span-6">
             {/* Image 01: Upper Left Portrait Photograph */}
-            <div className="relative z-10 about-image-primary overflow-hidden rounded-md bg-muted">
+            <RevealImage
+              direction="left"
+              className="relative z-10 about-image-primary rounded-md bg-muted"
+            >
               <Image
                 src={images.primary.src}
                 alt={images.primary.alt}
@@ -59,41 +67,52 @@ export function AboutSection({ content }: AboutSectionProps) {
                 sizes="(max-width: 767px) 62vw, (max-width: 1023px) 60vw, 370px"
                 className="object-cover"
               />
-            </div>
+            </RevealImage>
 
             {/* Circular Energy-Themed Brand CTA in Upper-Right Negative Space */}
-            <Link
-              href={circularBadge.href}
-              aria-label={circularBadge.ariaLabel}
-              className="group absolute top-3 right-2 z-20 flex about-badge-cta items-center justify-center rounded-full bg-coral transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest lg:top-4 lg:right-4"
+            <FadeIn
+              direction="none"
+              scale={0.88}
+              delay={0.22}
+              className="absolute top-3 right-2 z-20 lg:top-4 lg:right-4"
             >
-              <svg
-                viewBox="0 0 120 120"
-                className="animate-spin-slow h-full w-full"
-                aria-hidden="true"
+              <Link
+                href={circularBadge.href}
+                aria-label={circularBadge.ariaLabel}
+                className="group flex about-badge-cta items-center justify-center rounded-full bg-coral transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
               >
-                <defs>
-                  <path
-                    id="about-circle-text-path"
-                    d="M 60, 60 m -42, 0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0"
-                  />
-                </defs>
-                <text className="about-circular-text">
-                  <textPath href="#about-circle-text-path" startOffset="0%">
-                    {circularBadge.ringText}
-                  </textPath>
-                </text>
-              </svg>
-              <span
-                className="absolute inline-flex h-9 w-9 items-center justify-center rounded-full bg-forest text-cream transition-transform duration-200 group-hover:scale-95 md:h-11 md:w-11 lg:h-14 lg:w-14"
-                aria-hidden="true"
-              >
-                <PowerEnergyIcon className="h-4.5 w-4.5 lg:h-6 lg:w-6" />
-              </span>
-            </Link>
+                <svg
+                  viewBox="0 0 120 120"
+                  className="animate-spin-slow h-full w-full"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <path
+                      id="about-circle-text-path"
+                      d="M 60, 60 m -42, 0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0"
+                    />
+                  </defs>
+                  <text className="about-circular-text">
+                    <textPath href="#about-circle-text-path" startOffset="0%">
+                      {circularBadge.ringText}
+                    </textPath>
+                  </text>
+                </svg>
+                <span
+                  className="absolute inline-flex h-9 w-9 items-center justify-center rounded-full bg-forest text-cream transition-transform duration-200 group-hover:scale-95 md:h-11 md:w-11 lg:h-14 lg:w-14"
+                  aria-hidden="true"
+                >
+                  <PowerEnergyIcon className="h-4.5 w-4.5 lg:h-6 lg:w-6" />
+                </span>
+              </Link>
+            </FadeIn>
 
             {/* Image 02: Lower Right Overlapping Tall Portrait Photograph */}
-            <div className="absolute right-0 bottom-0 z-20 about-image-secondary overflow-hidden rounded-md border-4 border-cream bg-muted">
+            <RevealImage
+              direction="right"
+              delay={0.14}
+              className="absolute right-0 bottom-0 z-20 about-image-secondary rounded-md border-4 border-cream bg-muted"
+            >
               <Image
                 src={images.secondary.src}
                 alt={images.secondary.alt}
@@ -101,17 +120,22 @@ export function AboutSection({ content }: AboutSectionProps) {
                 sizes="(max-width: 1023px) 56vw, 340px"
                 className="object-cover"
               />
-            </div>
+            </RevealImage>
 
             {/* Numerical Highlight Block: Lower Left */}
-            <div className="absolute bottom-3 left-0 z-30 flex about-highlight-card flex-col gap-1 rounded-md bg-forest p-4 lg:bottom-4 lg:gap-2 lg:p-6">
-              <span className="font-display text-4xl leading-none font-bold text-cream tabular-nums md:text-5xl lg:text-6xl">
-                {highlight.count}
-              </span>
+            <FadeIn
+              direction="up"
+              delay={0.28}
+              className="absolute bottom-3 left-0 z-30 flex about-highlight-card flex-col gap-1 rounded-md bg-forest p-4 lg:bottom-4 lg:gap-2 lg:p-6"
+            >
+              <CountUp
+                value={highlight.count}
+                className="font-display text-4xl leading-none font-bold text-cream md:text-5xl lg:text-6xl"
+              />
               <span className="font-sans text-xs leading-snug font-medium text-cream lg:text-sm">
                 {highlight.label}
               </span>
-            </div>
+            </FadeIn>
           </div>
 
           {/* Right Column (~52%): Editorial Company Introduction */}
@@ -129,35 +153,45 @@ export function AboutSection({ content }: AboutSectionProps) {
 
             {/* Integrated Feature Rows + Supporting Renewable Energy Photograph */}
             <div className="flex flex-col gap-6 pt-2 md:flex-row md:items-start md:justify-between">
-              <ul className="flex flex-1 flex-col divide-y divide-subtle">
-                {features.map((feature, index) => (
-                  <li
-                    key={feature.id}
-                    className={
-                      index === 0
-                        ? "flex items-start gap-4 pb-5"
-                        : "flex items-start gap-4 pt-5"
-                    }
-                  >
-                    <span
-                      className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-forest text-cream lg:h-11 lg:w-11"
-                      aria-hidden="true"
+              <StaggerReveal
+                selector="li"
+                stagger={MOTION_PRESETS.stagger.card}
+                className="flex-1"
+              >
+                <ul className="flex flex-col divide-y divide-subtle">
+                  {features.map((feature, index) => (
+                    <li
+                      key={feature.id}
+                      className={
+                        index === 0
+                          ? "flex items-start gap-4 pb-5"
+                          : "flex items-start gap-4 pt-5"
+                      }
                     >
-                      <AboutFeatureIcon icon={feature.icon} />
-                    </span>
-                    <div className="flex flex-col gap-1">
-                      <h3 className="text-feature-title text-forest">
-                        {feature.title}
-                      </h3>
-                      <p className="text-body text-pretty text-dark">
-                        {feature.description}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+                      <span
+                        className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-forest text-cream lg:h-11 lg:w-11"
+                        aria-hidden="true"
+                      >
+                        <AboutFeatureIcon icon={feature.icon} />
+                      </span>
+                      <div className="flex flex-col gap-1">
+                        <h3 className="text-feature-title text-forest">
+                          {feature.title}
+                        </h3>
+                        <p className="text-body text-pretty text-dark">
+                          {feature.description}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </StaggerReveal>
 
-              <div className="relative about-thumbnail shrink-0 overflow-hidden rounded-md bg-muted">
+              <RevealImage
+                direction="left"
+                delay={0.18}
+                className="relative about-thumbnail shrink-0 rounded-md bg-muted"
+              >
                 <Image
                   src={images.supporting.src}
                   alt={images.supporting.alt}
@@ -165,11 +199,15 @@ export function AboutSection({ content }: AboutSectionProps) {
                   sizes="(max-width: 767px) 100vw, (max-width: 1023px) 192px, 155px"
                   className="object-cover"
                 />
-              </div>
+              </RevealImage>
             </div>
 
             {/* Bottom CTA Area */}
-            <div className="flex flex-col gap-3 border-t border-subtle pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6 lg:pt-6">
+            <FadeIn
+              direction="up"
+              delay={0.15}
+              className="flex flex-col gap-3 border-t border-subtle pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6 lg:pt-6"
+            >
               <Button
                 asChild
                 variant="coral"
@@ -193,7 +231,7 @@ export function AboutSection({ content }: AboutSectionProps) {
                   <SignatureArrowIcon className="h-4.5 w-4.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </Link>
-            </div>
+            </FadeIn>
           </div>
         </div>
       </Container>

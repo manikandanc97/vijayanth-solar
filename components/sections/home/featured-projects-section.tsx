@@ -1,6 +1,8 @@
 import { CheckCircle2, MapPin, RefreshCw } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { RevealImage } from "@/components/animations/reveal-image";
+import { StaggerReveal } from "@/components/animations/stagger-reveal";
 import { SignatureArrowIcon } from "@/components/icons/signature-arrow-icon";
 import { SolarPanelIcon } from "@/components/icons/solar-panel-icon";
 import { WindTurbineIcon } from "@/components/icons/wind-turbine-icon";
@@ -69,8 +71,11 @@ export function FeaturedProjectsSection({
             />
           </div>
 
-          <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-            {content.projects.map((project) => {
+          <StaggerReveal
+            selector="article"
+            className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6"
+          >
+            {content.projects.map((project, index) => {
               const isCompleted = project.status === "completed";
               const capacityLabel =
                 project.capacityType === "installed"
@@ -90,18 +95,24 @@ export function FeaturedProjectsSection({
                     className="group flex w-full flex-col overflow-hidden p-0 transition-colors duration-200 hover:border-forest/40"
                   >
                     <div className="p-3 pb-0 lg:p-4 lg:pb-0">
-                      <Link
-                        href={project.href}
-                        className="relative block aspect-project-card w-full overflow-hidden rounded-button bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                      <RevealImage
+                        direction="left"
+                        delay={index * 0.08}
+                        className="rounded-button bg-muted"
                       >
-                        <Image
-                          src={project.imageSrc}
-                          alt={project.imageAlt}
-                          fill
-                          sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                          className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none"
-                        />
-                      </Link>
+                        <Link
+                          href={project.href}
+                          className="relative block aspect-project-card w-full overflow-hidden rounded-button bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                        >
+                          <Image
+                            src={project.imageSrc}
+                            alt={project.imageAlt}
+                            fill
+                            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                            className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none"
+                          />
+                        </Link>
+                      </RevealImage>
                     </div>
 
                     <div className="flex flex-1 flex-col justify-between gap-4 p-5 lg:gap-6 lg:p-6">
@@ -183,7 +194,7 @@ export function FeaturedProjectsSection({
                 </article>
               );
             })}
-          </div>
+          </StaggerReveal>
         </div>
       </Container>
     </Section>

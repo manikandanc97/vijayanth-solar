@@ -51,11 +51,16 @@ This is the **canonical, portable instruction entry point** for all coding agent
 ## Canonical Documentation
 
 - `docs/DESIGN.md` — Color, typography, spacing, icons, patterns, Tailwind restrictions
+- `docs/ANIMATION.md` — Verified Sunex reference audit, GSAP + ScrollTrigger + SplitText + Lenis motion system, presets, and reusable animation components
 - `docs/STITCH-REFERENCE.md` — Google Stitch project URL, canonical screen IDs, MCP status, token comparison, and retrieval workflow
 - `docs/ARCHITECTURE.md` — Next.js, static content boundary, future API/Supabase/security
 - `docs/COMPONENTS.md` — Reusable component inventory and variants
 - `docs/DESIGN-QA.md` — Viewports, visual/a11y checklists, missing assets, contrast note
 - `docs/IMPLEMENTATION-PLAN.md` — Approved build order (19 steps)
+
+## Permanent Motion Standard
+
+All public-facing pages and components must reuse the centralized motion system in `lib/animations/presets.ts` and `components/animations/` (`AnimationProvider`, `SmoothScroll`, `RevealText`, `RevealImage`, `FadeIn`, `StaggerReveal`, `CountUp`). Do not duplicate GSAP/ScrollTrigger logic inside individual sections, do not introduce competing animation libraries, keep content visible without JavaScript (`gsap.from()`), respect `prefers-reduced-motion`, and preserve native mobile touch scrolling (`syncTouch: false`). See `docs/ANIMATION.md`.
 
 ## Definition of Done
 

@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { FadeIn } from "@/components/animations/fade-in";
+import { StaggerReveal } from "@/components/animations/stagger-reveal";
 import { SignatureArrowIcon } from "@/components/icons/signature-arrow-icon";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { EnergyOrbitGraphic } from "@/components/sections/home/energy-orbit-graphic";
 import { CapacityMetric } from "@/components/ui/capacity-metric";
+import { MOTION_PRESETS } from "@/lib/animations/presets";
 import type { EnergyCapacityContent } from "@/types/content";
 
 export interface EnergyCapacitySectionProps {
@@ -41,24 +44,36 @@ export function EnergyCapacitySection({ content }: EnergyCapacitySectionProps) {
                 surface="light"
               />
 
-              <CapacityMetric
-                id={content.totalInstalled.id}
-                label={content.totalInstalled.label}
-                value={content.totalInstalled.formattedValue}
-                unit={content.totalInstalled.unit}
-                description={content.totalInstalled.description}
-                scope="installed"
-                variant="primary"
-              />
+              <FadeIn direction="up" delay={0.14}>
+                <CapacityMetric
+                  id={content.totalInstalled.id}
+                  label={content.totalInstalled.label}
+                  value={content.totalInstalled.formattedValue}
+                  unit={content.totalInstalled.unit}
+                  description={content.totalInstalled.description}
+                  scope="installed"
+                  variant="primary"
+                />
+              </FadeIn>
             </div>
 
-            <div className="flex items-center justify-center lg:col-span-5">
+            <FadeIn
+              direction="none"
+              scale={MOTION_PRESETS.scale.radialFrom}
+              duration={MOTION_PRESETS.duration.image}
+              delay={0.16}
+              className="flex items-center justify-center lg:col-span-5"
+            >
               <EnergyOrbitGraphic />
-            </div>
+            </FadeIn>
           </div>
 
           {/* Supporting Capacity Metrics: 3-Column Editorial Grid with Dividers */}
-          <div className="grid grid-cols-1 divide-y divide-subtle border-y border-subtle md:grid-cols-3 md:divide-x md:divide-y-0">
+          <StaggerReveal
+            selector="[data-metric-id]"
+            stagger={MOTION_PRESETS.stagger.card}
+            className="grid grid-cols-1 divide-y divide-subtle border-y border-subtle md:grid-cols-3 md:divide-x md:divide-y-0"
+          >
             {content.metrics.map((metric, index) => (
               <CapacityMetric
                 key={metric.id}
@@ -79,10 +94,14 @@ export function EnergyCapacitySection({ content }: EnergyCapacitySectionProps) {
                 }
               />
             ))}
-          </div>
+          </StaggerReveal>
 
           {/* Editorial Footer Row: Placeholder Disclaimer + Section CTA */}
-          <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+          <FadeIn
+            direction="up"
+            delay={0.12}
+            className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+          >
             <p className="text-supporting text-text-secondary">
               {content.disclaimer}
             </p>
@@ -98,7 +117,7 @@ export function EnergyCapacitySection({ content }: EnergyCapacitySectionProps) {
                 <SignatureArrowIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
               </span>
             </Link>
-          </div>
+          </FadeIn>
         </div>
       </Container>
     </Section>

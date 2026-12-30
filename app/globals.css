@@ -85,6 +85,11 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Disable native CSS smooth scrolling while Lenis manages the single scroll loop */
+  html.lenis-active {
+    scroll-behavior: auto;
+  }
+
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;

@@ -1,4 +1,7 @@
 import { cva } from "class-variance-authority";
+import { FadeIn } from "@/components/animations/fade-in";
+import { RevealText } from "@/components/animations/reveal-text";
+import { MOTION_PRESETS } from "@/lib/animations/presets";
 import { cn } from "@/lib/utils/cn";
 
 const headingWrapperVariants = cva("flex flex-col", {
@@ -23,6 +26,7 @@ export interface SectionHeadingProps {
   description?: string;
   layout?: "left" | "center" | "split";
   surface?: "light" | "dark";
+  animate?: boolean;
   className?: string;
 }
 
@@ -35,6 +39,7 @@ export function SectionHeading({
   description,
   layout = "left",
   surface = "light",
+  animate = true,
   className,
 }: SectionHeadingProps) {
   const HeadingTag = as;
@@ -54,6 +59,46 @@ export function SectionHeading({
     : "text-text-secondary";
   const eyebrowColorClass = isDark ? "text-cream" : "text-text-secondary";
 
+  const eyebrowNode = eyebrow ? (
+    <p
+      className={cn(
+        "mb-3 inline-flex items-center gap-2 text-eyebrow lg:mb-4",
+        eyebrowColorClass,
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className="inline-block h-2 w-2 shrink-0 rounded-full bg-coral"
+      />
+      {eyebrow}
+    </p>
+  ) : null;
+
+  const headingNode = (
+    <HeadingTag
+      id={id}
+      className={cn(
+        headingSizeClass,
+        headingColorClass,
+        "font-display text-balance",
+      )}
+    >
+      {title}
+      {accent ? (
+        <>
+          {" "}
+          <span className={accentColorClass}>{accent}</span>
+        </>
+      ) : null}
+    </HeadingTag>
+  );
+
+  const descriptionNode = description ? (
+    <p className={cn("text-body text-pretty", descriptionColorClass)}>
+      {description}
+    </p>
+  ) : null;
+
   return (
     <div className={cn(headingWrapperVariants({ layout }), className)}>
       <div
@@ -63,47 +108,41 @@ export function SectionHeading({
           layout === "split" && "lg:col-span-7",
         )}
       >
-        {eyebrow ? (
-          <p
+        {eyebrowNode ? (
+          animate ? (
+            <FadeIn direction="up" distance={MOTION_PRESETS.distance.subtle}>
+              {eyebrowNode}
+            </FadeIn>
+          ) : (
+            eyebrowNode
+          )
+        ) : null}
+        {animate ? (
+          <RevealText variant="heading">{headingNode}</RevealText>
+        ) : (
+          headingNode
+        )}
+      </div>
+      {descriptionNode ? (
+        animate ? (
+          <FadeIn
+            direction="up"
+            delay={0.12}
             className={cn(
-              "mb-3 inline-flex items-center gap-2 text-eyebrow lg:mb-4",
-              eyebrowColorClass,
+              layout === "split" ? "lg:col-span-5" : "mt-4 max-w-2xl lg:mt-5",
             )}
           >
-            <span
-              aria-hidden="true"
-              className="inline-block h-2 w-2 shrink-0 rounded-full bg-coral"
-            />
-            {eyebrow}
-          </p>
-        ) : null}
-        <HeadingTag
-          id={id}
-          className={cn(
-            headingSizeClass,
-            headingColorClass,
-            "font-display text-balance",
-          )}
-        >
-          {title}
-          {accent ? (
-            <>
-              {" "}
-              <span className={accentColorClass}>{accent}</span>
-            </>
-          ) : null}
-        </HeadingTag>
-      </div>
-      {description ? (
-        <p
-          className={cn(
-            "text-body text-pretty",
-            descriptionColorClass,
-            layout === "split" ? "lg:col-span-5" : "mt-4 max-w-2xl lg:mt-5",
-          )}
-        >
-          {description}
-        </p>
+            {descriptionNode}
+          </FadeIn>
+        ) : (
+          <div
+            className={cn(
+              layout === "split" ? "lg:col-span-5" : "mt-4 max-w-2xl lg:mt-5",
+            )}
+          >
+            {descriptionNode}
+          </div>
+        )
       ) : null}
     </div>
   );

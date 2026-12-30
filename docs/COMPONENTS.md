@@ -69,6 +69,18 @@ Track all reusable components, their variants, and implementation status.
 | `SolarGridPattern` | Completed | CSS-based photovoltaic grid (`dark` / `light`) |
 | `FooterWatermark`  | Completed | Outlined `COSMIC POWERS` Manrope watermark     |
 
+## Animation Primitives (`components/animations/`)
+
+| Component           | Status    | File                     | Notes                                                                                                              |
+| :------------------ | :-------- | :----------------------- | :----------------------------------------------------------------------------------------------------------------- |
+| `AnimationProvider` | Completed | `animation-provider.tsx` | Root client boundary registering GSAP plugins, refreshing `ScrollTrigger` on route change, mounting `SmoothScroll` |
+| `SmoothScroll`      | Completed | `smooth-scroll.tsx`      | Lenis synced to GSAP ticker (`autoRaf: false`, `syncTouch: false`), anchor offset handling, reduced-motion safe    |
+| `RevealText`        | Completed | `reveal-text.tsx`        | `SplitText` heading/text reveal gated on `document.fonts.ready`; preserves two-tone `<span>` spans, reverts DOM    |
+| `RevealImage`       | Completed | `reveal-image.tsx`       | Opposing horizontal curtain wipe + subtle scale settle modeled on Sunex `.reveal`                                  |
+| `FadeIn`            | Completed | `fade-in.tsx`            | Directional fade entrance with `immediate` mode for above-the-fold elements                                        |
+| `StaggerReveal`     | Completed | `stagger-reveal.tsx`     | Staggered scroll entrance for card grids, feature lists, contact rows, and footer columns                          |
+| `CountUp`           | Completed | `count-up.tsx`           | Scroll-triggered counter preserving decimals, commas, leading zeros; skips non-numeric placeholders                |
+
 ## Usage Conventions
 
 - Compose class names with `cn()` from `@/lib/utils/cn`.

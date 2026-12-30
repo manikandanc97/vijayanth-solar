@@ -128,3 +128,12 @@ Prohibited in `app/` and `components/`:
 - Dynamically concatenated Tailwind class names.
 
 Automated enforcement: `npm run check:design` (`scripts/check-design-rules.mjs`).
+
+## 10. Motion & Scroll Animation System
+
+Standardized on **GSAP `3.15` + ScrollTrigger + SplitText + `@gsap/react` + Lenis** (single ticker loop, `syncTouch: false`), modeled after the verified Sunex reference. See `docs/ANIMATION.md` for full specifications.
+
+- Import all timing, easing, stagger, and trigger values from `lib/animations/presets.ts`.
+- Reuse `RevealText`, `RevealImage`, `FadeIn`, `StaggerReveal`, and `CountUp` from `components/animations/`.
+- Use `gsap.from()` so content remains visible without JavaScript; respect `prefers-reduced-motion: reduce`; play scroll reveals once per page visit.
+- Only animation-engine runtime `transform` and `opacity` mutations are permitted — never static inline `style={{}}` attributes.

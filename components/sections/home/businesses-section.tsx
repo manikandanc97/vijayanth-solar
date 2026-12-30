@@ -1,7 +1,9 @@
+import { StaggerReveal } from "@/components/animations/stagger-reveal";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { BusinessesAccordion } from "@/components/sections/home/businesses-accordion";
+import { MOTION_PRESETS } from "@/lib/animations/presets";
 import type { BusinessesContent } from "@/types/content";
 
 export interface BusinessesSectionProps {
@@ -38,7 +40,15 @@ export function BusinessesSection({ content }: BusinessesSectionProps) {
             />
           </div>
 
-          <BusinessesAccordion items={content.items} />
+          <StaggerReveal
+            effect="curtain-up"
+            selector="[data-business-panel]"
+            stagger={0.18}
+            duration={1.25}
+            distance={MOTION_PRESETS.distance.large}
+          >
+            <BusinessesAccordion items={content.items} />
+          </StaggerReveal>
         </div>
       </Container>
     </Section>

@@ -1,6 +1,8 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { FadeIn } from "@/components/animations/fade-in";
+import { StaggerReveal } from "@/components/animations/stagger-reveal";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { BackToTopButton } from "@/components/layout/back-to-top-button";
 import { Container } from "@/components/layout/container";
@@ -12,6 +14,7 @@ import { FooterYear } from "@/components/layout/footer-year";
 import { FooterWatermark } from "@/components/patterns/footer-watermark";
 import { SolarGridPattern } from "@/components/patterns/solar-grid-pattern";
 import { primaryNavigation } from "@/config/navigation";
+import { MOTION_PRESETS } from "@/lib/animations/presets";
 import { buildWhatsAppDirectLink } from "@/lib/utils/whatsapp";
 import {
   getCompanyInfo,
@@ -150,9 +153,18 @@ export async function Footer() {
 
       <Container className="relative z-10 flex flex-col gap-10 lg:gap-12">
         {/* Upper Asymmetric Brand & Navigation Grid */}
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+        <StaggerReveal
+          selector="[data-footer-col]"
+          stagger={MOTION_PRESETS.stagger.column}
+          distance={MOTION_PRESETS.distance.subtle}
+          start={MOTION_PRESETS.trigger.footerStart}
+          className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12"
+        >
           {/* Brand Identity Area */}
-          <div className="flex flex-col gap-5 lg:col-span-5 lg:gap-6">
+          <div
+            data-footer-col="brand"
+            className="flex flex-col gap-5 lg:col-span-5 lg:gap-6"
+          >
             <Link
               href="/"
               aria-label={`${company.name} — Home`}
@@ -219,6 +231,7 @@ export async function Footer() {
             {/* Compact 2-Column Mobile / Split Desktop: Explore & Our Businesses */}
             <div className="grid grid-cols-2 gap-6 border-t border-cream/15 pt-6 lg:col-span-7 lg:grid-cols-7 lg:gap-8 lg:border-t-0 lg:pt-0">
               <nav
+                data-footer-col="explore"
                 aria-label="Footer explore navigation"
                 className="flex flex-col gap-3 lg:col-span-3 lg:gap-4"
               >
@@ -229,6 +242,7 @@ export async function Footer() {
               </nav>
 
               <nav
+                data-footer-col="businesses"
                 aria-label="Footer business categories"
                 className="flex flex-col gap-3 lg:col-span-4 lg:gap-4"
               >
@@ -240,7 +254,10 @@ export async function Footer() {
             </div>
 
             {/* Get in Touch & Social Links */}
-            <div className="flex flex-col gap-4 border-t border-cream/15 pt-6 lg:col-span-5 lg:border-t-0 lg:pt-0">
+            <div
+              data-footer-col="contact"
+              className="flex flex-col gap-4 border-t border-cream/15 pt-6 lg:col-span-5 lg:border-t-0 lg:pt-0"
+            >
               <h2 className="text-eyebrow font-medium tracking-widest text-coral uppercase">
                 Get in Touch
               </h2>
@@ -345,13 +362,23 @@ export async function Footer() {
               </div>
             </div>
           </div>
-        </div>
+        </StaggerReveal>
 
         {/* Oversized Outlined Decorative Brand Typography */}
-        <FooterWatermark text="COSMIC POWERS" className="pt-2 lg:pt-4" />
+        <FadeIn
+          direction="up"
+          distance={MOTION_PRESETS.distance.subtle}
+          start={MOTION_PRESETS.trigger.footerStart}
+        >
+          <FooterWatermark text="COSMIC POWERS" className="pt-2 lg:pt-4" />
+        </FadeIn>
 
         {/* Footer Bottom Bar */}
-        <div className="flex flex-col gap-4 border-t border-cream/15 pt-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+        <FadeIn
+          direction="none"
+          start={MOTION_PRESETS.trigger.footerStart}
+          className="flex flex-col gap-4 border-t border-cream/15 pt-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6"
+        >
           <p className="order-2 text-supporting text-text-inverse-muted lg:order-1">
             © <FooterYear fallbackYear={BUILD_YEAR} /> {company.name}. All
             rights reserved.
@@ -373,7 +400,7 @@ export async function Footer() {
 
             <BackToTopButton />
           </div>
-        </div>
+        </FadeIn>
       </Container>
     </footer>
   );
