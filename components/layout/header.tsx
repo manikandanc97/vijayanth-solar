@@ -19,7 +19,7 @@ export async function Header() {
 
   return (
     <HeaderShell>
-      <HeaderLogo companyName={company.name} subtitle={company.brandSubtitle} />
+      <HeaderLogo companyName={company.name} />
 
       <DesktopNavigation items={primaryNavigation} />
 

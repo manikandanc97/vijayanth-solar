@@ -1,4 +1,5 @@
 import { Mail, MapPin, Phone } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { BackToTopButton } from "@/components/layout/back-to-top-button";
@@ -154,23 +155,17 @@ export async function Footer() {
           <div className="flex flex-col gap-5 lg:col-span-5 lg:gap-6">
             <Link
               href="/"
-              className="group inline-flex min-h-touch items-center gap-3 self-start rounded-button text-cream transition-opacity duration-200 hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              aria-label={`${company.name} — Home`}
+              className="group inline-flex min-h-touch items-center self-start rounded-button transition-opacity duration-200 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
-              <span
-                aria-hidden="true"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-button bg-forest font-display text-sm font-bold tracking-tight text-cream"
-              >
-                VC
-              </span>
-              <span className="flex flex-col leading-none">
-                <span className="font-display text-base font-bold tracking-tight text-cream lg:text-lg">
-                  {company.name}
-                </span>
-                <span className="mt-1 text-xs font-medium tracking-wide text-text-inverse-muted">
-                  {company.brandSubtitle}
-                </span>
-              </span>
-              <span className="sr-only"> — Home</span>
+              <Image
+                src="/logos/Vijayan D B.png"
+                alt={`${company.name} logo`}
+                width={112}
+                height={112}
+                sizes="112px"
+                className="h-24 w-24 object-contain lg:h-28 lg:w-28"
+              />
             </Link>
 
             <div className="flex flex-col gap-3">
