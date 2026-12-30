@@ -13,6 +13,7 @@ export function ResponsiveImage({
   className,
   frameClassName,
   alt,
+  quality = 85,
   ...props
 }: ResponsiveImageProps) {
   return (
@@ -24,6 +25,7 @@ export function ResponsiveImage({
     >
       <Image
         alt={alt}
+        quality={quality}
         className={cn("h-full w-full object-cover", className)}
         {...props}
       />

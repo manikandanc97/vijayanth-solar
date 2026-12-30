@@ -64,6 +64,7 @@ export function AboutSection({ content }: AboutSectionProps) {
                 src={images.primary.src}
                 alt={images.primary.alt}
                 fill
+                quality={85}
                 sizes="(max-width: 767px) 56vw, (max-width: 1023px) 325px, 340px"
                 className="object-cover"
               />
@@ -117,6 +118,7 @@ export function AboutSection({ content }: AboutSectionProps) {
                 src={images.secondary.src}
                 alt={images.secondary.alt}
                 fill
+                quality={85}
                 sizes="(max-width: 767px) 55vw, (max-width: 1023px) 320px, 335px"
                 className="object-cover"
               />
@@ -212,6 +214,7 @@ export function AboutSection({ content }: AboutSectionProps) {
                   src={images.supporting.src}
                   alt={images.supporting.alt}
                   fill
+                  quality={85}
                   sizes="(max-width: 767px) 100vw, (max-width: 1023px) 192px, 155px"
                   className="object-cover"
                 />

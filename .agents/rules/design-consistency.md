@@ -13,3 +13,4 @@ description: Visual identity, brand colors, typography hierarchy, headings, and 
 - Use `SignatureArrowIcon` only where a diagonal CTA arrow belongs. Use `WindTurbineIcon` for wind energy, never generic airflow lines. Do not use emojis as UI icons.
 - Full-width outer sections must have zero border radius (`rounded-none`) and zero external gaps.
 - Reuse the centralized motion system (`lib/animations/presets.ts`, `components/animations/`) on all public-facing pages and sections — never duplicate GSAP/ScrollTrigger logic inline. See `docs/ANIMATION.md`.
+- Use `SectionHeading` for public-page titles and editorial H2s. Use `RevealText` for custom editorial H1/H2 markup. The shared `textReveal.heading` preset plays once per visit. Give supporting content its own wrappers and keep counters, card titles, and utility headings on their existing effects.

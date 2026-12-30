@@ -170,9 +170,10 @@ export async function Footer() {
                 <Image
                   src="/logos/Vijayan D B.png"
                   alt={`${company.name} logo`}
-                  width={112}
-                  height={112}
-                  sizes="96px"
+                  width={192}
+                  height={192}
+                  sizes="(max-width: 1023px) 160px, 192px"
+                  quality={90}
                   className="h-20 w-20 object-contain lg:h-24 lg:w-24"
                 />
               </Link>

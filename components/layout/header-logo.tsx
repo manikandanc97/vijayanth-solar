@@ -24,10 +24,12 @@ export function HeaderLogo({ companyName, className }: HeaderLogoProps) {
       <Image
         src="/logos/Vijayan D G.png"
         alt={`${companyName} logo`}
-        width={56}
-        height={56}
-        sizes="56px"
-        priority
+        width={112}
+        height={112}
+        sizes="112px"
+        quality={90}
+        preload
+        fetchPriority="high"
         className="h-12 w-12 object-contain lg:h-14 lg:w-14"
       />
     </Link>

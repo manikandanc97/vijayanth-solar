@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  images: {
+    formats: ["image/webp"],
+    qualities: [60, 75, 85, 90],
+    minimumCacheTTL: 31536000,
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

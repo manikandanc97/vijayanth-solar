@@ -35,7 +35,9 @@ export function HeroSection({ content }: HeroSectionProps) {
           src={content.image.src}
           alt={content.image.alt}
           fill
-          priority
+          preload
+          fetchPriority="high"
+          quality={90}
           sizes="100vw"
           className="object-cover object-hero-focal"
         />
@@ -57,11 +59,7 @@ export function HeroSection({ content }: HeroSectionProps) {
           <span className="text-eyebrow text-cream">{content.eyebrow}</span>
         </FadeIn>
 
-        <RevealText
-          variant="hero"
-          immediate
-          delay={MOTION_PRESETS.heroDelay.title}
-        >
+        <RevealText variant="hero" immediate>
           <h1
             id="hero-heading"
             className="max-w-3xl text-hero-h1 text-balance text-cream"

@@ -40,78 +40,74 @@ export function RevealText({
       const target =
         container.querySelector<HTMLElement>("h1, h2, h3, h4, p") ?? container;
       if (revealed.has(target)) return;
-      const isHero = variant === "hero";
+
       const isWords = variant === "words";
       const isCharacterReveal =
-        !isWords && (isHero || target.matches("h1, h2"));
-      const revealStyle = isWords
-        ? "words"
-        : isCharacterReveal
-          ? "characters"
-          : "lines";
-      const stage = immediate ? null : gsap.set(target, { opacity: 0 });
+        !isWords && (variant === "hero" || target.matches("h1, h2"));
+      const heading = MOTION_PRESETS.textReveal.heading;
+
       let split: SplitText | undefined;
       let characters: SplitText | undefined;
+      const stage = immediate ? null : gsap.set(target, { opacity: 0 });
 
       const reveal = context.add("reveal", () => {
         stage?.revert();
+        if (revealed.has(target)) return;
         revealed.add(target);
         if (target.getBoundingClientRect().bottom <= 0) return;
 
         const perspective = isCharacterReveal
-          ? gsap.set(target, {
-              perspective: MOTION_PRESETS.textReveal.perspective,
-            })
+          ? gsap.set(target, { perspective: heading.perspective })
           : undefined;
 
-        // Split only the heading entering the viewport. Keep the original DOM
-        // for responsive wrapping and accessibility after the reveal.
+        // Returning the tween lets SplitText carry its elapsed time across re-splits.
         split = SplitText.create(target, {
-          type: isWords ? "words" : isCharacterReveal ? "lines,words" : "lines",
-          mask: revealStyle === "lines" ? "lines" : undefined,
+          type: isCharacterReveal ? "lines,words" : isWords ? "words" : "lines",
+          mask: isCharacterReveal || isWords ? undefined : "lines",
           autoSplit: !isWords,
           tag: "span",
-          linesClass: "motion-text-line",
+          linesClass: isCharacterReveal
+            ? "motion-text-line block"
+            : "motion-text-line",
           aria: "auto",
           onSplit: (current) => {
+            let pieces = isWords ? current.words : current.lines;
             if (isCharacterReveal) {
-              // Measure whole words with the browser's native kerning before
-              // constructing character boxes, which can widen a heading.
-              const wordWidths = current.words.map(
+              // Keep each word's shaped width when its glyphs become separate boxes.
+              const widths = current.words.map(
                 (word) => word.getBoundingClientRect().width,
               );
               gsap.set(current.words, {
-                width: (index: number) => wordWidths[index],
+                display: "inline-block",
+                width: (index: number) => widths[index],
                 whiteSpace: "nowrap",
               });
               characters = SplitText.create(current.words, {
                 type: "chars",
                 tag: "span",
-                charsClass: "motion-text-character",
+                charsClass: "motion-text-character inline-block",
                 aria: "none",
               });
+              pieces = characters.chars;
             }
 
-            const pieces = isWords
-              ? current.words
-              : (characters?.chars ?? current.lines);
-
             return gsap.from(pieces, {
-              ...MOTION_PRESETS.textReveal[revealStyle],
+              ...(isCharacterReveal
+                ? heading.from
+                : MOTION_PRESETS.textReveal[isWords ? "words" : "lines"]),
               duration:
                 duration ??
-                (isHero
-                  ? MOTION_PRESETS.duration.heroText
+                (isCharacterReveal
+                  ? heading.duration
                   : MOTION_PRESETS.duration.text),
               delay,
-              stagger: isWords
-                ? MOTION_PRESETS.stagger.word
-                : isCharacterReveal
-                  ? MOTION_PRESETS.stagger.character
+              force3D: isCharacterReveal ? false : "auto",
+              stagger: isCharacterReveal
+                ? heading.stagger
+                : isWords
+                  ? MOTION_PRESETS.stagger.word
                   : MOTION_PRESETS.stagger.line,
-              ease: isCharacterReveal
-                ? MOTION_PRESETS.ease.strongOut
-                : MOTION_PRESETS.ease.out,
+              ease: isCharacterReveal ? heading.ease : MOTION_PRESETS.ease.out,
               onComplete: () => {
                 current.revert();
                 perspective?.revert();
@@ -129,9 +125,9 @@ export function RevealText({
         reveal();
       } else {
         ScrollTrigger.create({
-          trigger: container,
+          trigger: target,
           start: isCharacterReveal
-            ? MOTION_PRESETS.trigger.headingStart
+            ? heading.start
             : MOTION_PRESETS.trigger.start,
           once: MOTION_PRESETS.trigger.once,
           onEnter: () => reveal(),

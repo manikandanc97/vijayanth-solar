@@ -61,9 +61,10 @@ export function BlogsInsightsSection({ content }: BlogsInsightsSectionProps) {
                       src={featuredArticle.image.src}
                       alt={featuredArticle.image.alt}
                       fill
-                      sizes="(max-width: 1023px) 100vw, 55vw"
+                      loading="eager"
+                      sizes="(max-width: 1023px) 100vw, (max-width: 1279px) 55vw, 680px"
                       frameClassName="h-full w-full rounded-none bg-dark"
-                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
+                      className="object-cover"
                     />
                   </RevealImage>
                   <span className="absolute top-3 left-3 z-20 inline-flex items-center gap-2 rounded-full bg-forest px-3 py-1 text-eyebrow font-sans text-cream lg:top-4 lg:left-4">
@@ -117,9 +118,10 @@ export function BlogsInsightsSection({ content }: BlogsInsightsSectionProps) {
                         src={article.image.src}
                         alt={article.image.alt}
                         fill
+                        loading={index === 0 ? "eager" : undefined}
                         sizes="(max-width: 639px) 104px, 192px"
                         frameClassName="min-h-insight-thumb h-full w-full rounded-none bg-muted"
-                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
+                        className="object-cover"
                       />
                     </div>
 

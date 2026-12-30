@@ -32,7 +32,7 @@ Deliver a cohesive, premium motion language across Vidhyan Cosmic Powers matchin
 ## Step-by-Step Workflow
 
 1. Reuse centralized primitives from `components/animations/`:
-   - `RevealText` for headings (`SplitText` `type: "lines", mask: "lines"`, wired automatically inside `SectionHeading`).
+   - `SectionHeading` for public-page H1s and editorial H2s. For custom H1/H2 markup, use `RevealText` with the shared `MOTION_PRESETS.textReveal.heading` preset. It uses Sunex's unmasked split lines, words and characters, `x: 50 → 0`, `opacity: 0 → 1`, `1s` with `0.02s` between characters, `back.out(1.70158)`, and a one-shot `top 90%` trigger.
    - `RevealImage` for editorial/project/about photographs (single-timeline `clip-path` curtain + `scale: 1.04 → 1`).
    - `FadeIn` for supporting copy, badges, CTAs, and form panels (`MOTION_PRESETS.ease.out`).
    - `StaggerReveal` for card grids, feature lists, accordion panels, and FAQ items (`fade-up` or `curtain-up`).
@@ -43,6 +43,7 @@ Deliver a cohesive, premium motion language across Vidhyan Cosmic Powers matchin
 4. Coordinate above-the-fold hero/header `immediate` elements with `useLoaderReady()` so `GlobalLoader` begins exiting **before** hero reveals start (never wait on below-the-fold assets).
 5. Apply `will-change` selectively only during active animation or desktop-only parallax and clear it on completion.
 6. Keep interactive CSS transitions GPU-friendly (`transform`, `opacity`, `colors`) and verify `prefers-reduced-motion: reduce`.
+7. Give each editorial heading one entrance. Place supporting effects on sibling content, and keep counters, card titles, and utility headings on their existing motion.
 
 ## Mandatory Constraints
 
@@ -52,6 +53,7 @@ Deliver a cohesive, premium motion language across Vidhyan Cosmic Powers matchin
 - Never trigger overlapping `ScrollTrigger.refresh()` calls outside `AnimationProvider`.
 - Always preserve native mobile touch scrolling (`syncTouch: false`).
 - Always preserve two-tone heading spans and responsive wrapping in `RevealText`.
+- Return the heading tween from `onSplit` so `autoSplit` can retain progress when fonts or widths change.
 - Always revert `SplitText` DOM wrappers after one-shot completion or unmount.
 - Never cause cumulative layout shift (CLS).
 

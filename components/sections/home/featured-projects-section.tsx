@@ -49,6 +49,7 @@ export function FeaturedProjectsSection({
           src={content.backgroundImage.src}
           alt=""
           fill
+          quality={60}
           sizes="100vw"
           className="object-cover object-center opacity-10 mix-blend-multiply contrast-90 grayscale"
         />
@@ -103,8 +104,9 @@ export function FeaturedProjectsSection({
                             src={project.imageSrc}
                             alt={project.imageAlt}
                             fill
-                            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                            className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
+                            quality={85}
+                            sizes="(min-width: 1280px) 390px, (min-width: 1024px) 32vw, (min-width: 768px) 48vw, 100vw"
+                            className="object-cover object-center"
                           />
                         </Link>
                       </div>

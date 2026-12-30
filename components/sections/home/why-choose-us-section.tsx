@@ -91,9 +91,9 @@ export function WhyChooseUsSection({ content }: WhyChooseUsSectionProps) {
                   src={content.image.src}
                   alt={content.image.alt}
                   fill
-                  sizes="(max-width: 1023px) 100vw, 34vw"
+                  sizes="(max-width: 1023px) 100vw, (max-width: 1279px) 34vw, 410px"
                   frameClassName="aspect-project-card w-full rounded-none bg-muted lg:aspect-auto lg:h-full lg:min-h-0 lg:flex-1"
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
+                  className="object-cover"
                 />
               </RevealImage>
               <div className="flex shrink-0 items-center justify-between gap-3 bg-forest p-4">

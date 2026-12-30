@@ -8,7 +8,6 @@
 export const MOTION_PRESETS = {
   ease: {
     out: "power2.out",
-    strongOut: "back.out",
     reveal: "sine.out",
     image: "sine.inOut",
     subtle: "power2.out",
@@ -16,7 +15,6 @@ export const MOTION_PRESETS = {
   },
   duration: {
     text: 1.0,
-    heroText: 1.0,
     image: 1.24,
     fade: 1.12,
     staggerItem: 1.14,
@@ -28,17 +26,21 @@ export const MOTION_PRESETS = {
     hero: 0.14,
     word: 0.05,
     line: 0.08,
-    character: 0.02,
     column: 0.14,
   },
   heroDelay: {
-    title: 0.12,
     description: 0.36,
     actions: 0.49,
   },
   textReveal: {
-    characters: { x: 50, opacity: 0, force3D: false },
-    perspective: 400,
+    heading: {
+      from: { x: 50, opacity: 0 },
+      duration: 1,
+      stagger: 0.02,
+      ease: "back.out(1.70158)",
+      perspective: 400,
+      start: "clamp(top 90%)",
+    },
     lines: { yPercent: 105, opacity: 0.3 },
     words: { x: 20, opacity: 0 },
   },
@@ -53,7 +55,6 @@ export const MOTION_PRESETS = {
   },
   trigger: {
     start: "top 85%",
-    headingStart: "top 90%",
     contentStart: "top 92%",
     imageStart: "top bottom",
     counterStart: "top 94%",

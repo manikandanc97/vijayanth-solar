@@ -159,12 +159,42 @@
 .business-panel-motion {
   transition:
     flex-grow 700ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 250ms ease-out,
-    box-shadow 350ms ease-out;
+    border-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .business-panel-image {
-  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    transform 950ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.business-panel-motion[data-active="false"]:hover .business-panel-image {
+  filter: saturate(1.1) contrast(1.05) brightness(1.06);
+}
+
+.business-panel-motion[data-active="false"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 65%;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    color-mix(in srgb, var(--color-cream) 8%, transparent) 30%,
+    color-mix(in srgb, var(--color-surface-white) 24%, transparent) 50%,
+    color-mix(in srgb, var(--color-coral) 14%, transparent) 68%,
+    transparent 100%
+  );
+  transform: translate3d(-150%, 0, 0) skewX(-18deg);
+  transition: transform 0ms;
+}
+
+.business-panel-motion[data-active="false"]:hover::after {
+  transform: translate3d(260%, 0, 0) skewX(-18deg);
+  transition: transform 950ms cubic-bezier(0.19, 1, 0.22, 1);
 }
 
 @keyframes business-content-enter {
@@ -547,7 +577,11 @@ html.loader-scroll-lock {
   transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Sunex-matched diagonal white sheen hover effect for editorial & card images.
+/* Premium "Solar Glaze & Optical Aperture" hover effect for editorial & card images.
+ * Combines:
+ *  1. Subtle cinematic zoom + optical clarity lift on the inner <img>
+ *  2. Architectural cream hairline frame + soft brand depth glaze on ::before
+ *  3. Smooth multi-stop sunlit diagonal beam sweep on ::after
  * Placed in @layer components so Tailwind position utilities (e.g. `absolute`)
  * always take precedence over the default `position: relative` fallback. */
 @layer components {
@@ -556,26 +590,70 @@ html.loader-scroll-lock {
     overflow: hidden;
   }
 
+  .image-anime img {
+    transition:
+      transform 820ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .image-anime:hover img,
+  .group:hover .image-anime img {
+    transform: scale(1.065) translate3d(0, -1%, 0);
+    filter: saturate(1.09) contrast(1.04) brightness(1.03);
+  }
+
+  /* Soft atmospheric depth glaze + architectural inner hairline frame */
+  .image-anime::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      110% 90% at 88% 12%,
+      color-mix(in srgb, var(--color-coral) 14%, transparent) 0%,
+      transparent 48%
+    );
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--color-cream) 48%, transparent),
+      inset 0 -48px 64px -32px
+        color-mix(in srgb, var(--color-dark) 42%, transparent);
+    transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .image-anime:hover::before,
+  .group:hover .image-anime::before {
+    opacity: 1;
+  }
+
+  /* Silky multi-stop sunlit diagonal beam sweep */
   .image-anime::after {
     content: "";
     position: absolute;
-    top: 50%;
-    left: 50%;
-    z-index: 10;
-    width: 200%;
-    height: 0%;
+    top: -15%;
+    bottom: -15%;
+    left: 0;
+    z-index: 11;
+    width: 60%;
     pointer-events: none;
-    background-color: rgba(255, 255, 255, 0.3);
-    transform: translate(-50%, -50%) rotate(-45deg);
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      color-mix(in srgb, var(--color-cream) 10%, transparent) 28%,
+      color-mix(in srgb, var(--color-surface-white) 38%, transparent) 50%,
+      color-mix(in srgb, var(--color-coral) 16%, transparent) 66%,
+      transparent 100%
+    );
+    transform: translate3d(-165%, 0, 0) skewX(-22deg);
+    transition: transform 0ms;
   }
 
   .image-anime:hover::after,
   .group:hover .image-anime::after {
-    height: 250%;
-    background-color: transparent;
-    transition:
-      height 600ms linear,
-      background-color 600ms linear;
+    transform: translate3d(290%, 0, 0) skewX(-22deg);
+    transition: transform 920ms cubic-bezier(0.19, 1, 0.22, 1);
   }
 }
 
@@ -586,8 +664,17 @@ html.loader-scroll-lock {
     opacity: 1;
   }
 
-  .image-anime::after {
+  .image-anime::before,
+  .image-anime::after,
+  .business-panel-motion[data-active="false"]::after {
     display: none;
+  }
+
+  .image-anime:hover img,
+  .group:hover .image-anime img,
+  .business-panel-motion[data-active="false"]:hover .business-panel-image {
+    transform: none;
+    filter: none;
   }
 
   .parallax-media-layer {

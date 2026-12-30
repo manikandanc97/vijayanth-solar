@@ -1,9 +1,21 @@
 import { expect, type Locator, test } from "@playwright/test";
+import { MOTION_PRESETS } from "../../lib/animations/presets";
 
-async function bringIntoView(locator: Locator) {
-  await locator.evaluate((element) => {
+async function bringIntoView(locator: Locator, viewportRatio = 0.5) {
+  await locator.evaluate((element, ratio) => {
     const top = window.scrollY + element.getBoundingClientRect().top;
-    window.scrollTo({ top: top - window.innerHeight / 2, behavior: "instant" });
+    window.scrollTo({
+      top: top - window.innerHeight * ratio,
+      behavior: "instant",
+    });
+  }, viewportRatio);
+}
+
+function readLetterMotion(letter: Locator) {
+  return letter.evaluate((element) => {
+    const style = getComputedStyle(element);
+    const matrix = new DOMMatrixReadOnly(style.transform);
+    return { x: matrix.m41, y: matrix.m42, opacity: Number(style.opacity) };
   });
 }
 
@@ -28,7 +40,7 @@ test("the hero slides letters in after the loader starts exiting", async ({
   ).toBe(animatingHeight);
 });
 
-test("a section heading slides letters in once and preserves the accent", async ({
+test("a section heading plays through its character stagger once after entry", async ({
   page,
 }) => {
   await page.goto("/");
@@ -42,7 +54,11 @@ test("a section heading slides letters in once and preserves the accent", async 
     (element) => element.getBoundingClientRect().height,
   );
 
-  await bringIntoView(heading);
+  await bringIntoView(heading, 0.94);
+  await expect(heading).toHaveCSS("opacity", "0");
+  await expect(letters).toHaveCount(0);
+
+  await bringIntoView(heading, 0.86);
   await expect(letters.first()).toBeAttached();
   await expect(heading.locator(".motion-text-line").first()).toHaveCSS(
     "overflow-x",
@@ -51,15 +67,14 @@ test("a section heading slides letters in once and preserves the accent", async 
   await expect(
     heading.locator(".text-heading-accent .motion-text-character").first(),
   ).toBeAttached();
-  const offset = await letters.last().evaluate((letter) => {
-    const matrix = new DOMMatrixReadOnly(getComputedStyle(letter).transform);
-    return { x: matrix.m41, y: matrix.m42 };
-  });
-  expect(offset.x).toBeGreaterThan(0);
-  expect(offset.y).toBe(0);
+  const last = await readLetterMotion(letters.last());
+  expect(last.x).toBeGreaterThan(0);
+  expect(last.y).toBe(0);
+  expect(last.opacity).toBeLessThan(1);
   expect(
     await heading.evaluate((element) => element.getBoundingClientRect().height),
   ).toBe(originalHeight);
+
   await expect(letters).toHaveCount(0);
   await expect(heading.locator(".text-heading-accent")).toBeVisible();
 
@@ -77,6 +92,70 @@ test("a section heading slides letters in once and preserves the accent", async 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(page.locator("html")).toHaveClass(/\blenis\b/);
   await expect(letters).toHaveCount(0);
+});
+
+test("a fast wheel scroll starts the same one-shot heading reveal", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chrome");
+  await page.goto("/");
+  await expect(page.locator("[data-global-loader]")).toHaveCount(0);
+  await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+
+  const heading = page.locator("#about-heading");
+  const letters = heading.locator(".motion-text-character");
+  const wheelTo = async (viewportRatio: number) => {
+    const distance = await heading.evaluate(
+      (element, ratio) =>
+        element.getBoundingClientRect().top - window.innerHeight * ratio,
+      viewportRatio,
+    );
+    await page.mouse.wheel(0, distance / MOTION_PRESETS.lenis.wheelMultiplier);
+  };
+
+  await page.mouse.move(620, 475);
+  await wheelTo(0.5);
+  await expect
+    .poll(() =>
+      heading.evaluate(
+        (element) => element.getBoundingClientRect().top / window.innerHeight,
+      ),
+    )
+    .toBeLessThan(0.53);
+  await expect(letters.last()).toBeAttached();
+  await expect
+    .poll(async () => (await readLetterMotion(letters.last())).opacity)
+    .toBeGreaterThan(0.2);
+  await expect(letters).toHaveCount(0);
+  await expect(heading).toHaveCSS("opacity", "1");
+});
+
+test("a heading re-splits on resize without restarting its entrance", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop-chrome");
+  await page.goto("/");
+  await expect(page.locator("[data-global-loader]")).toHaveCount(0);
+
+  const heading = page.locator("#about-heading");
+  const letters = heading.locator(".motion-text-character");
+  await bringIntoView(heading, 0.78);
+  const originalLetter = await letters.first().elementHandle();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForFunction((letter) => !letter.isConnected, originalLetter);
+  const resizedHeight = await heading.evaluate(
+    (element) => element.getBoundingClientRect().height,
+  );
+  expect((await readLetterMotion(letters.first())).x).toBeLessThan(30);
+  await expect(
+    heading.locator(".text-heading-accent .motion-text-character").first(),
+  ).toBeAttached();
+
+  await expect(letters).toHaveCount(0);
+  expect(
+    await heading.evaluate((element) => element.getBoundingClientRect().height),
+  ).toBe(resizedHeight);
 });
 
 test("wheel smoothing and keyboard anchor navigation share the same scroll position", async ({

@@ -204,7 +204,8 @@ export function BusinessesAccordion({ items }: BusinessesAccordionProps) {
                 alt={item.image.alt}
                 fill
                 loading="eager"
-                sizes="(max-width: 1023px) 100vw, 820px"
+                quality={85}
+                sizes="(max-width: 1023px) 100vw, (max-width: 1279px) 62vw, 760px"
                 className={cn(
                   "business-panel-image object-cover motion-reduce:transition-none",
                   isActive ? "scale-100" : "scale-105 group-hover:scale-110",

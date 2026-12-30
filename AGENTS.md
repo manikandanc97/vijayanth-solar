@@ -60,6 +60,8 @@ This is the **canonical, portable instruction entry point** for all coding agent
 
 ## Permanent Motion Standard
 
+Use `SectionHeading` for public-page titles and editorial H2s. Wrap custom editorial H1/H2 markup in `RevealText` to use `MOTION_PRESETS.textReveal.heading`. Give each heading one entrance and animate supporting content in separate wrappers. Keep counters, card titles, and utility headings on their existing effects.
+
 All public-facing pages and components must reuse the centralized motion system in `lib/animations/presets.ts` and `components/animations/` (`AnimationProvider`, `SmoothScroll`, `RevealText`, `RevealImage`, `FadeIn`, `StaggerReveal`, `CountUp`, `ParallaxMedia`, `FooterScrollReveal`). Do not duplicate GSAP/ScrollTrigger logic or hardcode easing overrides inside individual sections, do not introduce competing animation libraries, keep `GlobalLoader` exit synced ahead of hero entrances (`markLoaderReady()` 140ms into the fade without waiting for below-the-fold assets), coalesce `ScrollTrigger.refresh()` in `AnimationProvider`, keep content visible without JavaScript (`gsap.from()`), respect `prefers-reduced-motion`, and preserve native mobile touch scrolling (`syncTouch: false`). See `docs/ANIMATION.md`.
 
 ## Definition of Done
