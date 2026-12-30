@@ -1,6 +1,7 @@
 import { LayoutGrid } from "lucide-react";
 import Link from "next/link";
 import { FadeIn } from "@/components/animations/fade-in";
+import { ParallaxHoverImage } from "@/components/animations/parallax-hover-image";
 import { RevealImage } from "@/components/animations/reveal-image";
 import { StaggerReveal } from "@/components/animations/stagger-reveal";
 import { SignatureArrowIcon } from "@/components/icons/signature-arrow-icon";
@@ -85,16 +86,18 @@ export function WhyChooseUsSection({ content }: WhyChooseUsSectionProps) {
             >
               <RevealImage
                 direction="left"
-                className="image-anime flex flex-1 flex-col bg-muted"
+                className="flex flex-1 flex-col bg-muted"
               >
-                <ResponsiveImage
-                  src={content.image.src}
-                  alt={content.image.alt}
-                  fill
-                  sizes="(max-width: 1023px) 100vw, (max-width: 1279px) 34vw, 410px"
-                  frameClassName="aspect-project-card w-full rounded-none bg-muted lg:aspect-auto lg:h-full lg:min-h-0 lg:flex-1"
-                  className="object-cover"
-                />
+                <ParallaxHoverImage>
+                  <ResponsiveImage
+                    src={content.image.src}
+                    alt={content.image.alt}
+                    fill
+                    sizes="(max-width: 1023px) 100vw, (max-width: 1279px) 34vw, 410px"
+                    frameClassName="aspect-project-card w-full rounded-none bg-muted lg:aspect-auto lg:h-full lg:min-h-0 lg:flex-1"
+                    className="object-cover"
+                  />
+                </ParallaxHoverImage>
               </RevealImage>
               <div className="flex shrink-0 items-center justify-between gap-3 bg-forest p-4">
                 <div className="flex flex-col gap-1">

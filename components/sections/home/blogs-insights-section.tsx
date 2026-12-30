@@ -1,6 +1,7 @@
 import { Newspaper } from "lucide-react";
 import Link from "next/link";
 import { FadeIn } from "@/components/animations/fade-in";
+import { ParallaxHoverImage } from "@/components/animations/parallax-hover-image";
 import { RevealImage } from "@/components/animations/reveal-image";
 import { StaggerReveal } from "@/components/animations/stagger-reveal";
 import { SignatureArrowIcon } from "@/components/icons/signature-arrow-icon";
@@ -55,17 +56,19 @@ export function BlogsInsightsSection({ content }: BlogsInsightsSectionProps) {
             {/* Featured Article */}
             {featuredArticle ? (
               <article className="group relative flex h-full flex-col overflow-hidden rounded-card bg-forest text-cream">
-                <div className="image-anime relative min-h-insight-featured flex-1 overflow-hidden bg-dark">
+                <div className="relative min-h-insight-featured flex-1 overflow-hidden bg-dark">
                   <RevealImage direction="left" className="h-full w-full">
-                    <ResponsiveImage
-                      src={featuredArticle.image.src}
-                      alt={featuredArticle.image.alt}
-                      fill
-                      loading="eager"
-                      sizes="(max-width: 1023px) 100vw, (max-width: 1279px) 55vw, 680px"
-                      frameClassName="h-full w-full rounded-none bg-dark"
-                      className="object-cover"
-                    />
+                    <ParallaxHoverImage>
+                      <ResponsiveImage
+                        src={featuredArticle.image.src}
+                        alt={featuredArticle.image.alt}
+                        fill
+                        loading="eager"
+                        sizes="(max-width: 1023px) 100vw, (max-width: 1279px) 55vw, 680px"
+                        frameClassName="h-full w-full rounded-none bg-dark"
+                        className="object-cover"
+                      />
+                    </ParallaxHoverImage>
                   </RevealImage>
                   <span className="absolute top-3 left-3 z-20 inline-flex items-center gap-2 rounded-full bg-forest px-3 py-1 text-eyebrow font-sans text-cream lg:top-4 lg:left-4">
                     <span
@@ -113,16 +116,18 @@ export function BlogsInsightsSection({ content }: BlogsInsightsSectionProps) {
                         : "group grid grid-cols-insight-row items-center gap-4 border-b border-subtle py-4 sm:gap-6 lg:py-6"
                     }
                   >
-                    <div className="image-anime h-full min-h-insight-thumb overflow-hidden rounded-button bg-muted">
-                      <ResponsiveImage
-                        src={article.image.src}
-                        alt={article.image.alt}
-                        fill
-                        loading={index === 0 ? "eager" : undefined}
-                        sizes="(max-width: 639px) 104px, 192px"
-                        frameClassName="min-h-insight-thumb h-full w-full rounded-none bg-muted"
-                        className="object-cover"
-                      />
+                    <div className="h-full min-h-insight-thumb overflow-hidden rounded-button bg-muted">
+                      <ParallaxHoverImage>
+                        <ResponsiveImage
+                          src={article.image.src}
+                          alt={article.image.alt}
+                          fill
+                          loading={index === 0 ? "eager" : undefined}
+                          sizes="(max-width: 639px) 104px, 192px"
+                          frameClassName="min-h-insight-thumb h-full w-full rounded-none bg-muted"
+                          className="object-cover"
+                        />
+                      </ParallaxHoverImage>
                     </div>
 
                     <div className="flex flex-col gap-1.5 sm:gap-2">

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CountUp } from "@/components/animations/count-up";
 import { FadeIn } from "@/components/animations/fade-in";
+import { ParallaxHoverImage } from "@/components/animations/parallax-hover-image";
 import { RevealImage } from "@/components/animations/reveal-image";
 import { StaggerReveal } from "@/components/animations/stagger-reveal";
 import { PowerEnergyIcon } from "@/components/icons/power-energy-icon";
@@ -58,16 +59,18 @@ export function AboutSection({ content }: AboutSectionProps) {
             {/* Image 01: Upper Left Portrait Photograph */}
             <RevealImage
               direction="left"
-              className="image-anime absolute about-image-primary z-10 rounded-card bg-muted"
+              className="absolute about-image-primary z-10 rounded-card bg-muted"
             >
-              <Image
-                src={images.primary.src}
-                alt={images.primary.alt}
-                fill
-                quality={85}
-                sizes="(max-width: 767px) 56vw, (max-width: 1023px) 325px, 340px"
-                className="object-cover"
-              />
+              <ParallaxHoverImage>
+                <Image
+                  src={images.primary.src}
+                  alt={images.primary.alt}
+                  fill
+                  quality={85}
+                  sizes="(max-width: 767px) 56vw, (max-width: 1023px) 325px, 340px"
+                  className="object-cover"
+                />
+              </ParallaxHoverImage>
             </RevealImage>
 
             {/* Circular Energy-Themed Brand CTA in Upper-Right Negative Space */}
@@ -112,16 +115,18 @@ export function AboutSection({ content }: AboutSectionProps) {
             <RevealImage
               direction="right"
               delay={0.08}
-              className="image-anime absolute about-image-secondary z-20 rounded-card bg-muted ring-4 ring-cream"
+              className="absolute about-image-secondary z-20 rounded-card bg-muted ring-4 ring-cream"
             >
-              <Image
-                src={images.secondary.src}
-                alt={images.secondary.alt}
-                fill
-                quality={85}
-                sizes="(max-width: 767px) 55vw, (max-width: 1023px) 320px, 335px"
-                className="object-cover"
-              />
+              <ParallaxHoverImage>
+                <Image
+                  src={images.secondary.src}
+                  alt={images.secondary.alt}
+                  fill
+                  quality={85}
+                  sizes="(max-width: 767px) 55vw, (max-width: 1023px) 320px, 335px"
+                  className="object-cover"
+                />
+              </ParallaxHoverImage>
             </RevealImage>
 
             {/* Numerical Highlight Block: Below Upper-Left Image, Beside Lower-Right Image */}
@@ -208,16 +213,18 @@ export function AboutSection({ content }: AboutSectionProps) {
               <RevealImage
                 direction="left"
                 delay={0.18}
-                className="image-anime relative about-thumbnail shrink-0 rounded-md bg-muted"
+                className="relative about-thumbnail shrink-0 rounded-md bg-muted"
               >
-                <Image
-                  src={images.supporting.src}
-                  alt={images.supporting.alt}
-                  fill
-                  quality={85}
-                  sizes="(max-width: 767px) 100vw, (max-width: 1023px) 192px, 155px"
-                  className="object-cover"
-                />
+                <ParallaxHoverImage>
+                  <Image
+                    src={images.supporting.src}
+                    alt={images.supporting.alt}
+                    fill
+                    quality={85}
+                    sizes="(max-width: 767px) 100vw, (max-width: 1023px) 192px, 155px"
+                    className="object-cover"
+                  />
+                </ParallaxHoverImage>
               </RevealImage>
             </div>
 

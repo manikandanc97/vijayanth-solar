@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { FocusEvent, KeyboardEvent } from "react";
+import { ParallaxHoverImage } from "@/components/animations/parallax-hover-image";
 import { PowerEnergyIcon } from "@/components/icons/power-energy-icon";
 import { SolarPanelIcon } from "@/components/icons/solar-panel-icon";
 import { WindTurbineIcon } from "@/components/icons/wind-turbine-icon";
@@ -192,6 +193,7 @@ export function BusinessesAccordion({ items }: BusinessesAccordionProps) {
               key={item.id}
               data-business-panel={item.slug}
               data-active={isActive}
+              data-parallax-hover-trigger="true"
               className={cn(
                 "business-panel-motion group relative w-full min-w-0 overflow-hidden rounded-md border bg-dark motion-reduce:transition-none lg:h-full",
                 isActive
@@ -199,18 +201,17 @@ export function BusinessesAccordion({ items }: BusinessesAccordionProps) {
                   : "min-h-business-panel-collapsed border-subtle hover:border-coral/70 lg:business-panel-inactive",
               )}
             >
-              <Image
-                src={item.image.src}
-                alt={item.image.alt}
-                fill
-                loading="eager"
-                quality={85}
-                sizes="(max-width: 1023px) 100vw, (max-width: 1279px) 62vw, 760px"
-                className={cn(
-                  "business-panel-image object-cover motion-reduce:transition-none",
-                  isActive ? "scale-100" : "scale-105 group-hover:scale-110",
-                )}
-              />
+              <ParallaxHoverImage className="absolute inset-0">
+                <Image
+                  src={item.image.src}
+                  alt={item.image.alt}
+                  fill
+                  loading="eager"
+                  quality={85}
+                  sizes="(max-width: 1023px) 100vw, (max-width: 1279px) 62vw, 760px"
+                  className="object-cover"
+                />
+              </ParallaxHoverImage>
               <div
                 aria-hidden="true"
                 className="business-panel-overlay pointer-events-none absolute inset-0"

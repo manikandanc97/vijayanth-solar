@@ -38,6 +38,7 @@ Deliver a cohesive, premium motion language across Vidhyan Cosmic Powers matchin
    - `StaggerReveal` for card grids, feature lists, accordion panels, and FAQ items (`fade-up` or `curtain-up`).
    - `CountUp` for verified numeric metrics (auto-skips non-numeric placeholders).
    - `ParallaxMedia` and `FooterScrollReveal` for desktop hero parallax and curtain-reveal footer scrubbing.
+   - `ParallaxHoverImage` for eligible editorial and card photographs (fixed `1.06` overscan, `gsap.quickTo` opposite-cursor shift clamped to ±9px X / ±7px Y, fine-pointer only, disabled for reduced motion, zero zoom/tilt/shine/overlay/border animation). Always place `ParallaxHoverImage` inside `RevealImage` to separate hover and scroll-reveal transforms. For full-panel overlays, add `data-parallax-hover-trigger="true"` to the stationary panel container. Exclude logos, icons, hero backgrounds, and decorative graphics.
 2. Import all durations, easings, delays, staggers, and trigger offsets from `lib/animations/presets.ts` (never hardcode `sine.out` or duplicate `ScrollTrigger.refresh()`).
 3. Use `gsap.from()` inside scoped `useGSAP({ scope })` contexts so content remains visible if JavaScript fails or is disabled.
 4. Coordinate above-the-fold hero/header `immediate` elements with `useLoaderReady()` so `GlobalLoader` begins exiting **before** hero reveals start (never wait on below-the-fold assets).
@@ -56,6 +57,7 @@ Deliver a cohesive, premium motion language across Vidhyan Cosmic Powers matchin
 - Return the heading tween from `onSplit` so `autoSplit` can retain progress when fonts or widths change.
 - Always revert `SplitText` DOM wrappers after one-shot completion or unmount.
 - Never cause cumulative layout shift (CLS).
+- Never add image hover zoom, rotation, 3D tilt, shine sweeps, masks, color overlays, or border animations; always reuse `ParallaxHoverImage` for eligible content photographs.
 
 ## Validation Checklist
 

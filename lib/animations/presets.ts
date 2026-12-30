@@ -82,6 +82,14 @@ export const MOTION_PRESETS = {
     scaleFrom: 1.07,
     duration: 1.8,
   },
+  imageHover: {
+    overscan: 1.06,
+    maxX: 9,
+    maxY: 7,
+    duration: 0.65,
+    ease: "power3.out",
+    pointerQuery: "(hover: hover) and (pointer: fine)",
+  },
   lenis: {
     lerp: 0.1,
     wheelMultiplier: 1.5,
