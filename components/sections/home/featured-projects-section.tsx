@@ -75,7 +75,7 @@ export function FeaturedProjectsSection({
             selector="article"
             className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6"
           >
-            {content.projects.map((project, index) => {
+            {content.projects.map((project) => {
               const isCompleted = project.status === "completed";
               const capacityLabel =
                 project.capacityType === "installed"
@@ -97,19 +97,18 @@ export function FeaturedProjectsSection({
                     <div className="p-3 pb-0 lg:p-4 lg:pb-0">
                       <RevealImage
                         direction="left"
-                        delay={index * 0.08}
-                        className="rounded-button bg-muted"
+                        className="image-anime aspect-project-card w-full rounded-button bg-muted"
                       >
                         <Link
                           href={project.href}
-                          className="relative block aspect-project-card w-full overflow-hidden rounded-button bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                          className="relative block h-full w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                         >
                           <Image
                             src={project.imageSrc}
                             alt={project.imageAlt}
                             fill
                             sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                            className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none"
+                            className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
                           />
                         </Link>
                       </RevealImage>

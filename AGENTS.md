@@ -60,7 +60,7 @@ This is the **canonical, portable instruction entry point** for all coding agent
 
 ## Permanent Motion Standard
 
-All public-facing pages and components must reuse the centralized motion system in `lib/animations/presets.ts` and `components/animations/` (`AnimationProvider`, `SmoothScroll`, `RevealText`, `RevealImage`, `FadeIn`, `StaggerReveal`, `CountUp`). Do not duplicate GSAP/ScrollTrigger logic inside individual sections, do not introduce competing animation libraries, keep content visible without JavaScript (`gsap.from()`), respect `prefers-reduced-motion`, and preserve native mobile touch scrolling (`syncTouch: false`). See `docs/ANIMATION.md`.
+All public-facing pages and components must reuse the centralized motion system in `lib/animations/presets.ts` and `components/animations/` (`AnimationProvider`, `SmoothScroll`, `RevealText`, `RevealImage`, `FadeIn`, `StaggerReveal`, `CountUp`, `ParallaxMedia`, `FooterScrollReveal`). Do not duplicate GSAP/ScrollTrigger logic or hardcode easing overrides inside individual sections, do not introduce competing animation libraries, keep `GlobalLoader` exit synced ahead of hero entrances (`markLoaderReady()` 140ms into the fade without waiting for below-the-fold assets), coalesce `ScrollTrigger.refresh()` in `AnimationProvider`, keep content visible without JavaScript (`gsap.from()`), respect `prefers-reduced-motion`, and preserve native mobile touch scrolling (`syncTouch: false`). See `docs/ANIMATION.md`.
 
 ## Definition of Done
 

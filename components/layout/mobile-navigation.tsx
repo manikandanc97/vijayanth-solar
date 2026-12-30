@@ -1,21 +1,36 @@
 "use client";
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Mail, Menu, Phone, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId, useState } from "react";
 import { SignatureArrowIcon } from "@/components/icons/signature-arrow-icon";
+import { SocialIcon } from "@/components/icons/social-icon";
 import { NavigationIcon } from "@/components/layout/navigation-icon";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
-import type { HeaderCtaConfig, NavigationItem } from "@/types/content";
+import { buildWhatsAppDirectLink } from "@/lib/utils/whatsapp";
+import type {
+  ContactInfo,
+  HeaderCtaConfig,
+  NavigationItem,
+  SocialLink,
+} from "@/types/content";
 
 interface MobileNavigationProps {
   items: NavigationItem[];
   cta: HeaderCtaConfig;
   companyName: string;
+  contact?: ContactInfo;
+  socialLinks?: SocialLink[];
 }
+
+const ORDERED_SOCIAL_IDS: SocialLink["id"][] = [
+  "facebook",
+  "instagram",
+  "whatsapp",
+];
 
 function isRouteActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -26,11 +41,47 @@ export function MobileNavigation({
   items,
   cta,
   companyName,
+  contact,
+  socialLinks = [],
 }: MobileNavigationProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const submenuIdPrefix = useId();
+
+  const emailHref = contact?.email ? `mailto:${contact.email}` : null;
+  const phoneHref = contact?.phone
+    ? `tel:${contact.phone.replace(/[^\d+]/g, "")}`
+    : null;
+  const directWhatsApp = buildWhatsAppDirectLink(
+    contact?.whatsappNumber ?? null,
+  );
+
+  const orderedSocials = ORDERED_SOCIAL_IDS.map((id) => {
+    const item = socialLinks.find((link) => link.id === id);
+    if (!item) return null;
+
+    const href =
+      item.id === "whatsapp"
+        ? directWhatsApp.isConfigured
+          ? directWhatsApp.href
+          : item.verified
+            ? item.href
+            : null
+        : item.verified
+          ? item.href
+          : null;
+
+    return { id: item.id, label: item.label, href };
+  }).filter(
+    (
+      item,
+    ): item is { id: SocialLink["id"]; label: string; href: string | null } =>
+      item !== null,
+  );
+  const hasContactInfo = Boolean(
+    emailHref || phoneHref || orderedSocials.length,
+  );
 
   function handleOpenChange(nextOpen: boolean) {
     setOpen(nextOpen);
@@ -245,6 +296,74 @@ export function MobileNavigation({
                 <SignatureArrowIcon className="h-4.5 w-4.5" />
               </Link>
             </Button>
+
+            {hasContactInfo ? (
+              <div className="mt-4 flex flex-col gap-3 border-t border-subtle pt-4">
+                {emailHref && contact?.email ? (
+                  <a
+                    href={emailHref}
+                    className="inline-flex min-h-touch items-center gap-2.5 rounded-button px-2 font-sans text-sm text-forest transition-colors duration-200 hover:text-heading-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  >
+                    <Mail
+                      className="h-4 w-4 shrink-0 text-heading-accent"
+                      strokeWidth={1.9}
+                      aria-hidden="true"
+                    />
+                    <span className="break-all">{contact.email}</span>
+                  </a>
+                ) : null}
+
+                {phoneHref && contact?.phone ? (
+                  <a
+                    href={phoneHref}
+                    className="inline-flex min-h-touch items-center gap-2.5 rounded-button px-2 font-sans text-sm text-forest transition-colors duration-200 hover:text-heading-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  >
+                    <Phone
+                      className="h-4 w-4 shrink-0 text-heading-accent"
+                      strokeWidth={1.9}
+                      aria-hidden="true"
+                    />
+                    <span>{contact.phone}</span>
+                  </a>
+                ) : null}
+
+                {orderedSocials.length > 0 ? (
+                  <div
+                    className="flex items-center gap-2.5 px-2 pt-1"
+                    aria-label="Social media channels"
+                  >
+                    {orderedSocials.map((social) => {
+                      if (social.href) {
+                        return (
+                          <a
+                            key={social.id}
+                            href={social.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${companyName} on ${social.label}`}
+                            className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-full bg-coral text-forest transition-colors duration-200 hover:bg-coral-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                          >
+                            <SocialIcon id={social.id} className="h-4 w-4" />
+                          </a>
+                        );
+                      }
+
+                      return (
+                        <span
+                          key={social.id}
+                          role="img"
+                          aria-label={`${social.label} link pending`}
+                          title={`${social.label} link will be enabled once verified`}
+                          className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-full bg-coral text-forest opacity-85"
+                        >
+                          <SocialIcon id={social.id} className="h-4 w-4" />
+                        </span>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

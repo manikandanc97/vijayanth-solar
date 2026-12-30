@@ -1,6 +1,7 @@
 export {
   AnimationProvider,
   type AnimationProviderProps,
+  useLoaderReady,
 } from "./animation-provider";
 export { CountUp, type CountUpProps } from "./count-up";
 export { FadeIn, type FadeInProps } from "./fade-in";

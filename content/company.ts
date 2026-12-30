@@ -23,8 +23,8 @@ export const companyContent: CompanyInfo = {
 };
 
 export const contactContent: ContactInfo = {
-  phone: "9876543210",
-  email: "info@vidhyancosmicpowers.com",
+  phone: "+91 98765 43210",
+  email: "info@cosmicpowers.com",
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || null,
   address: null,
   verified: false,

@@ -7,23 +7,29 @@ import {
 } from "@/content/company";
 import {
   aboutContent,
+  blogsInsightsContent,
   businessesContent,
   contactSectionContent,
   energyCapacitySectionContent,
+  faqSectionContent,
   featuredProjectsSectionContent,
+  googleReviewsContent,
   heroContent,
   whyChooseUsContent,
 } from "@/content/home";
 import { computeCapacitySummary } from "@/lib/utils/capacity";
 import type {
   AboutContent,
+  BlogsInsightsContent,
   BusinessCategory,
   BusinessesContent,
   CompanyInfo,
   ContactInfo,
   ContactSectionContent,
   EnergyCapacityContent,
+  FaqSectionContent,
   FeaturedProjectsContent,
+  GoogleReviewsContent,
   HeroContent,
   ProjectRecord,
   SocialLink,
@@ -128,4 +134,16 @@ export async function getContactSectionContent(): Promise<ContactSectionContent>
     ...contactSectionContent,
     contact,
   };
+}
+
+export async function getGoogleReviewsContent(): Promise<GoogleReviewsContent> {
+  return googleReviewsContent;
+}
+
+export async function getBlogsInsightsContent(): Promise<BlogsInsightsContent> {
+  return blogsInsightsContent;
+}
+
+export async function getFaqSectionContent(): Promise<FaqSectionContent> {
+  return faqSectionContent;
 }

@@ -41,41 +41,52 @@ We intentionally omit jQuery, Bootstrap, WOW.js, Animate.css, Parallaxie, and Ma
 
 ## 3. Centralized Presets (`lib/animations/presets.ts`)
 
-| Token               | Value          | Purpose                                  |
-| :------------------ | :------------- | :--------------------------------------- |
-| `ease.out`          | `"power3.out"` | Default heading, fade, stagger easing    |
-| `ease.image`        | `"power2.out"` | Curtain reveal easing                    |
-| `duration.text`     | `0.85s`        | Section heading reveal                   |
-| `duration.heroText` | `0.9s`         | Hero `<h1>` reveal                       |
-| `duration.image`    | `1.1s`         | Image curtain & scale settle             |
-| `duration.fade`     | `0.7s`         | General directional fade-in              |
-| `duration.counter`  | `1.8s`         | Verified numeric count-up                |
-| `stagger.card`      | `0.13s`        | Card grid & feature row stagger          |
-| `stagger.column`    | `0.1s`         | Contact rows & footer columns            |
-| `distance.fade`     | `24px`         | Default entrance vertical/lateral offset |
-| `scale.imageFrom`   | `1.05`         | Subtle inner image settle on reveal      |
-| `trigger.start`     | `"top 85%"`    | ScrollTrigger entry position             |
-| `trigger.once`      | `true`         | Play once per page visit                 |
-| `lenis.lerp`        | `0.1`          | Smooth wheel interpolation               |
-| `lenis.syncTouch`   | `false`        | Preserves native mobile touch scrolling  |
+| Token                   | Value          | Purpose                                  |
+| :---------------------- | :------------- | :--------------------------------------- |
+| `ease.out`              | `"power3.out"` | Default heading, fade, stagger easing    |
+| `ease.strongOut`        | `"power4.out"` | Hero `<h1>` masked line reveal easing    |
+| `ease.image`            | `"power3.out"` | Curtain mask & scale settle easing       |
+| `ease.counter`          | `"power2.out"` | Verified numeric count-up easing         |
+| `duration.text`         | `1.05s`        | Section heading masked line reveal       |
+| `duration.heroText`     | `1.15s`        | Hero `<h1>` masked line reveal           |
+| `duration.image`        | `1.25s`        | Image curtain & scale settle             |
+| `duration.fade`         | `0.88s`        | General directional fade-in              |
+| `duration.staggerItem`  | `0.86s`        | Staggered card / item reveal duration    |
+| `duration.header`       | `0.78s`        | Initial hero header bar entrance         |
+| `duration.counter`      | `1.8s`         | Verified numeric count-up                |
+| `stagger.card`          | `0.14s`        | Card grid & feature row stagger          |
+| `stagger.line`          | `0.1s`         | Masked heading line stagger              |
+| `stagger.column`        | `0.12s`        | Contact rows, FAQ items & footer columns |
+| `distance.fade`         | `24px`         | Default entrance vertical/lateral offset |
+| `distance.subtle`       | `16px`         | Eyebrows, badges & hero secondary copy   |
+| `scale.imageFrom`       | `1.04`         | Subtle inner image settle on reveal      |
+| `trigger.start`         | `"top 88%"`    | Unified ScrollTrigger entry position     |
+| `trigger.once`          | `true`         | Play once per page visit                 |
+| `lenis.lerp`            | `0.08`         | Smooth wheel interpolation               |
+| `lenis.wheelMultiplier` | `1.0`          | Balanced native-feeling wheel response   |
+| `lenis.syncTouch`       | `false`        | Preserves native mobile touch scrolling  |
 
 ## 4. Reusable Components (`components/animations/`)
 
-| Component           | Responsibility                                                                                                                                |
-| :------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AnimationProvider` | Root client boundary registering GSAP plugins once, refreshing `ScrollTrigger` on route change, and mounting `SmoothScroll`.                  |
-| `SmoothScroll`      | Lenis instance synced to `gsap.ticker` (`autoRaf: false`), anchor-link handling with sticky header offset (`-104px`), reduced-motion toggle.  |
-| `RevealText`        | `SplitText` reveal gated on `document.fonts.ready`; preserves responsive line wrapping and two-tone `<span>` accents; reverts DOM on finish.  |
-| `RevealImage`       | Opposing horizontal curtain wipe (`xPercent` ±100) + subtle `scale: 1.05 → 1` settle using `gsap.from()` so images stay visible without JS.   |
-| `FadeIn`            | Directional fade entrance (`up`, `down`, `left`, `right`, `none`) with optional `scale` and `immediate` mode for above-the-fold content.      |
-| `StaggerReveal`     | Staggered entrance for direct children or a CSS `selector` (`article`, `li`, `[data-bento-item]`, `[data-footer-col]`).                       |
-| `CountUp`           | Scroll-triggered numeric counter preserving decimals, commas, and leading zeros (`03`). Non-numeric placeholders render statically untouched. |
+| Component            | Responsibility                                                                                                                                                                                                                           |
+| :------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AnimationProvider`  | Root client boundary registering GSAP plugins once, coalescing `ScrollTrigger.refresh()` calls (single debounced scheduler), skipping duplicate initial-mount route refreshes, exposing `useLoaderReady()`, and mounting `SmoothScroll`. |
+| `SmoothScroll`       | Lenis instance synced to `gsap.ticker` (`autoRaf: false`, `lagSmoothing(500, 33)`), pausing while the loader locks scroll, anchor-link handling with sticky header offset (`-104px`), reduced-motion toggle.                             |
+| `RevealText`         | GSAP 3.15 `SplitText` masked line-by-line reveal (`type: "lines", mask: "lines"`) gated on `document.fonts.ready`; preserves responsive wrapping and two-tone `<span>` accents; reverts DOM cleanly on finish and unmount.               |
+| `RevealImage`        | GPU-composited `clip-path` curtain wipe + subtle `scale: 1.04 → 1` settle in one coordinated timeline (`will-change` applied during reveal and cleared on complete). Uses `gsap.from()` so images stay visible without JS.               |
+| `FadeIn`             | Directional fade entrance (`up`, `down`, `left`, `right`, `none`) with `MOTION_PRESETS.ease.out`, optional `scale`, and `immediate` mode coordinated with loader exit.                                                                   |
+| `StaggerReveal`      | Staggered entrance (`fade-up` or `curtain-up`) for direct children or a CSS `selector` (`article`, `li`, `[data-bento-item]`, `[data-business-panel]`, `[data-faq-item]`).                                                               |
+| `CountUp`            | Scroll-triggered numeric counter (`power2.out`) preserving decimals, commas, and leading zeros (`03`). Adapts duration for tiny counts; non-numeric placeholders render statically untouched.                                            |
+| `ParallaxMedia`      | Desktop/tablet scroll-scrubbed hero parallax (`>= 768px`, `scrub: true`). Applies `will-change: transform` only inside the active breakpoint matchMedia block so mobile holds no extra GPU layer.                                        |
+| `FooterScrollReveal` | Scroll-scrubbed choreography for the stationary curtain-reveal footer (`lg:sticky lg:bottom-0`) with normal-flow scrubbed entrance on mobile/tablet.                                                                                     |
 
 ## 5. Mandatory Rules for Future Pages
 
-1. Always reuse `components/animations/` and `lib/animations/presets.ts`; never duplicate ScrollTrigger/SplitText setup inside individual sections.
-2. Keep `SectionHeading` as the standard heading component (it automatically applies `RevealText` and `FadeIn`).
-3. Use `gsap.from()` so all content stays visible without JavaScript or if animation initialization fails.
-4. Always scope animations with `useGSAP({ scope })` and respect `prefers-reduced-motion: reduce`.
-5. Never write static inline `style={{}}` for animation states; runtime `transform` and `opacity` mutations are managed exclusively by GSAP.
-6. Preserve native mobile touch scrolling (`syncTouch: false`) and sticky-header offset for hash links.
+1. Always reuse `components/animations/` and `lib/animations/presets.ts`; never duplicate ScrollTrigger/SplitText setup inside individual sections or hardcode easing/duration overrides.
+2. Keep `SectionHeading` as the standard heading component (it automatically applies masked `RevealText` and `FadeIn`).
+3. Coordinate above-the-fold hero/header entrances via `useLoaderReady()` (`GlobalLoader` starts exiting **first**, then triggers `markLoaderReady()` `140ms` into the fade — never wait for below-the-fold assets).
+4. Use `gsap.from()` so all content stays visible without JavaScript or if animation initialization fails.
+5. Always scope animations with `useGSAP({ scope })`, clear `will-change` on completion, and respect `prefers-reduced-motion: reduce`.
+6. Never write static inline `style={{}}` for animation states; runtime `transform`, `clipPath`, and `opacity` mutations are managed exclusively by GSAP.
+7. Preserve native mobile touch scrolling (`syncTouch: false`) and sticky-header offset for hash links.
+8. Avoid duplicate `ScrollTrigger.refresh()` calls; use the single coalesced scheduler inside `AnimationProvider`.

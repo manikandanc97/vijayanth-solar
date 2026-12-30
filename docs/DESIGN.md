@@ -105,7 +105,7 @@ Variants: `coral` (default — `#FF7867` bg, `#F26655` hover, `#174D35` `coral-f
 Located in `components/icons/`:
 
 - `SignatureArrowIcon`: Northeast-facing diagonal shaft with curved, flared arrowhead and rounded ends. Use **only** where a diagonal CTA arrow belongs.
-- `WindTurbineIcon`: Three tapered blades, central circular hub, and tapered tower. Use for wind energy content (never generic airflow lines).
+- `WindTurbineIcon`: Single continuous solid tapered central tower (narrow at top, slightly wider at bottom, no separate horizontal ground/base line), circular central hub anchored at `(12, 9.5)`, and exactly three identical aerodynamic tapered blades evenly spaced at `0°`, `120°`, and `240°` via `WIND_TURBINE_GEOMETRY`. Inherits `currentColor` for UI icons; `GlobalLoader` reuses the exact same geometry with a stationary tower, coral circular hub (`fill-coral`), and only the three-blade rotor spinning around `(12, 9.5)`. Use for wind energy content (never generic airflow lines).
 - `SolarPanelIcon`, `PowerEnergyIcon`, `TransmissionTowerIcon`.
 - Standard UI utility icons come from `lucide-react`. Do not use emojis as UI icons.
 

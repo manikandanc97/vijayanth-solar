@@ -52,19 +52,19 @@ export function AboutSection({ content }: AboutSectionProps) {
       className="rounded-none"
     >
       <Container>
-        <div className="grid grid-cols-1 gap-8 md:gap-10 lg:grid-cols-12 lg:items-center lg:gap-16">
-          {/* Left Column (~48%): Asymmetric Image Collage + Circular Badge + 03 Highlight */}
-          <div className="relative min-h-about-collage w-full lg:col-span-6">
+        <div className="grid grid-cols-1 gap-8 md:gap-10 lg:grid-cols-12 lg:items-stretch lg:gap-12">
+          {/* Left Column: Overlapping Portrait-Image Collage + Circular Badge + 03 Highlight */}
+          <div className="relative min-h-about-collage w-full md:mx-auto md:max-w-xl lg:col-span-6 lg:mx-0 lg:max-w-none">
             {/* Image 01: Upper Left Portrait Photograph */}
             <RevealImage
               direction="left"
-              className="relative z-10 about-image-primary rounded-md bg-muted"
+              className="image-anime absolute about-image-primary z-10 rounded-card bg-muted"
             >
               <Image
                 src={images.primary.src}
                 alt={images.primary.alt}
                 fill
-                sizes="(max-width: 767px) 62vw, (max-width: 1023px) 60vw, 370px"
+                sizes="(max-width: 767px) 56vw, (max-width: 1023px) 325px, 340px"
                 className="object-cover"
               />
             </RevealImage>
@@ -73,13 +73,13 @@ export function AboutSection({ content }: AboutSectionProps) {
             <FadeIn
               direction="none"
               scale={0.88}
-              delay={0.22}
-              className="absolute top-3 right-2 z-20 lg:top-4 lg:right-4"
+              delay={0.14}
+              className="absolute about-badge-position z-30"
             >
               <Link
                 href={circularBadge.href}
                 aria-label={circularBadge.ariaLabel}
-                className="group flex about-badge-cta items-center justify-center rounded-full bg-coral transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                className="group flex about-badge-cta items-center justify-center rounded-full bg-coral shadow-sm transition-transform duration-200 hover:scale-105 hover:bg-coral-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
               >
                 <svg
                   viewBox="0 0 120 120"
@@ -99,10 +99,10 @@ export function AboutSection({ content }: AboutSectionProps) {
                   </text>
                 </svg>
                 <span
-                  className="absolute inline-flex h-9 w-9 items-center justify-center rounded-full bg-forest text-cream transition-transform duration-200 group-hover:scale-95 md:h-11 md:w-11 lg:h-14 lg:w-14"
+                  className="absolute inline-flex h-9 w-9 items-center justify-center rounded-full bg-forest text-cream transition-transform duration-200 group-hover:scale-95 md:h-11 md:w-11 lg:h-12 lg:w-12"
                   aria-hidden="true"
                 >
-                  <PowerEnergyIcon className="h-4.5 w-4.5 lg:h-6 lg:w-6" />
+                  <PowerEnergyIcon className="h-4.5 w-4.5 lg:h-5 lg:w-5" />
                 </span>
               </Link>
             </FadeIn>
@@ -110,31 +110,47 @@ export function AboutSection({ content }: AboutSectionProps) {
             {/* Image 02: Lower Right Overlapping Tall Portrait Photograph */}
             <RevealImage
               direction="right"
-              delay={0.14}
-              className="absolute right-0 bottom-0 z-20 about-image-secondary rounded-md border-4 border-cream bg-muted"
+              delay={0.08}
+              className="image-anime absolute about-image-secondary z-20 rounded-card bg-muted ring-4 ring-cream"
             >
               <Image
                 src={images.secondary.src}
                 alt={images.secondary.alt}
                 fill
-                sizes="(max-width: 1023px) 56vw, 340px"
+                sizes="(max-width: 767px) 55vw, (max-width: 1023px) 320px, 335px"
                 className="object-cover"
               />
             </RevealImage>
 
-            {/* Numerical Highlight Block: Lower Left */}
+            {/* Numerical Highlight Block: Below Upper-Left Image, Beside Lower-Right Image */}
             <FadeIn
               direction="up"
-              delay={0.28}
-              className="absolute bottom-3 left-0 z-30 flex about-highlight-card flex-col gap-1 rounded-md bg-forest p-4 lg:bottom-4 lg:gap-2 lg:p-6"
+              distance={MOTION_PRESETS.distance.subtle}
+              duration={MOTION_PRESETS.duration.fade}
+              delay={0.14}
+              start="top 92%"
+              className="absolute about-highlight-card z-30 flex flex-col justify-between gap-2 rounded-card bg-forest p-3 md:p-5 lg:gap-3 lg:p-6"
             >
               <CountUp
                 value={highlight.count}
-                className="font-display text-4xl leading-none font-bold text-cream md:text-5xl lg:text-6xl"
+                delay={0.2}
+                start="top 92%"
+                className="font-display text-4xl leading-none font-bold text-cream tabular-nums md:text-5xl lg:text-6xl"
               />
-              <span className="font-sans text-xs leading-snug font-medium text-cream lg:text-sm">
-                {highlight.label}
-              </span>
+              <div className="flex flex-col gap-1.5 lg:gap-2">
+                <span className="font-sans text-xs leading-snug font-medium text-cream lg:text-sm">
+                  {highlight.label}
+                </span>
+                {highlight.tags && highlight.tags.length > 0 ? (
+                  <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-eyebrow text-text-inverse-muted">
+                    <span
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-coral"
+                      aria-hidden="true"
+                    />
+                    <span>{highlight.tags.join(" • ")}</span>
+                  </p>
+                ) : null}
+              </div>
             </FadeIn>
           </div>
 
@@ -190,7 +206,7 @@ export function AboutSection({ content }: AboutSectionProps) {
               <RevealImage
                 direction="left"
                 delay={0.18}
-                className="relative about-thumbnail shrink-0 rounded-md bg-muted"
+                className="image-anime relative about-thumbnail shrink-0 rounded-md bg-muted"
               >
                 <Image
                   src={images.supporting.src}
@@ -215,7 +231,7 @@ export function AboutSection({ content }: AboutSectionProps) {
               >
                 <Link href={primaryCta.href}>
                   <span>{primaryCta.label}</span>
-                  <SignatureArrowIcon className="h-4.5 w-4.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <SignatureArrowIcon className="h-4.5 w-4.5" />
                 </Link>
               </Button>
 

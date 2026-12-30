@@ -147,6 +147,7 @@ export interface AboutContent {
   highlight: {
     count: string;
     label: string;
+    tags?: string[];
   };
   images: {
     primary: AboutImageAsset;
@@ -261,6 +262,69 @@ export interface ContactSectionContent {
   manualSendNote: string;
   businessCategoryOptions: { value: string; label: string }[];
   contact: ContactInfo;
+}
+
+export interface GoogleReviewItem {
+  id: string;
+  number: string;
+  quote: string;
+  reviewerName: string;
+  sourceLabel: string;
+  isPlaceholder: boolean;
+}
+
+export interface GoogleReviewsContent {
+  id: string;
+  eyebrow: string;
+  heading: string;
+  headingAccent: string;
+  description: string;
+  summaryTitle: string;
+  summaryStatus: string;
+  ratingPlaceholderLabel: string;
+  cta: HeroCta;
+  reviews: GoogleReviewItem[];
+}
+
+export interface BlogArticle {
+  id: string;
+  slug: string;
+  category: string;
+  title: string;
+  excerpt: string;
+  href: string;
+  image: AboutImageAsset;
+  featured: boolean;
+  isPlaceholder: boolean;
+}
+
+export interface BlogsInsightsContent {
+  id: string;
+  eyebrow: string;
+  heading: string;
+  headingAccent: string;
+  description: string;
+  featuredBadgeLabel: string;
+  readMoreLabel: string;
+  cta: HeroCta;
+  articles: BlogArticle[];
+}
+
+export interface FaqItem {
+  id: string;
+  number: string;
+  question: string;
+  answer: string;
+}
+
+export interface FaqSectionContent {
+  id: string;
+  eyebrow: string;
+  heading: string;
+  headingAccent: string;
+  description: string;
+  cta: HeroCta;
+  items: FaqItem[];
 }
 
 export interface SeoMetadataConfig {

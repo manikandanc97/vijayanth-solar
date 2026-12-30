@@ -43,8 +43,8 @@ export function BusinessesSection({ content }: BusinessesSectionProps) {
           <StaggerReveal
             effect="curtain-up"
             selector="[data-business-panel]"
-            stagger={0.18}
-            duration={1.25}
+            stagger={MOTION_PRESETS.stagger.card}
+            duration={MOTION_PRESETS.duration.image}
             distance={MOTION_PRESETS.distance.large}
           >
             <BusinessesAccordion items={content.items} />

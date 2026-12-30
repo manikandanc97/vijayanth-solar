@@ -4,21 +4,23 @@ Track all reusable components, their variants, and implementation status.
 
 ## Layout Components (`components/layout/`)
 
-| Component           | Status    | File                     | Notes                                                                                                                                                                                   |
-| :------------------ | :-------- | :----------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Container`         | Completed | `container.tsx`          | Centered `max-w-site` (`1280px`) with `px-gutter`                                                                                                                                       |
-| `Section`           | Completed | `section.tsx`            | Variants: `surface` (`cream`, `muted`, `forest`, `dark`, `white`), `spacing` (`none`, `compact`, `default`, `lg`)                                                                       |
-| `SectionHeading`    | Completed | `section-heading.tsx`    | Two-tone heading with coral-dot eyebrow and optional `id`; layouts: `left`, `center`, `split`; surfaces: `light`, `dark`                                                                |
-| `Header`            | Completed | `header.tsx`             | Global Cream header rendered inside `HeaderShell`; Server Component reading `getCompanyInfo()`                                                                                          |
-| `HeaderShell`       | Completed | `header-shell.tsx`       | Client scroll-reactive wrapper transitioning smoothly from floating hero pill (`max-w-site`, `rounded-xl`) to docked full-width top bar (`rounded-none`, frosted)                       |
-| `HeaderLogo`        | Completed | `header-logo.tsx`        | Temporary monogram + wordmark linking to `/` (official SVG logo pending client/Stitch export)                                                                                           |
-| `DesktopNavigation` | Completed | `desktop-navigation.tsx` | Client nav shown at `lg+` with active coral underline and accessible `Our Businesses` disclosure dropdown (click, keyboard arrows, Home/End, Escape, outside-click)                     |
-| `MobileNavigation`  | Completed | `mobile-navigation.tsx`  | Client Radix Dialog floating mobile menu below `lg` with expandable `Our Businesses` submenu, ≥44px touch targets, Escape dismissal, and full-width CTA                                 |
-| `NavigationIcon`    | Completed | `navigation-icon.tsx`    | Shared icon mapper reusing `SolarPanelIcon`, `WindTurbineIcon`, and `PowerEnergyIcon` for business dropdown/submenu items                                                               |
-| `Footer`            | Completed | `footer.tsx`             | Global dark green footer (`bg-dark`, `SolarGridPattern`, `.footer-vignette`, `FooterWatermark`, shared nav/contact/social data, non-working pending social/legal items)                 |
-| `FooterNavLinks`    | Completed | `footer-nav-links.tsx`   | Client footer link list with active route detection (`usePathname`, `aria-current="page"`), coral circular icon badge (`WindTurbineIcon` or `NavigationIcon`), and muted inactive state |
-| `BackToTopButton`   | Completed | `back-to-top-button.tsx` | Client circular Back to Top button respecting `prefers-reduced-motion` (`min-h-touch min-w-touch`)                                                                                      |
-| `FooterYear`        | Completed | `footer-year.tsx`        | Client dynamic copyright year using `useSyncExternalStore` compatible with `cacheComponents`                                                                                            |
+| Component           | Status    | File                     | Notes                                                                                                                                                                                      |
+| :------------------ | :-------- | :----------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Container`         | Completed | `container.tsx`          | Centered `max-w-site` (`1280px`) with `px-gutter`                                                                                                                                          |
+| `Section`           | Completed | `section.tsx`            | Variants: `surface` (`cream`, `muted`, `forest`, `dark`, `white`), `spacing` (`none`, `compact`, `default`, `lg`)                                                                          |
+| `SectionHeading`    | Completed | `section-heading.tsx`    | Two-tone heading with coral-dot eyebrow and optional `id`; layouts: `left`, `center`, `split`; surfaces: `light`, `dark`                                                                   |
+| `Header`            | Completed | `header.tsx`             | Global Cream header rendered inside `HeaderShell` with `HeaderTopBar` above on desktop; Server Component reading company, contact, and social data                                         |
+| `HeaderTopBar`      | Completed | `header-top-bar.tsx`     | Transparent desktop contact top bar above floating navbar (email, phone, verified socials); scrolls away naturally while navbar stays sticky; hides unverified links                       |
+| `HeaderShell`       | Completed | `header-shell.tsx`       | Client scroll-reactive wrapper transitioning smoothly from floating hero pill (`max-w-site`, `rounded-xl`) to docked full-width top bar (`rounded-none`, frosted)                          |
+| `HeaderLogo`        | Completed | `header-logo.tsx`        | Temporary monogram + wordmark linking to `/` (official SVG logo pending client/Stitch export)                                                                                              |
+| `DesktopNavigation` | Completed | `desktop-navigation.tsx` | Client nav shown at `lg+` with active coral underline and accessible `Our Businesses` disclosure dropdown (click, keyboard arrows, Home/End, Escape, outside-click)                        |
+| `MobileNavigation`  | Completed | `mobile-navigation.tsx`  | Client Radix Dialog floating mobile menu below `lg` with expandable `Our Businesses` submenu, ≥44px touch targets, Escape dismissal, and full-width CTA                                    |
+| `NavigationIcon`    | Completed | `navigation-icon.tsx`    | Shared icon mapper reusing `SolarPanelIcon`, `WindTurbineIcon`, and `PowerEnergyIcon` for business dropdown/submenu items                                                                  |
+| `Footer`            | Completed | `footer.tsx`             | Global dark green footer (`bg-dark`, `SolarGridPattern`, `.footer-vignette`, `FooterWatermark`, shared nav/contact/social data, non-working pending social/legal items)                    |
+| `FooterNavLinks`    | Completed | `footer-nav-links.tsx`   | Client footer link list with active route detection (`usePathname`, `aria-current="page"`), coral circular icon badge (`WindTurbineIcon` or `NavigationIcon`), and muted inactive state    |
+| `BackToTopButton`   | Completed | `back-to-top-button.tsx` | Client circular Back to Top button respecting `prefers-reduced-motion` (`min-h-touch min-w-touch`)                                                                                         |
+| `FooterYear`        | Completed | `footer-year.tsx`        | Client dynamic copyright year using `useSyncExternalStore` compatible with `cacheComponents`                                                                                               |
+| `GlobalLoader`      | Completed | `global-loader.tsx`      | Full-screen dark green (`bg-dark`) Wind Turbine initial-entry loader reusing `WIND_TURBINE_GEOMETRY`, coral hub accent, subtle progress bar, reduced-motion static mode, `<noscript>` safe |
 
 ## Homepage Sections (`components/sections/home/`)
 
@@ -54,13 +56,14 @@ Track all reusable components, their variants, and implementation status.
 
 ## Custom Brand Icons (`components/icons/`)
 
-| Icon                    | Status    | Usage                                  |
-| :---------------------- | :-------- | :------------------------------------- |
-| `SignatureArrowIcon`    | Completed | Diagonal CTA arrow only                |
-| `WindTurbineIcon`       | Completed | Wind energy business & project visuals |
-| `SolarPanelIcon`        | Completed | Solar energy visuals                   |
-| `PowerEnergyIcon`       | Completed | Power supply visuals                   |
-| `TransmissionTowerIcon` | Completed | Transmission / infrastructure visuals  |
+| Icon                    | Status    | Usage                                                                                                                                          |
+| :---------------------- | :-------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SignatureArrowIcon`    | Completed | Diagonal CTA arrow only                                                                                                                        |
+| `WindTurbineIcon`       | Completed | Wind energy business & project visuals; canonical `WIND_TURBINE_GEOMETRY` (single tapered tower, no base line, 3 blades at 120°, circular hub) |
+| `SolarPanelIcon`        | Completed | Solar energy visuals                                                                                                                           |
+| `PowerEnergyIcon`       | Completed | Power supply visuals                                                                                                                           |
+| `TransmissionTowerIcon` | Completed | Transmission / infrastructure visuals                                                                                                          |
+| `SocialIcon`            | Completed | Shared Facebook, Instagram, and WhatsApp glyphs (reuses `WhatsAppIcon`)                                                                        |
 
 ## Background Patterns (`components/patterns/`)
 

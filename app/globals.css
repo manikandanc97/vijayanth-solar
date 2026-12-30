@@ -31,6 +31,12 @@
   --color-coral-accessible: #b53d2f;
   --color-coral-accessible-hover: #9e3327;
 
+  /* Official Google Brand Mark Tokens (used only inside GoogleIcon) */
+  --color-google-blue: #4285f4;
+  --color-google-green: #34a853;
+  --color-google-yellow: #fbbc05;
+  --color-google-red: #ea4335;
+
   /* Semantic Surface & Text Aliases */
   --color-page: var(--color-cream);
   --color-page-muted: var(--color-muted);
@@ -159,55 +165,60 @@
 
 /* Section 03 — About Our Company asymmetric collage dimensions (Stitch Desktop & Mobile) */
 @utility min-h-about-collage {
-  min-height: 23.125rem; /* 370px mobile */
+  height: 24.375rem; /* 390px mobile — matches Stitch Home Mobile */
   @media (width >= 48rem) {
-    min-height: 28.75rem; /* 460px tablet */
+    height: 36.25rem; /* 580px tablet — preserves portrait collage proportions */
   }
   @media (width >= 64rem) {
-    min-height: 35rem; /* 560px desktop */
+    height: 100%;
+    min-height: 36.25rem; /* 580px desktop — stretches to match right column */
   }
 }
 
 @utility about-image-primary {
-  width: 62%;
-  height: 14.375rem; /* 230px mobile */
-  @media (width >= 48rem) {
-    width: 60%;
-    height: 18.75rem; /* 300px tablet */
-  }
-  @media (width >= 64rem) {
-    height: 22.5rem; /* 360px desktop */
-  }
+  top: 0;
+  left: 0;
+  width: 56%;
+  height: 62%;
 }
 
 @utility about-image-secondary {
-  width: 56%;
-  height: 13.4375rem; /* 215px mobile */
-  @media (width >= 48rem) {
-    height: 17.5rem; /* 280px tablet */
-  }
-  @media (width >= 64rem) {
-    height: 21.25rem; /* 340px desktop */
-  }
+  right: 0;
+  bottom: 0;
+  width: 55%;
+  height: 75%;
 }
 
 @utility about-badge-cta {
-  width: 4.5rem; /* 72px mobile */
-  height: 4.5rem;
+  width: 4.875rem; /* 78px mobile — matches Stitch Home Mobile */
+  height: 4.875rem;
   @media (width >= 48rem) {
     width: 6rem; /* 96px tablet */
     height: 6rem;
   }
   @media (width >= 64rem) {
-    width: 7.25rem; /* 116px desktop */
-    height: 7.25rem;
+    width: 6.75rem; /* 108px desktop — matches Stitch Home Desktop */
+    height: 6.75rem;
+  }
+}
+
+@utility about-badge-position {
+  top: 0;
+  right: 11%;
+  @media (width >= 64rem) {
+    top: 0;
+    right: 13%;
   }
 }
 
 @utility about-highlight-card {
-  width: 44%;
+  top: calc(62% + 0.75rem);
+  bottom: 0;
+  left: 0;
+  width: calc(45% - 0.75rem);
   @media (width >= 64rem) {
-    width: 41%;
+    top: calc(62% + 1rem);
+    width: calc(45% - 1rem);
   }
 }
 
@@ -257,6 +268,43 @@
 /* Section 05 — Featured Projects inset card media ratio matching Stitch Desktop & Mobile */
 @utility aspect-project-card {
   aspect-ratio: 16 / 10;
+}
+
+/* Section 08 — Blogs & Insights 55:45 asymmetric grid & row thumbnails (Stitch Desktop & Mobile) */
+@utility grid-cols-insights-split {
+  grid-template-columns: 1fr;
+  @media (width >= 64rem) {
+    grid-template-columns: 55fr 45fr;
+  }
+}
+
+@utility grid-cols-insight-row {
+  grid-template-columns: 6.5rem 1fr;
+  @media (width >= 40rem) {
+    grid-template-columns: 12rem 1fr;
+  }
+}
+
+/* Section 09 — FAQ 40:60 split grid (Stitch Desktop & Mobile) */
+@utility grid-cols-faq-split {
+  grid-template-columns: 1fr;
+  @media (width >= 64rem) {
+    grid-template-columns: 40fr 60fr;
+  }
+}
+
+@utility min-h-insight-featured {
+  min-height: 13.75rem; /* 220px mobile */
+  @media (width >= 64rem) {
+    min-height: 16.25rem; /* 260px desktop */
+  }
+}
+
+@utility min-h-insight-thumb {
+  min-height: 6.5rem; /* 104px mobile */
+  @media (width >= 40rem) {
+    min-height: 11.75rem; /* 188px desktop */
+  }
 }
 
 @utility object-hero-focal {

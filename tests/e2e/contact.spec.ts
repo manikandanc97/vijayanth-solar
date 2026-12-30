@@ -42,7 +42,7 @@ test.describe("Contact & WhatsApp Enquiry Section", () => {
       section.getByRole("link", { name: "9876543210" }),
     ).toBeVisible();
     await expect(
-      section.getByRole("link", { name: "info@vidhyancosmicpowers.com" }),
+      section.getByRole("link", { name: "info@cosmicpowers.com" }),
     ).toBeVisible();
     await expect(
       section.getByText("Office address to be updated"),

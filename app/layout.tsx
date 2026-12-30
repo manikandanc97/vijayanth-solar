@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Manrope } from "next/font/google";
 import { AnimationProvider } from "@/components/animations/animation-provider";
 import { Footer } from "@/components/layout/footer";
+import { GlobalLoader } from "@/components/layout/global-loader";
 import { Header } from "@/components/layout/header";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
@@ -43,7 +44,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to main content
         </a>
-        <AnimationProvider>
+        <AnimationProvider hasInitialLoader>
+          <GlobalLoader />
           <Header />
           {children}
           <Footer />

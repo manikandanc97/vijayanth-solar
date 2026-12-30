@@ -143,7 +143,7 @@ export function ContactSection({ content }: ContactSectionProps) {
                     >
                       <WhatsAppIcon className="h-5 w-5" />
                       <span>{content.directWhatsappLabel}</span>
-                      <SignatureArrowIcon className="h-4.5 w-4.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
+                      <SignatureArrowIcon className="h-4.5 w-4.5" />
                     </a>
                   </Button>
                 ) : (

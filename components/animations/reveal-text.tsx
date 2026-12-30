@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useRef } from "react";
+import { useLoaderReady } from "@/components/animations/animation-provider";
 import {
   gsap,
   prefersReducedMotion,
@@ -14,9 +15,10 @@ import { cn } from "@/lib/utils/cn";
 export interface RevealTextProps {
   children: ReactNode;
   /**
-   * - `"hero"`: Sunex `.text-anime-style-3` — char-by-char `x: 50`, `opacity: 0`, `back.out(1.7)`, `stagger: 0.02`.
-   * - `"heading"`: Sunex `.text-anime-style-2` — char-by-char `x: 20`, `autoAlpha: 0`, `power2.out`, `stagger: 0.03`.
-   * - `"words"`: Sunex `.text-anime-style-1` — word-by-word `x: 20`, `autoAlpha: 0`, `power2.out`, `stagger: 0.05`.
+   * Matches the verified Sunex SplitText animation styles:
+   * - `"hero"` (`.text-anime-style-3`): chars slide in from `x: 50` with `perspective: 400` and `back.out(1.2)`.
+   * - `"heading"` (`.text-anime-style-2`): chars slide in from `x: 20` with `power2.out` and `0.025s` stagger.
+   * - `"words"` (`.text-anime-style-1`): words slide in from `x: 20` with `power2.out` and `0.05s` stagger.
    */
   variant?: "hero" | "heading" | "words";
   delay?: number;
@@ -26,10 +28,11 @@ export interface RevealTextProps {
 }
 
 /**
- * Sunex-accurate SplitText character & word reveal animation.
- * - Gated on `document.fonts.ready` to preserve exact line wrapping.
- * - Preserves two-tone accent `<span>` colors inside `SectionHeading`.
- * - Reverts SplitText DOM wrappers after the one-shot reveal completes.
+ * Sunex-matched SplitText character/word horizontal slide reveal animation.
+ * - Preserves responsive line wrapping and two-tone accent `<span>` colors inside `SectionHeading`.
+ * - Uses `overflow-x-clip` on the wrapper so `x: 50` never triggers horizontal scrollbars on mobile.
+ * - Reverts SplitText DOM cleanly on completion and unmount/Strict Mode.
+ * - Pre-stages `immediate` headings smoothly behind the loader without 1-frame opacity flashes.
  * - Stays fully visible without JS or under `prefers-reduced-motion: reduce`.
  */
 export function RevealText({
@@ -41,6 +44,7 @@ export function RevealText({
   className,
 }: RevealTextProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const { isLoaderReady } = useLoaderReady();
 
   useGSAP(
     () => {
@@ -52,114 +56,175 @@ export function RevealText({
       const target =
         container.querySelector<HTMLElement>("h1, h2, h3, h4, p") ?? container;
 
+      // Keep immediate heading hidden while the initial loader is still opaque.
+      if (immediate && !isLoaderReady) {
+        gsap.set(target, { opacity: 0 });
+        return;
+      }
+
       let split: SplitText | null = null;
-      let tween: gsap.core.Tween | null = null;
+      let ctx: gsap.Context | null = null;
       let cancelled = false;
+      let completed = false;
+
+      if (immediate) {
+        gsap.set(target, { opacity: 0 });
+      }
 
       const initSplit = () => {
         if (cancelled || !containerRef.current) return;
 
-        if (variant === "hero") {
-          // Matches Sunex `.text-anime-style-3`
-          gsap.set(target, {
-            perspective: MOTION_PRESETS.textAnime.heroPerspective,
-          });
-          split = SplitText.create(target, {
-            type: "lines,words,chars",
-            linesClass: "split-line",
-            aria: "auto",
-          });
-
-          gsap.set(split.chars, {
-            opacity: 0,
-            x: MOTION_PRESETS.textAnime.heroX,
-          });
-
-          tween = gsap.to(split.chars, {
-            x: 0,
-            y: 0,
-            rotateX: 0,
-            opacity: 1,
-            duration: duration ?? MOTION_PRESETS.duration.heroText,
-            delay: delay ?? 0,
-            ease: MOTION_PRESETS.textAnime.heroEase,
-            stagger: MOTION_PRESETS.stagger.heroChar,
-            scrollTrigger: immediate
-              ? undefined
-              : {
-                  trigger: container,
-                  start: MOTION_PRESETS.trigger.heroStart,
-                  once: MOTION_PRESETS.trigger.once,
-                  toggleActions: MOTION_PRESETS.trigger.toggleActions,
-                },
-            onComplete: () => {
-              split?.revert();
-              split = null;
-              gsap.set(target, { clearProps: "perspective" });
-            },
-          });
-          return;
-        }
-
-        if (variant === "words") {
-          // Matches Sunex `.text-anime-style-1`
-          split = SplitText.create(target, {
-            type: "words",
-            aria: "auto",
-          });
-
-          tween = gsap.from(split.words, {
-            x: MOTION_PRESETS.textAnime.headingX,
-            autoAlpha: 0,
-            duration: duration ?? MOTION_PRESETS.duration.text,
-            delay: delay ?? MOTION_PRESETS.textAnime.headingDelay,
-            stagger: MOTION_PRESETS.stagger.word,
-            ease: MOTION_PRESETS.textAnime.headingEase,
-            scrollTrigger: immediate
-              ? undefined
-              : {
-                  trigger: container,
-                  start: MOTION_PRESETS.trigger.start,
-                  once: MOTION_PRESETS.trigger.once,
-                  toggleActions: MOTION_PRESETS.trigger.toggleActions,
-                },
-            onComplete: () => {
-              split?.revert();
-              split = null;
-            },
-          });
-          return;
-        }
-
-        // Default "heading": Matches Sunex `.text-anime-style-2`
-        split = SplitText.create(target, {
-          type: "words,chars",
-          aria: "auto",
-        });
-
-        tween = gsap.from(split.chars, {
-          x: MOTION_PRESETS.textAnime.headingX,
-          autoAlpha: 0,
-          duration: duration ?? MOTION_PRESETS.duration.text,
-          delay: delay ?? MOTION_PRESETS.textAnime.headingDelay,
-          stagger: MOTION_PRESETS.stagger.headingChar,
-          ease: MOTION_PRESETS.textAnime.headingEase,
-          scrollTrigger: immediate
+        ctx = gsap.context(() => {
+          const scrollTriggerConfig = immediate
             ? undefined
             : {
                 trigger: container,
-                start: MOTION_PRESETS.trigger.start,
+                start:
+                  variant === "hero"
+                    ? MOTION_PRESETS.trigger.heroStart
+                    : MOTION_PRESETS.trigger.start,
                 once: MOTION_PRESETS.trigger.once,
                 toggleActions: MOTION_PRESETS.trigger.toggleActions,
+              };
+
+          if (variant === "words") {
+            split = SplitText.create(target, {
+              type: "words",
+              aria: "auto",
+            });
+
+            if (immediate) {
+              gsap.set(split.words, {
+                x: MOTION_PRESETS.textAnime.headingX,
+                opacity: 0,
+                willChange: "transform,opacity",
+              });
+              gsap.set(target, { opacity: 1 });
+
+              gsap.to(split.words, {
+                x: 0,
+                opacity: 1,
+                duration: duration ?? MOTION_PRESETS.duration.text,
+                delay: delay ?? 0,
+                stagger: MOTION_PRESETS.stagger.word,
+                ease: MOTION_PRESETS.ease.out,
+                force3D: true,
+                onComplete: () => {
+                  completed = true;
+                  split?.revert();
+                  split = null;
+                  gsap.set(target, { clearProps: "opacity,transform" });
+                },
+              });
+              return;
+            }
+
+            gsap.from(split.words, {
+              x: MOTION_PRESETS.textAnime.headingX,
+              opacity: 0,
+              duration: duration ?? MOTION_PRESETS.duration.text,
+              delay: delay ?? 0,
+              stagger: MOTION_PRESETS.stagger.word,
+              ease: MOTION_PRESETS.ease.out,
+              force3D: true,
+              scrollTrigger: scrollTriggerConfig,
+              onComplete: () => {
+                completed = true;
+                split?.revert();
+                split = null;
+                gsap.set(target, { clearProps: "opacity,transform" });
               },
-          onComplete: () => {
-            split?.revert();
-            split = null;
-          },
-        });
+            });
+            return;
+          }
+
+          // Sunex `.text-anime-style-3` (hero) & `.text-anime-style-2` (heading)
+          split = SplitText.create(target, {
+            type: "lines,words,chars",
+            aria: "auto",
+          });
+
+          const isHero = variant === "hero";
+          const charX = isHero
+            ? MOTION_PRESETS.textAnime.heroX
+            : MOTION_PRESETS.textAnime.headingX;
+          const charDuration =
+            duration ??
+            (isHero
+              ? MOTION_PRESETS.duration.heroText
+              : MOTION_PRESETS.duration.text);
+          const charDelay =
+            delay ?? (isHero ? 0 : MOTION_PRESETS.textAnime.headingDelay);
+          const charStagger = isHero
+            ? MOTION_PRESETS.stagger.heroChar
+            : MOTION_PRESETS.stagger.headingChar;
+          const charEase = isHero
+            ? MOTION_PRESETS.textAnime.heroEase
+            : MOTION_PRESETS.textAnime.headingEase;
+
+          if (isHero) {
+            gsap.set(target, {
+              perspective: MOTION_PRESETS.textAnime.heroPerspective,
+            });
+          }
+
+          if (immediate) {
+            gsap.set(split.chars, {
+              x: charX,
+              opacity: 0,
+              willChange: "transform,opacity",
+            });
+            gsap.set(target, { opacity: 1 });
+
+            gsap.to(split.chars, {
+              x: 0,
+              opacity: 1,
+              duration: charDuration,
+              delay: charDelay,
+              stagger: charStagger,
+              ease: charEase,
+              force3D: true,
+              scrollTrigger: scrollTriggerConfig,
+              onComplete: () => {
+                completed = true;
+                split?.revert();
+                split = null;
+                gsap.set(target, {
+                  clearProps: "perspective,opacity,transform",
+                });
+              },
+            });
+            return;
+          }
+
+          gsap.set(split.chars, { willChange: "transform,opacity" });
+
+          gsap.from(split.chars, {
+            x: charX,
+            opacity: 0,
+            duration: charDuration,
+            delay: charDelay,
+            stagger: charStagger,
+            ease: charEase,
+            force3D: true,
+            scrollTrigger: scrollTriggerConfig,
+            onComplete: () => {
+              completed = true;
+              split?.revert();
+              split = null;
+              gsap.set(target, { clearProps: "perspective,opacity,transform" });
+            },
+          });
+        }, containerRef);
       };
 
-      if (typeof document !== "undefined" && document.fonts?.ready) {
+      // Run synchronously when webfonts are already loaded to avoid flashes during scroll.
+      if (
+        typeof document !== "undefined" &&
+        document.fonts &&
+        document.fonts.status !== "loaded" &&
+        document.fonts.ready
+      ) {
         void document.fonts.ready.then(initSplit);
       } else {
         initSplit();
@@ -167,20 +232,24 @@ export function RevealText({
 
       return () => {
         cancelled = true;
-        tween?.kill();
+        ctx?.revert();
         split?.revert();
-        gsap.set(target, { clearProps: "perspective" });
+        split = null;
+        if (completed || !immediate) {
+          gsap.set(target, { clearProps: "perspective,opacity,transform" });
+        }
       };
     },
     {
       scope: containerRef,
-      dependencies: [variant, delay, duration, immediate],
+      dependencies: [variant, delay, duration, immediate, isLoaderReady],
     },
   );
 
   return (
     <div
       ref={containerRef}
+      data-loader-stage={immediate ? "true" : undefined}
       className={cn("min-w-0 overflow-x-clip", className)}
     >
       {children}

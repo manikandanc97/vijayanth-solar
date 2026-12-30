@@ -12,22 +12,25 @@ import { cn } from "@/lib/utils/cn";
 export interface ParallaxMediaProps {
   children: ReactNode;
   settleOnMount?: boolean;
-  driftPercent?: number;
+  lagRatio?: number;
   className?: string;
 }
 
 /**
- * Subtle cinematic entrance settle + scroll-linked parallax wrapper for
- * full-bleed hero and page banners.
+ * Jarallax-style vertical scroll parallax wrapper for full-bleed hero banners
+ * matching the Solor reference (`translate3d` upward lag, no scale/opacity fade).
+ *
+ * - Pairs with `.parallax-media-layer` (`top: -45%; height: 145%` on `>= 768px`)
+ *   so the image never exposes a top or bottom gap while lagging behind scroll.
  * - Initial paint remains at full opacity for immediate LCP.
- * - Scroll-scrubbed drift runs only at tablet/desktop widths (`>= 768px`)
- *   to preserve effortless mobile touch scrolling.
+ * - Scroll-scrubbed parallax runs at tablet/desktop widths (`>= 768px`)
+ *   to preserve native mobile touch scrolling.
  * - Fully disabled under `prefers-reduced-motion: reduce`.
  */
 export function ParallaxMedia({
   children,
-  settleOnMount = true,
-  driftPercent = 10,
+  settleOnMount = false,
+  lagRatio = 0.45,
   className,
 }: ParallaxMediaProps) {
   const outerRef = useRef<HTMLDivElement | null>(null);
@@ -52,23 +55,34 @@ export function ParallaxMedia({
 
       const mm = gsap.matchMedia();
       mm.add("(min-width: 768px)", () => {
-        gsap.to(media, {
-          yPercent: driftPercent,
-          ease: "none",
-          scrollTrigger: {
-            trigger: outer,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
+        gsap.set(media, { willChange: "transform" });
+        gsap.fromTo(
+          media,
+          { y: 0 },
+          {
+            y: () => outer.offsetHeight * lagRatio,
+            ease: "none",
+            force3D: true,
+            scrollTrigger: {
+              trigger: outer,
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
           },
-        });
+        );
+
+        return () => {
+          gsap.set(media, { clearProps: "willChange,transform" });
+        };
       });
 
       return () => {
         mm.revert();
       };
     },
-    { scope: outerRef, dependencies: [settleOnMount, driftPercent] },
+    { scope: outerRef, dependencies: [settleOnMount, lagRatio] },
   );
 
   return (
@@ -81,7 +95,7 @@ export function ParallaxMedia({
     >
       <div
         ref={mediaRef}
-        className="relative h-full w-full will-change-transform"
+        className="parallax-media-layer absolute inset-x-0 w-full"
       >
         {children}
       </div>

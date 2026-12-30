@@ -9,18 +9,20 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        /* Default — Coral (#FF7867) bg with Forest Green (#174D35) text/icons (3.78:1 default, 3.17:1 hover — see docs/DESIGN.md) */
+        /* Default — Coral (#FF7867) bg with Forest Green (#174D35) text/icons; Sunex ripple fills Forest Green with Cream text */
         coral:
-          "bg-coral text-coral-foreground hover:bg-coral-hover hover:text-coral-foreground",
+          "btn-sunex btn-sunex-coral bg-coral text-coral-foreground hover:text-cream focus-visible:text-cream",
         /* Optional WCAG AA accessible coral CTA alternative (5.20:1 contrast) */
         "coral-accessible":
-          "bg-coral-accessible text-cream hover:bg-coral-accessible-hover",
+          "btn-sunex btn-sunex-coral-accessible bg-coral-accessible text-cream hover:text-cream",
         outline:
-          "border border-forest bg-transparent text-forest hover:bg-forest hover:text-cream",
+          "btn-sunex btn-sunex-outline border border-forest bg-transparent text-forest hover:text-cream focus-visible:text-cream",
         "outline-light":
-          "border border-cream bg-transparent text-cream hover:bg-cream hover:text-dark",
-        forest: "bg-forest text-cream hover:bg-forest-hover",
-        light: "bg-cream text-forest hover:bg-muted",
+          "btn-sunex btn-sunex-outline-light border border-cream bg-transparent text-cream hover:text-dark focus-visible:text-dark",
+        forest:
+          "btn-sunex btn-sunex-forest bg-forest text-cream hover:text-cream",
+        light:
+          "btn-sunex btn-sunex-light bg-cream text-forest hover:text-cream focus-visible:text-cream",
         link: "h-auto rounded-none px-0 text-forest underline-offset-4 hover:underline",
       },
       size: {

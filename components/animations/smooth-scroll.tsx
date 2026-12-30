@@ -3,6 +3,7 @@
 import Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { useLoaderReady } from "@/components/animations/animation-provider";
 import {
   gsap,
   prefersReducedMotion,
@@ -13,6 +14,8 @@ import { MOTION_PRESETS } from "@/lib/animations/presets";
 
 /**
  * Lenis smooth scrolling synchronized with GSAP's single ticker loop.
+ * - Pauses Lenis while the initial GlobalLoader overlay is locked so queued
+ *   wheel deltas never jerk the page when scroll unlocks.
  * - Keeps native touch scrolling on mobile (`syncTouch: false`).
  * - Disables itself automatically under `prefers-reduced-motion: reduce`.
  * - Handles same-page anchor links cleanly with sticky-header offset.
@@ -21,6 +24,7 @@ import { MOTION_PRESETS } from "@/lib/animations/presets";
 export function SmoothScroll() {
   const lenisRef = useRef<Lenis | null>(null);
   const pathname = usePathname();
+  const { isLoaderReady } = useLoaderReady();
 
   useEffect(() => {
     registerGsapPlugins();
@@ -42,6 +46,10 @@ export function SmoothScroll() {
     lenisRef.current = lenis;
     document.documentElement.classList.add("lenis-active");
 
+    if (document.documentElement.classList.contains("loader-scroll-lock")) {
+      lenis.stop();
+    }
+
     const onScroll = () => {
       ScrollTrigger.update();
     };
@@ -51,7 +59,8 @@ export function SmoothScroll() {
       lenis.raf(time * 1000);
     };
     gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    // Gentle lag smoothing prevents abrupt scroll/tween teleports after GC pauses or tab switches.
+    gsap.ticker.lagSmoothing(500, 33);
 
     const onDocumentClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0) return;
@@ -79,7 +88,7 @@ export function SmoothScroll() {
       event.preventDefault();
       lenis.scrollTo(destination, {
         offset: MOTION_PRESETS.lenis.anchorOffset,
-        duration: 1.0,
+        duration: 0.95,
       });
 
       if (window.location.hash !== hash) {
@@ -112,13 +121,28 @@ export function SmoothScroll() {
     };
   }, []);
 
-  // Reset Lenis & refresh ScrollTrigger measurements on route change
+  // Resume Lenis and resize cleanly once the initial GlobalLoader unlocks scroll.
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis || !isLoaderReady) return;
+
+    const timerId = window.setTimeout(() => {
+      if (!prefersReducedMotion()) {
+        lenis.start();
+        lenis.resize();
+      }
+    }, 280);
+
+    return () => window.clearTimeout(timerId);
+  }, [isLoaderReady]);
+
+  // Resize Lenis measurements cleanly on route change (ScrollTrigger refresh is
+  // handled once by AnimationProvider to avoid duplicate refreshes).
   useEffect(() => {
     const rafId = window.requestAnimationFrame(() => {
       if (!window.location.hash) {
         lenisRef.current?.resize();
       }
-      ScrollTrigger.refresh();
     });
 
     return () => window.cancelAnimationFrame(rafId);

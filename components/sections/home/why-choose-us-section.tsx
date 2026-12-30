@@ -81,20 +81,19 @@ export function WhyChooseUsSection({ content }: WhyChooseUsSectionProps) {
             {/* Left Column (Row Span 2 on lg+): Renewable Energy Photograph + Purpose Caption */}
             <div
               data-bento-item="feature-image"
-              className="flex flex-col overflow-hidden rounded-card bg-forest sm:col-span-2 lg:col-span-1 lg:row-span-2 lg:min-h-96"
+              className="group flex flex-col overflow-hidden rounded-card bg-forest sm:col-span-2 lg:col-span-1 lg:row-span-2 lg:min-h-96"
             >
               <RevealImage
                 direction="left"
-                className="flex-1 bg-muted"
-                innerClassName="flex h-full flex-col"
+                className="image-anime flex flex-1 flex-col bg-muted"
               >
                 <ResponsiveImage
                   src={content.image.src}
                   alt={content.image.alt}
                   fill
                   sizes="(max-width: 1023px) 100vw, 34vw"
-                  frameClassName="aspect-project-card w-full rounded-none bg-muted lg:aspect-auto lg:min-h-0 lg:flex-1"
-                  className="object-cover"
+                  frameClassName="aspect-project-card w-full rounded-none bg-muted lg:aspect-auto lg:h-full lg:min-h-0 lg:flex-1"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
                 />
               </RevealImage>
               <div className="flex shrink-0 items-center justify-between gap-3 bg-forest p-4">

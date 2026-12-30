@@ -32,21 +32,24 @@ Deliver a cohesive, premium motion language across Vidhyan Cosmic Powers matchin
 ## Step-by-Step Workflow
 
 1. Reuse centralized primitives from `components/animations/`:
-   - `RevealText` for headings (wired automatically inside `SectionHeading`).
-   - `RevealImage` for editorial/project/about photographs.
-   - `FadeIn` for supporting copy, badges, CTAs, and form panels.
-   - `StaggerReveal` for card grids, feature lists, contact rows, and footer columns.
+   - `RevealText` for headings (`SplitText` `type: "lines", mask: "lines"`, wired automatically inside `SectionHeading`).
+   - `RevealImage` for editorial/project/about photographs (single-timeline `clip-path` curtain + `scale: 1.04 → 1`).
+   - `FadeIn` for supporting copy, badges, CTAs, and form panels (`MOTION_PRESETS.ease.out`).
+   - `StaggerReveal` for card grids, feature lists, accordion panels, and FAQ items (`fade-up` or `curtain-up`).
    - `CountUp` for verified numeric metrics (auto-skips non-numeric placeholders).
-2. Import all durations, easings, delays, staggers, and trigger offsets from `lib/animations/presets.ts`.
+   - `ParallaxMedia` and `FooterScrollReveal` for desktop hero parallax and curtain-reveal footer scrubbing.
+2. Import all durations, easings, delays, staggers, and trigger offsets from `lib/animations/presets.ts` (never hardcode `sine.out` or duplicate `ScrollTrigger.refresh()`).
 3. Use `gsap.from()` inside scoped `useGSAP({ scope })` contexts so content remains visible if JavaScript fails or is disabled.
-4. Use `immediate` on above-the-fold hero elements to protect LCP and avoid hidden initial paint.
-5. Keep interactive CSS transitions GPU-friendly (`transform`, `opacity`, `colors`) and verify `prefers-reduced-motion: reduce`.
+4. Coordinate above-the-fold hero/header `immediate` elements with `useLoaderReady()` so `GlobalLoader` begins exiting **before** hero reveals start (never wait on below-the-fold assets).
+5. Apply `will-change` selectively only during active animation or desktop-only parallax and clear it on completion.
+6. Keep interactive CSS transitions GPU-friendly (`transform`, `opacity`, `colors`) and verify `prefers-reduced-motion: reduce`.
 
 ## Mandatory Constraints
 
 - Never duplicate GSAP/ScrollTrigger/SplitText logic inside individual sections.
 - Never introduce duplicate animation engines (e.g., WOW.js, AOS, Animate.css, jQuery).
 - Never use static inline `style={{}}` attributes for animation states.
+- Never trigger overlapping `ScrollTrigger.refresh()` calls outside `AnimationProvider`.
 - Always preserve native mobile touch scrolling (`syncTouch: false`).
 - Always preserve two-tone heading spans and responsive wrapping in `RevealText`.
 - Always revert `SplitText` DOM wrappers after one-shot completion or unmount.

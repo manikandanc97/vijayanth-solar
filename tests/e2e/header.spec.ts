@@ -34,22 +34,29 @@ test.describe("Header & Navigation", () => {
       nav.getByRole("button", { name: "Our Businesses" }),
     ).toBeVisible();
     await expect(nav.getByRole("link", { name: "Projects" })).toBeVisible();
-    await expect(nav.getByRole("link", { name: "Contact" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Contact" })).toHaveCount(0);
 
-    const cta = header.getByRole("link", { name: "Get in Touch" });
+    const cta = header.getByRole("link", { name: "Contact" });
     await expect(cta).toBeVisible();
     await expect(cta).toHaveAttribute("href", "/contact");
 
     // Verify floating positioning at the top of the page
     await expect(header).toHaveAttribute("data-scrolled", "false");
+    await expect(header).toHaveAttribute("data-header-state", "top");
     const initialHeaderBox = await header.boundingBox();
     expect(initialHeaderBox).not.toBeNull();
     expect(initialHeaderBox!.y).toBeGreaterThanOrEqual(28);
     expect(initialHeaderBox!.y).toBeLessThanOrEqual(36);
 
-    // Verify smooth transition to docked full-width top bar after scrolling
-    await page.evaluate(() => window.scrollTo(0, 400));
+    // Slight scroll should NOT prematurely dock the navbar to full width
+    await page.evaluate(() => window.scrollTo(0, 60));
+    await expect(header).toHaveAttribute("data-scrolled", "false");
+    await expect(header).toHaveAttribute("data-header-state", "top");
+
+    // Verify smooth glide-in to docked full-width top bar after scrolling past half of the hero
+    await page.evaluate(() => window.scrollTo(0, 560));
     await expect(header).toHaveAttribute("data-scrolled", "true");
+    await expect(header).toHaveAttribute("data-header-state", "docked");
     await expect
       .poll(async () => {
         const box = await header.boundingBox();
@@ -151,9 +158,13 @@ test.describe("Header & Navigation", () => {
       dialog.getByRole("link", { name: "Power Sales" }),
     ).toBeVisible();
 
-    await expect(
-      dialog.getByRole("link", { name: "Get in Touch" }),
-    ).toBeVisible();
+    const mobileNav = dialog.getByRole("navigation", {
+      name: "Mobile primary navigation",
+    });
+    await expect(mobileNav.getByRole("link", { name: "Contact" })).toHaveCount(
+      0,
+    );
+    await expect(dialog.getByRole("link", { name: "Contact" })).toBeVisible();
 
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();

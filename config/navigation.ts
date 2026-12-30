@@ -51,6 +51,12 @@ export const primaryNavigation: NavigationItem[] = [
     isPendingRoute: true,
   },
   {
+    id: "nav-blogs",
+    label: "Blogs",
+    href: "/blogs",
+    isPendingRoute: true,
+  },
+  {
     id: "nav-contact",
     label: "Contact",
     href: "/contact",
@@ -59,7 +65,7 @@ export const primaryNavigation: NavigationItem[] = [
 ];
 
 export const headerCta: HeaderCtaConfig = {
-  label: "Get in Touch",
+  label: "Contact",
   href: "/contact",
   isPendingRoute: true,
 };

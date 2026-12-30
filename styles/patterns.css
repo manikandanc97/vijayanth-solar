@@ -65,10 +65,27 @@
   container-type: inline-size;
 }
 
+/* Tactile downward seam shadow cast by <main> over the stationary curtain footer */
+.footer-curtain {
+  box-shadow: 0 28px 64px -18px
+    color-mix(in srgb, var(--color-dark) 52%, transparent);
+}
+
+/* Hairline coral-tinted divider above the footer bottom bar (animated via scaleX) */
+.footer-divider-line {
+  transform-origin: left center;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--color-coral) 65%, transparent) 0%,
+    color-mix(in srgb, var(--color-cream) 22%, transparent) 38%,
+    color-mix(in srgb, var(--color-cream) 14%, transparent) 100%
+  );
+}
+
 .footer-watermark {
   font-family: var(--font-display);
   font-weight: 800;
-  line-height: 1;
+  line-height: 0.92;
   letter-spacing: 0.06em;
   text-indent: 0.06em;
   padding-inline: 0.08em;
@@ -78,7 +95,7 @@
   user-select: none;
   pointer-events: none;
   white-space: nowrap;
-  font-size: clamp(1.5rem, 9.2cqi, 7.25rem);
+  font-size: clamp(1.5rem, 8.2cqi, 5.75rem);
 }
 
 /* Hero cinematic dark-green overlay matching approved Stitch gradient stops */
@@ -91,13 +108,28 @@
   );
 }
 
+/* Jarallax-style vertical parallax media layer matching the Solor reference.
+ * Extra top overscan guarantees zero gap at top/bottom while lagging behind scroll. */
+.parallax-media-layer {
+  top: 0;
+  height: 100%;
+}
+
+@media (width >= 48rem) {
+  .parallax-media-layer {
+    top: -45%;
+    height: 145%;
+  }
+}
+
 @media (width >= 64rem) {
   .hero-overlay {
     background: linear-gradient(
       to top,
       color-mix(in srgb, var(--color-dark) 90%, transparent) 0%,
       color-mix(in srgb, var(--color-dark) 50%, transparent) 50%,
-      color-mix(in srgb, var(--color-dark) 40%, transparent) 100%
+      color-mix(in srgb, var(--color-dark) 40%, transparent) 84%,
+      color-mix(in srgb, var(--color-dark) 62%, transparent) 100%
     );
   }
 }
@@ -224,6 +256,92 @@
   animation: about-spin-slow 60s linear infinite;
 }
 
+/* FAQ radial energy orbit multi-speed counter-rotation & pulsing energy core */
+@keyframes about-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes faq-core-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+.animate-orbit-outer {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: about-spin-slow 36s linear infinite;
+}
+
+.animate-orbit-mid {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: about-spin-reverse 28s linear infinite;
+}
+
+.animate-orbit-inner {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: about-spin-slow 20s linear infinite;
+}
+
+.animate-core-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: faq-core-pulse 3.2s ease-in-out infinite;
+}
+
+/* Smooth GPU-friendly FAQ accordion expand/collapse using CSS grid-template-rows */
+.faq-card-motion {
+  transition:
+    background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-panel-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-panel-grid-open {
+  grid-template-rows: 1fr;
+}
+
+.faq-panel-inner {
+  overflow: hidden;
+  opacity: 0;
+  transform: translate3d(0, 0.5rem, 0);
+  transition:
+    opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-panel-grid-open .faq-panel-inner {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 80ms;
+}
+
+.faq-icon-glyph {
+  transition:
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Circular SVG ring typography matching Stitch Home Desktop/Mobile */
 .about-circular-text {
   fill: var(--color-coral-foreground);
@@ -246,29 +364,248 @@
   font-size: clamp(5.5rem, 22vw, 13rem);
 }
 
-/* Smooth header transition from floating pill to docked full-width bar */
-.header-shell-motion {
+/* Smooth premium header animations:
+ * - At top of hero, header is `absolute` so it scrolls naturally 1:1 with Lenis/page scroll (zero snap).
+ * - Past half of hero, full-width frosted header glides smoothly down from top.
+ * - Scrolling back up above half of hero, it glides smoothly back up off-screen. */
+.header-dock-enter {
+  animation: header-dock-slide-in 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.header-dock-exit {
+  animation: header-dock-slide-out 440ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+@keyframes header-dock-slide-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -100%, 0);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes header-dock-slide-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -100%, 0);
+  }
+}
+
+/* Sunex v3-inspired cursor-aware circular ripple button hover effect.
+ * Uses GPU-composited scale() on ::before so it works smoothly on any button
+ * width/height without extra DOM nodes, and preserves Server Components. */
+.btn-sunex {
+  --btn-ripple-x: 50%;
+  --btn-ripple-y: 50%;
+  --btn-ripple-color: var(--color-forest);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   transition:
-    transform 450ms cubic-bezier(0.22, 1, 0.36, 1),
-    padding 450ms cubic-bezier(0.22, 1, 0.36, 1);
+    color 520ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 520ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 520ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-sunex::before {
+  content: "";
+  position: absolute;
+  top: var(--btn-ripple-y);
+  left: var(--btn-ripple-x);
+  z-index: -1;
+  width: 225%;
+  aspect-ratio: 1 / 1;
+  border-radius: 9999px;
+  background-color: var(--btn-ripple-color);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 650ms cubic-bezier(0.4, 0, 0.2, 1);
   will-change: transform;
 }
 
-.header-bar-motion {
-  transition:
-    max-width 450ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 400ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 300ms ease-out,
-    background-color 300ms ease-out,
-    box-shadow 350ms ease-out;
+.btn-sunex:hover::before,
+.btn-sunex:focus-visible::before {
+  transform: translate(-50%, -50%) scale(1);
 }
 
-.header-inner-motion {
-  transition: height 400ms cubic-bezier(0.22, 1, 0.36, 1);
+.btn-sunex:disabled::before,
+.btn-sunex[aria-disabled="true"]::before {
+  display: none;
+}
+
+/* Variant-matched ripple fill colors (brand palette tokens only) */
+.btn-sunex-coral {
+  --btn-ripple-color: var(--color-forest);
+}
+
+.btn-sunex-coral-accessible {
+  --btn-ripple-color: var(--color-dark);
+}
+
+.btn-sunex-forest {
+  --btn-ripple-color: var(--color-dark);
+}
+
+.btn-sunex-outline {
+  --btn-ripple-color: var(--color-forest);
+}
+
+.btn-sunex-outline-light {
+  --btn-ripple-color: var(--color-cream);
+}
+
+.btn-sunex-light {
+  --btn-ripple-color: var(--color-forest);
+}
+
+/* Sunex signature directional arrow rotation (↗ → →) on button hover */
+.btn-sunex .signature-arrow-icon {
+  transition: transform 550ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+
+.btn-sunex:hover .signature-arrow-icon,
+.btn-sunex:focus-visible .signature-arrow-icon {
+  transform: rotate(45deg);
+}
+
+/* Global Wind Turbine Loader utilities — GPU-composited, zero-stutter entrance & exit */
+html.loader-scroll-lock {
+  overflow: hidden;
+}
+
+/* Pre-stage immediate above-the-fold hero & header entrances from first SSR paint
+ * so text never flashes statically at opacity: 1 before GSAP initializes. */
+[data-loader-ready="false"] [data-loader-stage="true"],
+[data-loader-ready="false"] [data-loader-stage-children="true"] > * {
+  opacity: 0;
+}
+
+.global-loader-motion {
+  transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.global-loader-content {
+  transition:
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.global-loader-content-exit {
+  opacity: 0;
+  transform: translate3d(0, -1rem, 0) scale(0.98);
+}
+
+.turbine-blades-spin {
+  transform-box: view-box;
+  transform-origin: 12px 9.5px;
+  will-change: transform;
+  animation: about-spin-slow 1.9s linear infinite;
+}
+
+@keyframes global-loader-sweep {
+  0% {
+    transform: translate3d(-110%, 0, 0) scaleX(0.42);
+  }
+  50% {
+    transform: translate3d(35%, 0, 0) scaleX(0.68);
+  }
+  100% {
+    transform: translate3d(160%, 0, 0) scaleX(0.42);
+  }
+}
+
+.global-loader-progress-bar {
+  transform-origin: left center;
+  will-change: transform, opacity;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.global-loader-progress-active {
+  animation: global-loader-sweep 1350ms cubic-bezier(0.45, 0.05, 0.55, 0.95)
+    infinite;
+}
+
+.global-loader-progress-complete {
+  transform: translate3d(0, 0, 0) scaleX(1);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Sunex-matched diagonal white sheen hover effect for editorial & card images.
+ * Placed in @layer components so Tailwind position utilities (e.g. `absolute`)
+ * always take precedence over the default `position: relative` fallback. */
+@layer components {
+  .image-anime {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .image-anime::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 10;
+    width: 200%;
+    height: 0%;
+    pointer-events: none;
+    background-color: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%) rotate(-45deg);
+  }
+
+  .image-anime:hover::after,
+  .group:hover .image-anime::after {
+    height: 250%;
+    background-color: transparent;
+    transition:
+      height 600ms linear,
+      background-color 600ms linear;
+  }
 }
 
 /* Respect reduced motion globally for smooth scroll and transitions */
 @media (prefers-reduced-motion: reduce) {
+  [data-loader-ready="false"] [data-loader-stage="true"],
+  [data-loader-ready="false"] [data-loader-stage-children="true"] > * {
+    opacity: 1;
+  }
+
+  .image-anime::after {
+    display: none;
+  }
+
+  .parallax-media-layer {
+    top: 0;
+    height: 100%;
+  }
+
+  .turbine-blades-spin {
+    animation: none !important;
+  }
+
+  .global-loader-progress-active {
+    animation: none !important;
+    transform: scaleX(1);
+  }
+
   *,
   *::before,
   *::after {

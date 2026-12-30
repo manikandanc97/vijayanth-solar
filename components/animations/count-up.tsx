@@ -74,6 +74,8 @@ function formatCountValue(current: number, parsed: ParsedNumericValue): string {
 
 /**
  * Scroll-triggered count-up animation for verified numeric metrics.
+ * - Adapts duration proportionally for tiny integers (e.g. "03") so counting
+ *   feels smooth instead of a sluggish choppy staircase jump.
  * - Preserves prefixes, suffixes, decimals, commas, and leading zeros (e.g. "03").
  * - Leaves non-numeric placeholder strings (e.g. "TBD", "--") completely untouched.
  * - Always renders the final value in SSR HTML and under `prefers-reduced-motion`.
@@ -82,7 +84,7 @@ export function CountUp({
   value,
   duration = MOTION_PRESETS.duration.counter,
   delay = 0,
-  start = MOTION_PRESETS.trigger.start,
+  start = "top 94%",
   className,
 }: CountUpProps) {
   const spanRef = useRef<HTMLSpanElement | null>(null);
@@ -97,11 +99,18 @@ export function CountUp({
 
       registerGsapPlugins();
 
+      // Avoid choppy multi-second integer steps for very small counts like "03".
+      const absNum = Math.abs(parsed.number);
+      const effectiveDuration =
+        parsed.decimals === 0 && absNum <= 10
+          ? Math.min(duration, Math.max(0.65, absNum * 0.24))
+          : duration;
+
       const counter = { val: 0 };
 
       gsap.to(counter, {
         val: parsed.number,
-        duration,
+        duration: effectiveDuration,
         delay,
         ease: MOTION_PRESETS.ease.counter,
         scrollTrigger: {

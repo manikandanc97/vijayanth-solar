@@ -1,8 +1,7 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { FadeIn } from "@/components/animations/fade-in";
-import { StaggerReveal } from "@/components/animations/stagger-reveal";
+import { FooterScrollReveal } from "@/components/animations/footer-scroll-reveal";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { BackToTopButton } from "@/components/layout/back-to-top-button";
 import { Container } from "@/components/layout/container";
@@ -14,7 +13,6 @@ import { FooterYear } from "@/components/layout/footer-year";
 import { FooterWatermark } from "@/components/patterns/footer-watermark";
 import { SolarGridPattern } from "@/components/patterns/solar-grid-pattern";
 import { primaryNavigation } from "@/config/navigation";
-import { MOTION_PRESETS } from "@/lib/animations/presets";
 import { buildWhatsAppDirectLink } from "@/lib/utils/whatsapp";
 import {
   getCompanyInfo,
@@ -34,6 +32,7 @@ const PENDING_ROUTE_ANCHORS: Record<string, string> = {
   "nav-wind-mill": "/#home-businesses",
   "nav-power-sales": "/#home-businesses",
   "nav-projects": "/#home-featured-projects",
+  "nav-blogs": "/#blogs-insights",
   "nav-contact": "/#contact",
 };
 
@@ -142,266 +141,269 @@ export async function Footer() {
   return (
     <footer
       id="site-footer"
-      className="relative isolate w-full overflow-hidden rounded-none bg-dark pt-16 pb-8 text-cream lg:pt-20 lg:pb-10"
+      className="relative isolate w-full overflow-hidden rounded-none bg-dark pt-12 pb-6 text-cream lg:sticky lg:bottom-0 lg:z-0 lg:pt-12 lg:pb-6"
     >
-      {/* Subtle Solar Panel Cell Grid & Vignette */}
-      <SolarGridPattern variant="dark" />
+      {/* Subtle Solar Panel Cell Grid & Vignette (stays anchored behind curtain) */}
       <div
+        data-footer-bg=""
         aria-hidden="true"
-        className="footer-vignette pointer-events-none absolute inset-0"
-      />
+        className="pointer-events-none absolute inset-0"
+      >
+        <SolarGridPattern variant="dark" />
+        <div className="footer-vignette pointer-events-none absolute inset-0" />
+      </div>
 
-      <Container className="relative z-10 flex flex-col gap-10 lg:gap-12">
-        {/* Upper Asymmetric Brand & Navigation Grid */}
-        <StaggerReveal
-          selector="[data-footer-col]"
-          stagger={MOTION_PRESETS.stagger.column}
-          distance={MOTION_PRESETS.distance.subtle}
-          start={MOTION_PRESETS.trigger.footerStart}
-          className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12"
-        >
-          {/* Brand Identity Area */}
-          <div
-            data-footer-col="brand"
-            className="flex flex-col gap-5 lg:col-span-5 lg:gap-6"
-          >
-            <Link
-              href="/"
-              aria-label={`${company.name} — Home`}
-              className="group inline-flex min-h-touch items-center self-start rounded-button transition-opacity duration-200 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+      <FooterScrollReveal>
+        <Container className="flex flex-col gap-8 lg:gap-7">
+          {/* Upper Asymmetric Brand & Navigation Grid */}
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+            {/* Brand Identity Area */}
+            <div
+              data-footer-col="brand"
+              className="flex flex-col gap-4 lg:col-span-5"
             >
-              <Image
-                src="/logos/Vijayan D B.png"
-                alt={`${company.name} logo`}
-                width={112}
-                height={112}
-                sizes="112px"
-                className="h-24 w-24 object-contain lg:h-28 lg:w-28"
-              />
-            </Link>
+              <Link
+                href="/"
+                aria-label={`${company.name} — Home`}
+                className="group inline-flex min-h-touch items-center self-start rounded-button transition-opacity duration-200 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              >
+                <Image
+                  src="/logos/Vijayan D B.png"
+                  alt={`${company.name} logo`}
+                  width={112}
+                  height={112}
+                  sizes="96px"
+                  className="h-20 w-20 object-contain lg:h-24 lg:w-24"
+                />
+              </Link>
 
-            <div className="flex flex-col gap-3">
-              <p className="text-feature-title font-display font-semibold text-pretty text-cream lg:text-card-title">
-                {company.tagline}
-              </p>
-              <p className="max-w-md text-body text-pretty text-text-inverse-muted">
-                {company.description}
-              </p>
-            </div>
+              <div className="flex flex-col gap-2">
+                <p className="text-feature-title font-display font-semibold text-pretty text-cream lg:text-card-title">
+                  {company.tagline}
+                </p>
+                <p className="max-w-md text-body text-pretty text-text-inverse-muted">
+                  {company.description}
+                </p>
+              </div>
 
-            {/* Subtle Geometric Solar & Orbital Linework */}
-            <svg
-              viewBox="0 0 180 48"
-              fill="none"
-              aria-hidden="true"
-              className="hidden h-12 w-44 lg:block"
-            >
-              <circle
-                cx="24"
-                cy="24"
-                r="20"
-                className="stroke-cream/25"
-                strokeWidth={1}
-              />
-              <g className="animate-orbit-slow">
+              {/* Subtle Geometric Solar & Orbital Linework */}
+              <svg
+                data-footer-orbit=""
+                viewBox="0 0 180 48"
+                fill="none"
+                aria-hidden="true"
+                className="hidden h-9 w-40 lg:block"
+              >
                 <circle
                   cx="24"
                   cy="24"
-                  r="11"
-                  className="stroke-cream/35"
+                  r="20"
+                  className="stroke-cream/25"
                   strokeWidth={1}
-                  strokeDasharray="3 3"
                 />
-              </g>
-              <circle cx="24" cy="24" r="4" className="fill-coral" />
-              <line
-                x1="56"
-                y1="24"
-                x2="176"
-                y2="24"
-                className="stroke-cream/20"
-                strokeWidth={1}
-              />
-              <circle cx="176" cy="24" r="2.5" className="fill-coral" />
-            </svg>
-          </div>
-
-          {/* Navigation & Contact Columns */}
-          <div className="grid grid-cols-1 gap-8 lg:col-span-7 lg:grid-cols-12">
-            {/* Compact 2-Column Mobile / Split Desktop: Explore & Our Businesses */}
-            <div className="grid grid-cols-2 gap-6 border-t border-cream/15 pt-6 lg:col-span-7 lg:grid-cols-7 lg:gap-8 lg:border-t-0 lg:pt-0">
-              <nav
-                data-footer-col="explore"
-                aria-label="Footer explore navigation"
-                className="flex flex-col gap-3 lg:col-span-3 lg:gap-4"
-              >
-                <h2 className="text-eyebrow font-medium tracking-widest text-coral uppercase">
-                  Explore
-                </h2>
-                <FooterNavLinks items={exploreLinkItems} />
-              </nav>
-
-              <nav
-                data-footer-col="businesses"
-                aria-label="Footer business categories"
-                className="flex flex-col gap-3 lg:col-span-4 lg:gap-4"
-              >
-                <h2 className="text-eyebrow font-medium tracking-widest text-coral uppercase">
-                  Our Businesses
-                </h2>
-                <FooterNavLinks items={businessLinkItems} />
-              </nav>
+                <g className="animate-orbit-slow">
+                  <circle
+                    cx="24"
+                    cy="24"
+                    r="11"
+                    className="stroke-cream/35"
+                    strokeWidth={1}
+                    strokeDasharray="3 3"
+                  />
+                </g>
+                <circle cx="24" cy="24" r="4" className="fill-coral" />
+                <line
+                  x1="56"
+                  y1="24"
+                  x2="176"
+                  y2="24"
+                  className="stroke-cream/20"
+                  strokeWidth={1}
+                />
+                <circle cx="176" cy="24" r="2.5" className="fill-coral" />
+              </svg>
             </div>
 
-            {/* Get in Touch & Social Links */}
-            <div
-              data-footer-col="contact"
-              className="flex flex-col gap-4 border-t border-cream/15 pt-6 lg:col-span-5 lg:border-t-0 lg:pt-0"
-            >
-              <h2 className="text-eyebrow font-medium tracking-widest text-coral uppercase">
-                Get in Touch
-              </h2>
+            {/* Navigation & Contact Columns */}
+            <div className="grid grid-cols-1 gap-8 lg:col-span-7 lg:grid-cols-12">
+              {/* Compact 2-Column Mobile / Split Desktop: Explore & Our Businesses */}
+              <div className="grid grid-cols-2 gap-6 border-t border-cream/15 pt-6 lg:col-span-7 lg:grid-cols-7 lg:gap-8 lg:border-t-0 lg:pt-0">
+                <nav
+                  data-footer-col="explore"
+                  aria-label="Footer explore navigation"
+                  className="flex flex-col gap-3 lg:col-span-3 lg:gap-4"
+                >
+                  <h2 className="text-eyebrow font-medium tracking-widest text-coral uppercase">
+                    Explore
+                  </h2>
+                  <FooterNavLinks items={exploreLinkItems} />
+                </nav>
 
-              <ul className="flex flex-col gap-3">
-                <li className="flex items-center gap-3 text-body">
-                  <Phone
-                    className="h-4.5 w-4.5 shrink-0 text-coral"
-                    strokeWidth={1.9}
-                    aria-hidden="true"
-                  />
-                  {phoneHref && contact.phone ? (
-                    <a
-                      href={phoneHref}
-                      className="rounded-sm text-cream transition-colors duration-200 hover:text-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                    >
-                      {contact.phone}
-                    </a>
-                  ) : (
-                    <span className="text-text-inverse-muted">
-                      Phone number to be updated
-                    </span>
-                  )}
-                </li>
+                <nav
+                  data-footer-col="businesses"
+                  aria-label="Footer business categories"
+                  className="flex flex-col gap-3 lg:col-span-4 lg:gap-4"
+                >
+                  <h2 className="text-eyebrow font-medium tracking-widest text-coral uppercase">
+                    Our Businesses
+                  </h2>
+                  <FooterNavLinks items={businessLinkItems} />
+                </nav>
+              </div>
 
-                <li className="flex items-center gap-3 text-body">
-                  <Mail
-                    className="h-4.5 w-4.5 shrink-0 text-coral"
-                    strokeWidth={1.9}
-                    aria-hidden="true"
-                  />
-                  {emailHref && contact.email ? (
-                    <a
-                      href={emailHref}
-                      className="rounded-sm break-all text-cream transition-colors duration-200 hover:text-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                    >
-                      {contact.email}
-                    </a>
-                  ) : (
-                    <span className="text-text-inverse-muted">
-                      Email to be updated
-                    </span>
-                  )}
-                </li>
-
-                <li className="flex items-start gap-3 text-body">
-                  <MapPin
-                    className="mt-1 h-4.5 w-4.5 shrink-0 text-coral"
-                    strokeWidth={1.9}
-                    aria-hidden="true"
-                  />
-                  <span className="text-text-inverse-muted">
-                    {contact.address ?? "Office address to be updated"}
-                  </span>
-                </li>
-              </ul>
-
-              {/* Social Icons: Facebook, Instagram, WhatsApp */}
+              {/* Get in Touch & Social Links */}
               <div
-                className="flex items-center gap-3 pt-2"
-                aria-label="Social media channels"
+                data-footer-col="contact"
+                className="flex flex-col gap-4 border-t border-cream/15 pt-6 lg:col-span-5 lg:border-t-0 lg:pt-0"
               >
-                {orderedSocials.map((social) => {
-                  const resolvedHref =
-                    social.id === "whatsapp"
-                      ? directWhatsApp.isConfigured
-                        ? directWhatsApp.href
+                <h2 className="text-eyebrow font-medium tracking-widest text-coral uppercase">
+                  Get in Touch
+                </h2>
+
+                <ul className="flex flex-col gap-3">
+                  <li className="flex items-center gap-3 text-body">
+                    <Phone
+                      className="h-4.5 w-4.5 shrink-0 text-coral"
+                      strokeWidth={1.9}
+                      aria-hidden="true"
+                    />
+                    {phoneHref && contact.phone ? (
+                      <a
+                        href={phoneHref}
+                        className="rounded-sm text-cream transition-colors duration-200 hover:text-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                      >
+                        {contact.phone}
+                      </a>
+                    ) : (
+                      <span className="text-text-inverse-muted">
+                        Phone number to be updated
+                      </span>
+                    )}
+                  </li>
+
+                  <li className="flex items-center gap-3 text-body">
+                    <Mail
+                      className="h-4.5 w-4.5 shrink-0 text-coral"
+                      strokeWidth={1.9}
+                      aria-hidden="true"
+                    />
+                    {emailHref && contact.email ? (
+                      <a
+                        href={emailHref}
+                        className="rounded-sm break-all text-cream transition-colors duration-200 hover:text-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                      >
+                        {contact.email}
+                      </a>
+                    ) : (
+                      <span className="text-text-inverse-muted">
+                        Email to be updated
+                      </span>
+                    )}
+                  </li>
+
+                  <li className="flex items-start gap-3 text-body">
+                    <MapPin
+                      className="mt-1 h-4.5 w-4.5 shrink-0 text-coral"
+                      strokeWidth={1.9}
+                      aria-hidden="true"
+                    />
+                    <span className="text-text-inverse-muted">
+                      {contact.address ?? "Office address to be updated"}
+                    </span>
+                  </li>
+                </ul>
+
+                {/* Social Icons: Facebook, Instagram, WhatsApp */}
+                <div
+                  className="flex items-center gap-3 pt-2"
+                  aria-label="Social media channels"
+                >
+                  {orderedSocials.map((social) => {
+                    const resolvedHref =
+                      social.id === "whatsapp"
+                        ? directWhatsApp.isConfigured
+                          ? directWhatsApp.href
+                          : social.verified
+                            ? social.href
+                            : null
                         : social.verified
                           ? social.href
-                          : null
-                      : social.verified
-                        ? social.href
-                        : null;
+                          : null;
 
-                  if (resolvedHref) {
+                    if (resolvedHref) {
+                      return (
+                        <a
+                          key={social.id}
+                          href={resolvedHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${company.name} on ${social.label}`}
+                          className="inline-flex h-touch w-touch items-center justify-center rounded-full border border-cream/30 text-cream transition-colors duration-200 hover:border-coral hover:text-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                        >
+                          <SocialGlyph id={social.id} />
+                        </a>
+                      );
+                    }
+
                     return (
-                      <a
+                      <span
                         key={social.id}
-                        href={resolvedHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${company.name} on ${social.label}`}
-                        className="inline-flex h-touch w-touch items-center justify-center rounded-full border border-cream/30 text-cream transition-colors duration-200 hover:border-coral hover:text-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                        role="img"
+                        aria-label={`${social.label} link pending`}
+                        title={`${social.label} link will be enabled once verified`}
+                        className="inline-flex h-touch w-touch items-center justify-center rounded-full border border-cream/25 text-text-inverse-muted opacity-70"
                       >
                         <SocialGlyph id={social.id} />
-                      </a>
+                      </span>
                     );
-                  }
-
-                  return (
-                    <span
-                      key={social.id}
-                      role="img"
-                      aria-label={`${social.label} link pending`}
-                      title={`${social.label} link will be enabled once verified`}
-                      className="inline-flex h-touch w-touch items-center justify-center rounded-full border border-cream/25 text-text-inverse-muted opacity-70"
-                    >
-                      <SocialGlyph id={social.id} />
-                    </span>
-                  );
-                })}
+                  })}
+                </div>
               </div>
             </div>
           </div>
-        </StaggerReveal>
 
-        {/* Oversized Outlined Decorative Brand Typography */}
-        <FadeIn
-          direction="up"
-          distance={MOTION_PRESETS.distance.subtle}
-          start={MOTION_PRESETS.trigger.footerStart}
-        >
-          <FooterWatermark text="COSMIC POWERS" className="pt-2 lg:pt-4" />
-        </FadeIn>
-
-        {/* Footer Bottom Bar */}
-        <FadeIn
-          direction="none"
-          start={MOTION_PRESETS.trigger.footerStart}
-          className="flex flex-col gap-4 border-t border-cream/15 pt-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6"
-        >
-          <p className="order-2 text-supporting text-text-inverse-muted lg:order-1">
-            © <FooterYear fallbackYear={BUILD_YEAR} /> {company.name}. All
-            rights reserved.
-          </p>
-
-          <div className="order-1 flex items-center justify-between gap-4 lg:order-2 lg:justify-end lg:gap-6">
-            <div className="flex items-center gap-4 lg:gap-6">
-              {LEGAL_LABELS.map((label) => (
-                <span
-                  key={label}
-                  aria-disabled="true"
-                  title={`${label} page coming soon`}
-                  className="inline-flex min-h-touch items-center text-supporting text-text-inverse-muted opacity-75 lg:min-h-0"
-                >
-                  {label}
-                </span>
-              ))}
-            </div>
-
-            <BackToTopButton />
+          {/* Oversized Outlined Decorative Brand Typography */}
+          <div data-footer-watermark="">
+            <FooterWatermark text="COSMIC POWERS" />
           </div>
-        </FadeIn>
-      </Container>
+
+          {/* Footer Bottom Bar */}
+          <div className="flex flex-col gap-4 lg:gap-5">
+            <div
+              data-footer-divider=""
+              aria-hidden="true"
+              className="footer-divider-line h-px w-full"
+            />
+
+            <div
+              data-footer-bottom=""
+              className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6"
+            >
+              <p className="order-2 text-supporting text-text-inverse-muted lg:order-1">
+                © <FooterYear fallbackYear={BUILD_YEAR} /> {company.name}. All
+                rights reserved.
+              </p>
+
+              <div className="order-1 flex items-center justify-between gap-4 lg:order-2 lg:justify-end lg:gap-6">
+                <div className="flex items-center gap-4 lg:gap-6">
+                  {LEGAL_LABELS.map((label) => (
+                    <span
+                      key={label}
+                      aria-disabled="true"
+                      title={`${label} page coming soon`}
+                      className="inline-flex min-h-touch items-center text-supporting text-text-inverse-muted opacity-75 lg:min-h-0"
+                    >
+                      {label}
+                    </span>
+                  ))}
+                </div>
+
+                <BackToTopButton />
+              </div>
+            </div>
+          </div>
+        </Container>
+      </FooterScrollReveal>
     </footer>
   );
 }

@@ -21,7 +21,7 @@ export function SignatureArrowIcon({ className, title, ...props }: IconProps) {
       strokeLinejoin="round"
       aria-hidden={title ? undefined : true}
       role={title ? "img" : undefined}
-      className={cn("h-5 w-5 shrink-0", className)}
+      className={cn("signature-arrow-icon h-5 w-5 shrink-0", className)}
       {...props}
     >
       {title ? <title>{title}</title> : null}

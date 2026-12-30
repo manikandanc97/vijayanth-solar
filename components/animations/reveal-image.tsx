@@ -22,19 +22,19 @@ export interface RevealImageProps {
 }
 
 /**
- * Opposing horizontal curtain wipe + subtle scale reveal modeled directly after
- * Sunex's GSAP `.reveal` image transition.
- * - Stationary outer `overflow-hidden` wrapper prevents any horizontal overflow
- *   at narrow viewports (320px+) while the inner curtain slides smoothly.
- * - Uses `gsap.from()` so images stay visible without JS or if animation fails.
- * - GPU-composited (`transform` only) with zero layout shift.
+ * Sunex-matched opposing horizontal curtain reveal (`.reveal`).
+ * - Stationary outer frame preserves exact positioning, rounded corners, and rings (`ring-4`).
+ * - Curtain wrapper slides from `xPercent: -100` (or `+100` / `yPercent: 100`) while the
+ *   inner media simultaneously slides from the opposite `xPercent: +100` (`power2.out`, `1.0s`).
+ * - Uses `gsap.from()` so images stay visible without JS or under `prefers-reduced-motion: reduce`.
+ * - Composited cleanly with GPU `transform` and zero layout shift (CLS = 0).
  */
 export function RevealImage({
   children,
   direction = "left",
   delay = 0,
   duration = MOTION_PRESETS.duration.image,
-  scale = true,
+  scale = false,
   start = MOTION_PRESETS.trigger.start,
   className,
   innerClassName,
@@ -52,23 +52,16 @@ export function RevealImage({
 
       registerGsapPlugins();
 
-      const curtainFrom: gsap.TweenVars =
-        direction === "right"
-          ? { xPercent: 100 }
-          : direction === "up"
-            ? { yPercent: 100 }
-            : { xPercent: -100 };
-
-      const innerFrom: gsap.TweenVars =
-        direction === "right"
-          ? { xPercent: -100 }
-          : direction === "up"
-            ? { yPercent: -100 }
-            : { xPercent: 100 };
-
-      if (scale) {
-        innerFrom.scale = MOTION_PRESETS.scale.imageFrom;
-      }
+      const isUp = direction === "up";
+      const curtainFrom: gsap.TweenVars = isUp
+        ? { yPercent: 100 }
+        : { xPercent: direction === "right" ? 100 : -100 };
+      const innerFrom: gsap.TweenVars = isUp
+        ? { yPercent: -100, scale: scale ? 1.04 : 1 }
+        : {
+            xPercent: direction === "right" ? -100 : 100,
+            scale: scale ? 1.04 : 1,
+          };
 
       const tl = gsap.timeline({
         delay,
@@ -78,12 +71,17 @@ export function RevealImage({
           once: MOTION_PRESETS.trigger.once,
           toggleActions: MOTION_PRESETS.trigger.toggleActions,
         },
+        onComplete: () => {
+          gsap.set([curtain, inner], { clearProps: "willChange,transform" });
+        },
       });
 
+      gsap.set([curtain, inner], { willChange: "transform" });
       tl.from(curtain, {
         ...curtainFrom,
         duration,
         ease: MOTION_PRESETS.ease.image,
+        force3D: true,
         clearProps: "transform",
       }).from(
         inner,
@@ -91,6 +89,7 @@ export function RevealImage({
           ...innerFrom,
           duration,
           ease: MOTION_PRESETS.ease.image,
+          force3D: true,
           clearProps: "transform",
         },
         0,

@@ -15,15 +15,18 @@ export const metadata: Metadata = {
 };
 
 const QUICK_LINKS = [
-  { label: "About Us", href: "/#about" },
-  { label: "Our Businesses", href: "/#businesses" },
-  { label: "Projects", href: "/#projects" },
-  { label: "Energy Footprint", href: "/#energy-footprint" },
+  { label: "About Us", href: "/#home-about" },
+  { label: "Our Businesses", href: "/#home-businesses" },
+  { label: "Projects", href: "/#home-featured-projects" },
+  { label: "Blogs", href: "/#blogs-insights" },
 ] as const;
 
 export default function NotFound() {
   return (
-    <main id="main-content" className="flex flex-1 flex-col bg-cream">
+    <main
+      id="main-content"
+      className="footer-curtain relative z-10 flex flex-1 flex-col bg-cream"
+    >
       <Section
         surface="cream"
         spacing="none"

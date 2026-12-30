@@ -69,7 +69,7 @@ test.describe("Global Footer (Section 09)", () => {
       footer.getByRole("link", { name: "9876543210" }),
     ).toBeVisible();
     await expect(
-      footer.getByRole("link", { name: "info@vidhyancosmicpowers.com" }),
+      footer.getByRole("link", { name: "info@cosmicpowers.com" }),
     ).toBeVisible();
     await expect(
       footer.getByText("Office address to be updated"),
