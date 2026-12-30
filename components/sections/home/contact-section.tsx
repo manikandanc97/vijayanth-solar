@@ -142,7 +142,7 @@ export function ContactSection({ content }: ContactSectionProps) {
                     aria-describedby="whatsapp-unavailable-note"
                     leadingIcon={<WhatsAppIcon className="h-5 w-5" />}
                     trailingIcon={<SignatureArrowIcon className="h-4 w-4" />}
-                    className="w-full sm:w-auto"
+                    className="w-full disabled:border-forest/50 disabled:text-forest disabled:opacity-100 sm:w-auto"
                   >
                     {content.directWhatsappLabel}
                   </Button>

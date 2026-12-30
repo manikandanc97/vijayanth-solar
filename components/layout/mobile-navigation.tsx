@@ -96,23 +96,37 @@ export function MobileNavigation({
                           )
                         }
                         className={cn(
-                          "flex min-h-touch w-full items-center justify-between rounded-button px-3 py-2 text-left text-base font-medium text-forest transition-colors duration-200 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-                          (isActive || isExpanded) && "font-semibold",
+                          "flex min-h-touch w-full items-center justify-between rounded-button px-3 pt-2 pb-3 text-left text-base transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+                          isActive
+                            ? "font-semibold text-heading-accent"
+                            : "font-medium text-forest hover:text-heading-accent",
                         )}
                       >
-                        <span className="inline-flex items-center gap-2">
-                          {isActive ? (
-                            <span
-                              aria-hidden="true"
-                              className="h-1.5 w-1.5 rounded-full bg-coral"
-                            />
-                          ) : null}
-                          <span>{item.label}</span>
+                        <span className="relative inline-grid">
+                          <span className="col-start-1 row-start-1">
+                            {item.label}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="invisible col-start-1 row-start-1 font-semibold"
+                          >
+                            {item.label}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "pointer-events-none absolute top-full left-1/2 mt-1.5 h-0.75 w-6 -translate-x-1/2 rounded-full bg-coral transition-all duration-200 ease-out",
+                              isActive
+                                ? "scale-x-100 opacity-100"
+                                : "scale-x-0 opacity-0",
+                            )}
+                          />
                         </span>
                         <ChevronDown
                           aria-hidden="true"
                           className={cn(
-                            "h-4 w-4 shrink-0 text-forest transition-transform duration-200",
+                            "h-4 w-4 shrink-0 transition-transform duration-200",
+                            isActive ? "text-heading-accent" : "text-forest",
                             isExpanded && "rotate-180",
                           )}
                         />
@@ -137,8 +151,10 @@ export function MobileNavigation({
                                   }
                                   onClick={() => handleOpenChange(false)}
                                   className={cn(
-                                    "flex min-h-touch items-center gap-3 rounded-button px-3 py-2 text-sm font-medium text-forest transition-colors duration-200 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-                                    isChildActive && "bg-muted font-semibold",
+                                    "flex min-h-touch items-center gap-3 rounded-button px-3 pt-2 pb-3 text-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+                                    isChildActive
+                                      ? "font-semibold text-heading-accent"
+                                      : "font-medium text-forest hover:text-heading-accent",
                                   )}
                                 >
                                   {child.icon ? (
@@ -152,7 +168,26 @@ export function MobileNavigation({
                                       />
                                     </span>
                                   ) : null}
-                                  <span>{child.label}</span>
+                                  <span className="relative inline-grid">
+                                    <span className="col-start-1 row-start-1">
+                                      {child.label}
+                                    </span>
+                                    <span
+                                      aria-hidden="true"
+                                      className="invisible col-start-1 row-start-1 font-semibold"
+                                    >
+                                      {child.label}
+                                    </span>
+                                    <span
+                                      aria-hidden="true"
+                                      className={cn(
+                                        "pointer-events-none absolute top-full left-1/2 mt-1.5 h-0.75 w-6 -translate-x-1/2 rounded-full bg-coral transition-all duration-200 ease-out",
+                                        isChildActive
+                                          ? "scale-x-100 opacity-100"
+                                          : "scale-x-0 opacity-0",
+                                      )}
+                                    />
+                                  </span>
                                 </Link>
                               </li>
                             );
@@ -170,17 +205,32 @@ export function MobileNavigation({
                       aria-current={isActive ? "page" : undefined}
                       onClick={() => handleOpenChange(false)}
                       className={cn(
-                        "flex min-h-touch items-center gap-2 rounded-button px-3 py-2 text-base font-medium text-forest transition-colors duration-200 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-                        isActive && "bg-muted font-semibold",
+                        "flex min-h-touch items-center rounded-button px-3 pt-2 pb-3 text-base transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+                        isActive
+                          ? "font-semibold text-heading-accent"
+                          : "font-medium text-forest hover:text-heading-accent",
                       )}
                     >
-                      {isActive ? (
+                      <span className="relative inline-grid">
+                        <span className="col-start-1 row-start-1">
+                          {item.label}
+                        </span>
                         <span
                           aria-hidden="true"
-                          className="h-1.5 w-1.5 rounded-full bg-coral"
+                          className="invisible col-start-1 row-start-1 font-semibold"
+                        >
+                          {item.label}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "pointer-events-none absolute top-full left-1/2 mt-1.5 h-0.75 w-6 -translate-x-1/2 rounded-full bg-coral transition-all duration-200 ease-out",
+                            isActive
+                              ? "scale-x-100 opacity-100"
+                              : "scale-x-0 opacity-0",
+                          )}
                         />
-                      ) : null}
-                      <span>{item.label}</span>
+                      </span>
                     </Link>
                   </li>
                 );

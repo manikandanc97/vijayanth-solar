@@ -9,8 +9,9 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        /* Default — Approved Stitch primary CTA combination (2.35:1 contrast — see docs/DESIGN.md) */
-        coral: "bg-coral text-cream hover:bg-coral-hover",
+        /* Default — Coral (#FF7867) bg with Forest Green (#174D35) text/icons (3.78:1 default, 3.17:1 hover — see docs/DESIGN.md) */
+        coral:
+          "bg-coral text-coral-foreground hover:bg-coral-hover hover:text-coral-foreground",
         /* Optional WCAG AA accessible coral CTA alternative (5.20:1 contrast) */
         "coral-accessible":
           "bg-coral-accessible text-cream hover:bg-coral-accessible-hover",

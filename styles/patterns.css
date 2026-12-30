@@ -226,7 +226,7 @@
 
 /* Circular SVG ring typography matching Stitch Home Desktop/Mobile */
 .about-circular-text {
-  fill: var(--color-dark);
+  fill: var(--color-coral-foreground);
   font-family: var(--font-sans);
   font-size: 8.4px;
   font-weight: 600;

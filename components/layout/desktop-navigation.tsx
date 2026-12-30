@@ -130,24 +130,40 @@ export function DesktopNavigation({ items }: DesktopNavigationProps) {
                   }
                   onKeyDown={(event) => handleTriggerKeyDown(event, item)}
                   className={cn(
-                    "relative inline-flex min-h-touch items-center gap-1.5 rounded-button px-3 text-sm font-medium whitespace-nowrap text-forest transition-colors duration-200 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring xl:px-4",
-                    (isActive || isOpen) && "font-semibold",
+                    "relative inline-flex min-h-touch items-center gap-1.5 rounded-button px-3 text-sm whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring xl:px-4",
+                    isActive
+                      ? "font-semibold text-heading-accent"
+                      : "font-medium text-forest hover:text-heading-accent",
                   )}
                 >
-                  <span>{item.label}</span>
+                  <span className="relative inline-grid">
+                    <span className="col-start-1 row-start-1">
+                      {item.label}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="invisible col-start-1 row-start-1 font-semibold"
+                    >
+                      {item.label}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "pointer-events-none absolute top-full left-1/2 mt-1.5 h-0.75 w-6 -translate-x-1/2 rounded-full bg-coral transition-all duration-200 ease-out",
+                        isActive
+                          ? "scale-x-100 opacity-100"
+                          : "scale-x-0 opacity-0",
+                      )}
+                    />
+                  </span>
                   <ChevronDown
                     aria-hidden="true"
                     className={cn(
-                      "h-4 w-4 shrink-0 text-forest transition-transform duration-200",
+                      "h-4 w-4 shrink-0 transition-transform duration-200",
+                      isActive ? "text-heading-accent" : "text-forest",
                       isOpen && "rotate-180",
                     )}
                   />
-                  {isActive ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute right-3 bottom-1.5 left-3 h-0.5 rounded-full bg-coral xl:right-4 xl:left-4"
-                    />
-                  ) : null}
                 </button>
 
                 {isOpen ? (
@@ -175,15 +191,17 @@ export function DesktopNavigation({ items }: DesktopNavigationProps) {
                               href={child.href}
                               aria-current={isChildActive ? "page" : undefined}
                               onClick={() => setOpenMenuId(null)}
-                              className={cn(
-                                "group flex items-start gap-3 rounded-button p-3 text-forest transition-colors duration-200 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-                                isChildActive && "bg-muted",
-                              )}
+                              className="group flex items-start gap-3 rounded-button p-3 text-forest transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                             >
                               {child.icon ? (
                                 <span
                                   aria-hidden="true"
-                                  className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-button border border-subtle bg-surface-white text-forest transition-colors duration-200 group-hover:border-forest group-hover:bg-forest group-hover:text-cream"
+                                  className={cn(
+                                    "mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-button border transition-colors duration-200",
+                                    isChildActive
+                                      ? "border-forest bg-forest text-cream"
+                                      : "border-subtle bg-surface-white text-forest group-hover:border-forest group-hover:bg-forest group-hover:text-cream",
+                                  )}
                                 >
                                   <NavigationIcon
                                     name={child.icon}
@@ -192,11 +210,35 @@ export function DesktopNavigation({ items }: DesktopNavigationProps) {
                                 </span>
                               ) : null}
                               <span className="flex flex-col">
-                                <span className="text-sm leading-snug font-semibold text-forest">
-                                  {child.label}
+                                <span
+                                  className={cn(
+                                    "relative inline-grid w-fit text-sm leading-snug transition-colors duration-200",
+                                    isChildActive
+                                      ? "font-semibold text-heading-accent"
+                                      : "font-medium text-forest group-hover:text-heading-accent",
+                                  )}
+                                >
+                                  <span className="col-start-1 row-start-1">
+                                    {child.label}
+                                  </span>
+                                  <span
+                                    aria-hidden="true"
+                                    className="invisible col-start-1 row-start-1 font-semibold"
+                                  >
+                                    {child.label}
+                                  </span>
+                                  <span
+                                    aria-hidden="true"
+                                    className={cn(
+                                      "pointer-events-none absolute top-full left-1/2 mt-1.5 h-0.75 w-6 -translate-x-1/2 rounded-full bg-coral transition-all duration-200 ease-out",
+                                      isChildActive
+                                        ? "scale-x-100 opacity-100"
+                                        : "scale-x-0 opacity-0",
+                                    )}
+                                  />
                                 </span>
                                 {child.description ? (
-                                  <span className="mt-0.5 text-xs leading-relaxed text-text-secondary">
+                                  <span className="mt-2.5 text-xs leading-relaxed text-text-secondary">
                                     {child.description}
                                   </span>
                                 ) : null}
@@ -219,17 +261,30 @@ export function DesktopNavigation({ items }: DesktopNavigationProps) {
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => setOpenMenuId(null)}
                 className={cn(
-                  "relative inline-flex min-h-touch items-center rounded-button px-3 text-sm font-medium whitespace-nowrap text-forest transition-colors duration-200 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring xl:px-4",
-                  isActive && "font-semibold",
+                  "relative inline-flex min-h-touch items-center rounded-button px-3 text-sm whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring xl:px-4",
+                  isActive
+                    ? "font-semibold text-heading-accent"
+                    : "font-medium text-forest hover:text-heading-accent",
                 )}
               >
-                <span>{item.label}</span>
-                {isActive ? (
+                <span className="relative inline-grid">
+                  <span className="col-start-1 row-start-1">{item.label}</span>
                   <span
                     aria-hidden="true"
-                    className="absolute right-3 bottom-1.5 left-3 h-0.5 rounded-full bg-coral xl:right-4 xl:left-4"
+                    className="invisible col-start-1 row-start-1 font-semibold"
+                  >
+                    {item.label}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "pointer-events-none absolute top-full left-1/2 mt-1.5 h-0.75 w-6 -translate-x-1/2 rounded-full bg-coral transition-all duration-200 ease-out",
+                      isActive
+                        ? "scale-x-100 opacity-100"
+                        : "scale-x-0 opacity-0",
+                    )}
                   />
-                ) : null}
+                </span>
               </Link>
             </li>
           );

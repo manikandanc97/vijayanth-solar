@@ -265,7 +265,7 @@ export function BusinessesAccordion({ items }: BusinessesAccordionProps) {
                         <span>{item.ctaLabel}</span>
                         <span
                           aria-hidden="true"
-                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-coral text-dark transition-transform duration-150 ease-out group-hover/cta:scale-105 group-hover/cta:bg-coral-hover lg:h-10 lg:w-10"
+                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-coral text-coral-foreground transition-transform duration-150 ease-out group-hover/cta:scale-105 group-hover/cta:bg-coral-hover group-hover/cta:text-coral-foreground lg:h-10 lg:w-10"
                         >
                           <BusinessCategoryIcon
                             icon={item.icon}

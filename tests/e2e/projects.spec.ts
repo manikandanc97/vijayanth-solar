@@ -92,7 +92,7 @@ test.describe("Featured Projects Section", () => {
 
     await expect(
       section.getByRole("link", { name: "View All Projects" }),
-    ).toBeVisible();
+    ).toHaveCount(0);
 
     // Verify all visible images (1 bg + 3 card images) loaded cleanly
     const imgs = section.locator("img");

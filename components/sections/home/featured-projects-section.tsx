@@ -1,4 +1,4 @@
-import { CheckCircle2, LayoutGrid, MapPin, RefreshCw } from "lucide-react";
+import { CheckCircle2, MapPin, RefreshCw } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { SignatureArrowIcon } from "@/components/icons/signature-arrow-icon";
@@ -7,7 +7,6 @@ import { WindTurbineIcon } from "@/components/icons/wind-turbine-icon";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { FeaturedProjectsContent, ProjectRecord } from "@/types/content";
@@ -184,20 +183,6 @@ export function FeaturedProjectsSection({
                 </article>
               );
             })}
-          </div>
-
-          <div className="flex justify-center pt-2">
-            <Button
-              asChild
-              variant="coral"
-              size="lg"
-              className="w-full sm:w-auto"
-            >
-              <Link href={content.cta.href}>
-                <span>{content.cta.label}</span>
-                <LayoutGrid className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </Link>
-            </Button>
           </div>
         </div>
       </Container>

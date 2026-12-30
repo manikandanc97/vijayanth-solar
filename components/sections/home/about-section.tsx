@@ -25,8 +25,8 @@ function AboutFeatureIcon({ icon }: { icon: AboutFeatureIconName }) {
  * Server Component reproducing the approved Google Stitch asymmetric layout
  * (Home — Desktop `node_3455428337903841302`, Home — Mobile `node_11470006088512614007`).
  *
- * Uses default `variant="coral"` (#FF7867 + #F8F4E8) on the primary CTA button matching Google Stitch.
- * Known contrast limitation (2.35:1) is documented in docs/DESIGN.md; `coral-accessible` (#B53D2F, 5.20:1) is retained as an optional alternative.
+ * Uses default `variant="coral"` (#FF7867 bg / #174D35 text & icon) on the primary CTA button.
+ * Known contrast limitation (3.78:1 default, 3.17:1 hover — below 4.5:1 normal text) is documented in docs/DESIGN.md; `coral-accessible` (#B53D2F, 5.20:1) is retained as an optional alternative.
  */
 export function AboutSection({ content }: AboutSectionProps) {
   const {

@@ -4,26 +4,32 @@ Canonical visual design system for the renewable energy corporate website. Imple
 
 ## 1. Brand Color Tokens
 
-| Token                  | Hex       | Tailwind Utility                  | Contrast Note                                               |
-| :--------------------- | :-------- | :-------------------------------- | :---------------------------------------------------------- |
-| Cream                  | `#F8F4E8` | `bg-cream`, `text-cream`          | Primary page background                                     |
-| Muted Surface          | `#EFE9D8` | `bg-muted`                        | Secondary alternating section background                    |
-| Forest Green           | `#174D35` | `bg-forest`, `text-forest`        | `8.88:1` vs Cream (AAA)                                     |
-| Dark Green             | `#17392A` | `bg-dark`, `text-dark`            | `11.54:1` vs Cream (AAA)                                    |
-| Coral                  | `#FF7867` | `bg-coral`, `text-coral`          | `2.35:1` vs Cream (**fails AA for text**); `4.91:1` vs Dark |
-| Coral Hover            | `#F26655` | `hover:bg-coral-hover`            | `2.81:1` vs Cream                                           |
-| Accessible Coral       | `#B53D2F` | `bg-coral-accessible`             | `5.20:1` vs Cream (**passes AA 4.5:1**)                     |
-| Accessible Coral Hover | `#9E3327` | `hover:bg-coral-accessible-hover` | `6.46:1` vs Cream                                           |
-| Heading Accent         | `#B94E40` | `text-heading-accent`             | `4.52:1` vs Cream; `4.97:1` vs White                        |
-| White                  | `#FFFFFF` | `bg-surface-white`                | Elevated card surface                                       |
-| Subtle Border          | `#D9D4C5` | `border-subtle`                   | Dividers, card & input borders                              |
-| Forest Hover           | `#113B28` | `hover:bg-forest-hover`           | Hover state for forest controls                             |
-| Success                | `#15803D` | `text-success`, `bg-success`      | `4.56:1` vs Cream                                           |
-| Error                  | `#B91C1C` | `text-error`, `bg-error`          | `5.88:1` vs Cream                                           |
+| Token                  | Hex       | Tailwind Utility                  | Contrast Note                                           |
+| :--------------------- | :-------- | :-------------------------------- | :------------------------------------------------------ |
+| Cream                  | `#F8F4E8` | `bg-cream`, `text-cream`          | Primary page background                                 |
+| Muted Surface          | `#EFE9D8` | `bg-muted`                        | Secondary alternating section background                |
+| Forest Green           | `#174D35` | `bg-forest`, `text-forest`        | `8.88:1` vs Cream (AAA)                                 |
+| Dark Green             | `#17392A` | `bg-dark`, `text-dark`            | `11.54:1` vs Cream (AAA)                                |
+| Coral                  | `#FF7867` | `bg-coral`, `text-coral`          | `3.78:1` vs Forest (`#174D35`); `4.91:1` vs Dark        |
+| Coral Foreground       | `#174D35` | `text-coral-foreground`           | Alias of `forest`; `3.78:1` vs Coral, `3.17:1` vs Hover |
+| Coral Hover            | `#F26655` | `hover:bg-coral-hover`            | `3.17:1` vs Forest (`#174D35`)                          |
+| Accessible Coral       | `#B53D2F` | `bg-coral-accessible`             | `5.20:1` vs Cream (**passes AA 4.5:1**)                 |
+| Accessible Coral Hover | `#9E3327` | `hover:bg-coral-accessible-hover` | `6.46:1` vs Cream                                       |
+| Heading Accent         | `#B94E40` | `text-heading-accent`             | `4.52:1` vs Cream; `4.97:1` vs White                    |
+| White                  | `#FFFFFF` | `bg-surface-white`                | Elevated card surface                                   |
+| Subtle Border          | `#D9D4C5` | `border-subtle`                   | Dividers, card & input borders                          |
+| Forest Hover           | `#113B28` | `hover:bg-forest-hover`           | Hover state for forest controls                         |
+| Success                | `#15803D` | `text-success`, `bg-success`      | `4.56:1` vs Cream                                       |
+| Error                  | `#B91C1C` | `text-error`, `bg-error`          | `5.88:1` vs Cream                                       |
 
 ### Contrast Exception Record
 
-The approved Google Stitch coral CTA uses **Coral `#FF7867`** background (hover `#F26655`) with **Cream `#F8F4E8`** text and icons (`2.35:1` contrast), which is below WCAG 2.2 AA (`4.5:1` for normal text, `3.0:1` for large text). Per canonical brand palette confirmation, `variant="coral"` is the **default** primary CTA variant in `components/ui/button.tsx`. `variant="coral-accessible"` (`#B53D2F` background, `#9E3327` hover, `5.20:1` contrast vs Cream) is retained as a separate optional variant for production accessibility review.
+Coral-background buttons use **Coral `#FF7867`** background (hover `#F26655`) with **Forest Green `#174D35`** (`--color-coral-foreground`) text and icons:
+
+- Default state (`#174D35` on `#FF7867`): **`3.78:1`** (passes WCAG 2.2 AA for UI components and large text `3.0:1`, **below `4.5:1` for normal text**).
+- Hover state (`#174D35` on `#F26655`): **`3.17:1`** (passes WCAG 2.2 AA for UI components and large text `3.0:1`, **below `4.5:1` for normal text**).
+
+Per canonical brand palette confirmation, `variant="coral"` is the **default** primary CTA variant in `components/ui/button.tsx` (and inherited by `IconButton`). `variant="coral-accessible"` (`#B53D2F` background, `#9E3327` hover, `5.20:1` contrast vs Cream) is retained as a separate optional variant for production accessibility review.
 
 ## 2. Typography System
 
@@ -66,12 +72,23 @@ Use `SectionHeading` (`components/layout/section-heading.tsx`):
 - Direct text color only — **no** underlines, highlight pills, marker strokes, text shadows, or gradients.
 - Eyebrow: uppercase `text-eyebrow` with a small circular coral dot (`bg-coral`), no pill background.
 
-## 5. Buttons
+## 5. Navigation Active State
+
+Applied consistently across desktop (`components/layout/desktop-navigation.tsx`) and mobile (`components/layout/mobile-navigation.tsx`):
+
+- **Active text:** `text-heading-accent` (`#B94E40`), `font-semibold` (`600`).
+- **Inactive text:** `text-forest` (`#174D35`), `font-medium` (`500`).
+- **Active underline:** Centered `w-6` (`24px`) wide, `h-0.75` (`3px`) thick `bg-coral` (`#FF7867`) bar with `rounded-full` ends, positioned `top-full mt-1.5` (`6px` gap below the text).
+- **Transitions & motion:** Color transition (`transition-colors duration-200`) and centered reveal (`scale-x-0 opacity-0` → `scale-x-100 opacity-100`, `transition-all duration-200 ease-out`). Respects `prefers-reduced-motion`.
+- **No layout shift:** Each label reserves `font-semibold` width via an `aria-hidden` inline-grid spacer (`col-start-1 row-start-1`), and the underline is `absolute`.
+- **No decorative clutter:** No extra icons, dots, pills, or background highlights on navigation states.
+
+## 6. Buttons
 
 Standard height `h-button` (`48px`), `rounded-button` (`8px`), `px-6`, `text-button`, icon size `18–20px`, gap `10px`.
-Variants: `coral` (default — `#FF7867` bg, `#F26655` hover, `#F8F4E8` text/icon), `coral-accessible` (optional AA alternative — `#B53D2F` bg, `#9E3327` hover), `outline`, `outline-light`, `forest`, `light`, `link`, plus `IconButton` for icon-only actions with required `aria-label`.
+Variants: `coral` (default — `#FF7867` bg, `#F26655` hover, `#174D35` `coral-foreground` text/icon), `coral-accessible` (optional AA alternative — `#B53D2F` bg, `#9E3327` hover), `outline`, `outline-light`, `forest`, `light`, `link`, plus `IconButton` for icon-only actions with required `aria-label`.
 
-## 6. Custom Renewable Energy Icon System
+## 7. Custom Renewable Energy Icon System
 
 Located in `components/icons/`:
 
@@ -80,7 +97,7 @@ Located in `components/icons/`:
 - `SolarPanelIcon`, `PowerEnergyIcon`, `TransmissionTowerIcon`.
 - Standard UI utility icons come from `lucide-react`. Do not use emojis as UI icons.
 
-## 7. Background Patterns & Footer Watermark
+## 8. Background Patterns & Footer Watermark
 
 Centrally defined in `styles/patterns.css` and wrapped by `components/patterns/`:
 
@@ -88,7 +105,7 @@ Centrally defined in `styles/patterns.css` and wrapped by `components/patterns/`
 - `SolarGridPattern` (`variant="light"`): Faint grid accent for light sections.
 - `FooterWatermark`: Oversized outlined `Manrope` typography (`COSMIC POWERS`), transparent fill, low-opacity cream stroke, overflow-safe responsive sizing.
 
-## 8. Strict Tailwind CSS Restrictions
+## 9. Strict Tailwind CSS Restrictions
 
 Prohibited in `app/` and `components/`:
 

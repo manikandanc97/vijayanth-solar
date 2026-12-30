@@ -11,8 +11,8 @@ import { getCompanyInfo } from "@/services/content.service";
 /**
  * Global header that floats over the hero at the top and smoothly docks
  * into a full-width sticky bar on scroll via HeaderShell.
- * Uses approved Cream surface, Forest Green typography, and Coral CTA default (#FF7867).
- * Note: Cream #F8F4E8 on Coral #FF7867 measures 2.35:1 contrast; `coral-accessible` is retained as an optional alternative (see docs/DESIGN.md).
+ * Uses approved Cream surface, Forest Green typography, and Coral CTA default (#FF7867 bg / #174D35 text & icon).
+ * Note: Forest Green #174D35 on Coral #FF7867 measures 3.78:1 default / 3.17:1 hover (see docs/DESIGN.md).
  */
 export async function Header() {
   const company = await getCompanyInfo();

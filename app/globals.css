@@ -16,6 +16,7 @@
   --color-forest: #174d35;
   --color-dark: #17392a;
   --color-coral: #ff7867;
+  --color-coral-foreground: var(--color-forest);
 
   /* Supporting Brand Palette */
   --color-surface-white: #ffffff;
