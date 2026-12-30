@@ -16,23 +16,47 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-<!-- BEGIN:nextjs-agent-feedback -->
+# Vijayanth Solar — Vidhyan Cosmic Powers (Agent Instructions)
 
-## Report Next.js feedback
+This is the **canonical, portable instruction entry point** for all coding agents working in this repository. Before implementing any feature, read this file and the relevant document in `docs/`.
 
-The project owner enabled `experimental.agentFeedback`, authorizing this feedback pass. When enabled, `next dev` writes this block and restores it if removed. Commit `AGENTS.md` with your work to keep the tree clean.
+## Project Context & Current Phase
 
-During the current user request, retain anonymized facts as feedback candidates for meaningful or recurring Next.js issues:
+- **Client / Brand:** Vidhyan Cosmic Powers (repository: `vijayanth-solar`)
+- **Current Phase:** **Phase 1 — Static Corporate Website** (typed local content, no live database or Supabase credentials required).
+- **Future Phases:** Phase 2 (Next.js Route Handlers + Supabase PostgreSQL/Storage/Auth), Phase 3 (Admin CMS). Do not add Supabase dependencies, APIs, or admin routes during Phase 1.
+- **Approved Design Source:** Finalized Google Stitch project `13321528990238563396` (`https://stitch.google.com/projects/13321528990238563396`). See `docs/STITCH-REFERENCE.md` for canonical screen IDs, MCP access status, and token comparisons. Never replace approved layouts with generic templates.
 
-- Crashes, hangs, OOMs, or unexpected slowness
-- Incorrect behavior, output, errors, or diagnostics
-- Missing, unclear, or conflicting documentation
-- Unexpected CLI, codemod, Skill, or upgrade behavior and non-obvious workarounds
+## Technology Stack (Retain Installed Versions)
 
-Continue the current user request without reporting immediately. Routine debugging is not feedback. Verify changes before retaining them as feedback candidates. Never retain code, logs, paths, URLs, secrets, personal information, or project-specific data.
+- **Framework:** Next.js `16.5.3` (App Router, `cacheComponents: true`, `partialPrefetching: true`, Turbopack)
+- **UI Runtime:** React `19.3.1`
+- **Language:** TypeScript `^5` (`strict: true`, path alias `@/*` → `./*`)
+- **Styling:** Tailwind CSS `4.3.3` via `@tailwindcss/turbopack` (CSS-first `@theme` in `app/globals.css`)
+- **UI Primitives:** `clsx`, `tailwind-merge` (extended in `lib/utils/cn.ts`), `class-variance-authority`, `lucide-react`, selective Radix UI primitives
+- **Forms & Validation:** `react-hook-form`, `zod`, `@hookform/resolvers`
+- **Tooling & QA:** ESLint `10`, Prettier + `prettier-plugin-tailwindcss`, Playwright, `@axe-core/playwright`, `scripts/check-design-rules.mjs`
+- **Package Manager:** `npm` (`package-lock.json`)
 
-Retain qualifying friction even if it is later fixed or worked around; record the final outcome during the reporting pass.
+## Non-Negotiable Architecture & Coding Rules
 
-Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
+1. **Next.js App Router:** Server Components by default. Add `"use client"` only for state, browser APIs, event handlers, or interactive Radix primitives. Never set `output: "export"`. Read data through `services/content.service.ts`.
+2. **Strict Tailwind CSS:** **No arbitrary values** (`bg-[#174D35]`, `text-[48px]`, `w-[1280px]`, `mt-[23px]`, `z-[9999]`), **no arbitrary variants** (`[&>*]:...`, `data-[...]:...`), **no inline `style={{}}`**, **no hardcoded hex colors in components**, **no dynamic class string concatenation**. Use standard utilities or named tokens from `app/globals.css`.
+3. **Design System:** Preserve Cream (`#F8F4E8`), Muted (`#EFE9D8`), Forest Green (`#174D35`), Dark Green (`#17392A`), Coral (`#FF7867`), Accessible Coral (`#B53D2F` — 5.20:1 vs Cream), Heading Accent (`#B94E40`), Manrope (headings), and Inter (body/UI). See `docs/DESIGN.md`.
+4. **Components & Icons:** Reuse components in `components/layout/`, `components/ui/`, `components/icons/`, and `components/patterns/`. Use `SignatureArrowIcon` only for diagonal CTA arrows. Never nest buttons inside links or links inside buttons.
+5. **Responsive & Accessibility:** Mobile-first Tailwind. Verify 320px, 390px, 768px, 1024px, 1280px, 1440px, and 1920px. Target WCAG 2.2 AA, 44px touch targets (`min-h-touch`), visible focus states, semantic HTML, and reduced-motion support.
+6. **SEO, Security & Truthfulness:** Never invent company contact details, WhatsApp numbers, capacities, domains, or fake structured data. Never prefix server secrets with `NEXT_PUBLIC_`. Keep staging `allowIndexing` disabled until launch.
+7. **Workspace Customizations:** Antigravity-specific rules, skills, and workflows live in `.agents/rules/`, `.agents/skills/`, and `.agents/workflows/`. External coding agents should rely on this `AGENTS.md` and `docs/`.
 
-<!-- END:nextjs-agent-feedback -->
+## Canonical Documentation
+
+- `docs/DESIGN.md` — Color, typography, spacing, icons, patterns, Tailwind restrictions
+- `docs/STITCH-REFERENCE.md` — Google Stitch project URL, canonical screen IDs, MCP status, token comparison, and retrieval workflow
+- `docs/ARCHITECTURE.md` — Next.js, static content boundary, future API/Supabase/security
+- `docs/COMPONENTS.md` — Reusable component inventory and variants
+- `docs/DESIGN-QA.md` — Viewports, visual/a11y checklists, missing assets, contrast note
+- `docs/IMPLEMENTATION-PLAN.md` — Approved build order (19 steps)
+
+## Definition of Done
+
+Before marking any task complete, run `npm run check` (`check:design`, `typecheck`, `lint`, `format:check`) and `npm run build` (plus relevant Playwright checks in `tests/e2e/`). Do not suppress errors or fabricate test results.

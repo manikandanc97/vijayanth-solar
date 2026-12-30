@@ -1,26 +1,445 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@import "../styles/patterns.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Scan only application source directories so docs, rules, and scripts never emit CSS */
+@source "../app";
+@source "../components";
+@source "../config";
+@source "../content";
+@source "../lib";
+
+/* Canonical Vidhyan Cosmic Powers Design Tokens (Tailwind CSS v4 CSS-first @theme) */
+@theme {
+  /* Primary Brand Palette */
+  --color-cream: #f8f4e8;
+  --color-muted: #efe9d8;
+  --color-forest: #174d35;
+  --color-dark: #17392a;
+  --color-coral: #ff7867;
+
+  /* Supporting Brand Palette */
+  --color-surface-white: #ffffff;
+  --color-subtle: #d9d4c5;
+  --color-forest-hover: #113b28;
+  --color-coral-hover: #f26655;
+  --color-heading-accent: #b94e40;
+  --color-success: #15803d;
+  --color-error: #b91c1c;
+
+  /* Accessible CTA Token (5.20:1 contrast against Cream #F8F4E8) */
+  --color-coral-accessible: #b53d2f;
+  --color-coral-accessible-hover: #9e3327;
+
+  /* Semantic Surface & Text Aliases */
+  --color-page: var(--color-cream);
+  --color-page-muted: var(--color-muted);
+  --color-surface-card: var(--color-surface-white);
+  --color-surface-dark: var(--color-dark);
+  --color-footer: var(--color-dark);
+  --color-text-primary: var(--color-forest);
+  --color-text-secondary: #335244;
+  --color-text-inverse: var(--color-cream);
+  --color-text-inverse-muted: #d6dfd8;
+  --color-border-default: var(--color-subtle);
+  --color-border-dark: #25503d;
+  --color-focus-ring: var(--color-coral-accessible);
+
+  /* Typography Families (wired to next/font CSS variables) */
+  --font-display: var(--font-manrope), "Manrope", system-ui, sans-serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
+
+  /* Layout & Component Dimensions */
+  --spacing-site: 80rem;
+  --spacing-header: 5rem;
+  --spacing-button: 3rem;
+  --spacing-touch: 2.75rem;
+  --spacing-section-y: 6rem;
+  --spacing-section-y-mobile: 3.5rem;
+  --spacing-section-gap: 3rem;
+  --spacing-section-gap-mobile: 2rem;
+
+  /* Border Radii */
+  --radius-button: 0.5rem;
+  --radius-card: 1rem;
+  --radius-media: 1.25rem;
+  --radius-input: 0.5rem;
+
+  /* Elevation Shadows */
+  --shadow-floating: 0 12px 32px -12px rgb(23 57 42 / 0.14);
+  --shadow-card: 0 8px 24px -12px rgb(23 57 42 / 0.1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/* Base layer defaults */
+@layer base {
+  html {
+    background-color: var(--color-cream);
+    color: var(--color-forest);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scroll-padding-top: 7.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-forest) 35%, transparent)
+      var(--color-cream);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-cream);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--color-forest) 35%, transparent);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--color-forest) 65%, transparent);
+  }
+
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--color-forest);
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-forest);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Named Layout & Container Utilities */
+@utility max-w-site {
+  max-width: var(--spacing-site);
+}
+
+@utility max-h-mobile-menu {
+  max-height: calc(100dvh - 7rem);
+}
+
+@utility h-header {
+  height: var(--spacing-header);
+}
+
+@utility min-h-hero {
+  min-height: 37.5rem; /* 600px mobile — matches Stitch Home Mobile */
+  @media (width >= 48rem) {
+    min-height: 43.75rem; /* 700px tablet */
+  }
+  @media (width >= 64rem) {
+    min-height: 47.5rem; /* 760px desktop — matches Stitch Home Desktop */
+  }
+}
+
+/* Section 03 — About Our Company asymmetric collage dimensions (Stitch Desktop & Mobile) */
+@utility min-h-about-collage {
+  min-height: 23.125rem; /* 370px mobile */
+  @media (width >= 48rem) {
+    min-height: 28.75rem; /* 460px tablet */
+  }
+  @media (width >= 64rem) {
+    min-height: 35rem; /* 560px desktop */
+  }
+}
+
+@utility about-image-primary {
+  width: 62%;
+  height: 14.375rem; /* 230px mobile */
+  @media (width >= 48rem) {
+    width: 60%;
+    height: 18.75rem; /* 300px tablet */
+  }
+  @media (width >= 64rem) {
+    height: 22.5rem; /* 360px desktop */
+  }
+}
+
+@utility about-image-secondary {
+  width: 56%;
+  height: 13.4375rem; /* 215px mobile */
+  @media (width >= 48rem) {
+    height: 17.5rem; /* 280px tablet */
+  }
+  @media (width >= 64rem) {
+    height: 21.25rem; /* 340px desktop */
+  }
+}
+
+@utility about-badge-cta {
+  width: 4.5rem; /* 72px mobile */
+  height: 4.5rem;
+  @media (width >= 48rem) {
+    width: 6rem; /* 96px tablet */
+    height: 6rem;
+  }
+  @media (width >= 64rem) {
+    width: 7.25rem; /* 116px desktop */
+    height: 7.25rem;
+  }
+}
+
+@utility about-highlight-card {
+  width: 44%;
+  @media (width >= 64rem) {
+    width: 41%;
+  }
+}
+
+@utility about-thumbnail {
+  width: 100%;
+  height: 11.875rem; /* 190px mobile */
+  @media (width >= 48rem) {
+    width: 12rem; /* 192px tablet */
+    height: 12.8125rem; /* 205px */
+  }
+  @media (width >= 64rem) {
+    width: 9.6875rem; /* 155px desktop */
+    height: 12.8125rem; /* 205px desktop */
+  }
+}
+
+/* Section 04 — Our Businesses horizontal/vertical image accordion geometry (Stitch Desktop & Mobile) */
+@utility h-businesses-accordion {
+  @media (width >= 64rem) {
+    height: 33.75rem; /* 540px desktop */
+  }
+}
+
+@utility min-h-business-panel-active {
+  min-height: 20rem; /* 320px mobile */
+  @media (width >= 48rem) {
+    min-height: 22.5rem; /* 360px tablet */
+  }
+}
+
+@utility min-h-business-panel-collapsed {
+  min-height: 5.5rem; /* 88px mobile/tablet */
+}
+
+@utility business-panel-active {
+  @media (width >= 64rem) {
+    flex: 3.2 1 0%; /* ~61.5% width across 3 panels — strong active focus */
+  }
+}
+
+@utility business-panel-inactive {
+  @media (width >= 64rem) {
+    flex: 1 1 0%; /* ~19.2% width each across 3 panels — sleek collapsed rail */
+  }
+}
+
+/* Section 05 — Featured Projects inset card media ratio matching Stitch Desktop & Mobile */
+@utility aspect-project-card {
+  aspect-ratio: 16 / 10;
+}
+
+@utility object-hero-focal {
+  object-position: 50% 35%;
+  @media (width >= 64rem) {
+    object-position: 50% 20%;
+  }
+}
+
+@utility h-button {
+  height: var(--spacing-button);
+}
+
+@utility min-h-touch {
+  min-height: var(--spacing-touch);
+}
+
+@utility min-w-touch {
+  min-width: var(--spacing-touch);
+}
+
+@utility rounded-card {
+  border-radius: var(--radius-card);
+}
+
+@utility rounded-button {
+  border-radius: var(--radius-button);
+}
+
+@utility rounded-media {
+  border-radius: var(--radius-media);
+}
+
+@utility rounded-input {
+  border-radius: var(--radius-input);
+}
+
+@utility py-section {
+  padding-block: 3.5rem;
+  @media (width >= 48rem) {
+    padding-block: 4.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-block: 6rem;
+  }
+}
+
+@utility py-section-compact {
+  padding-block: 2.5rem;
+  @media (width >= 48rem) {
+    padding-block: 3.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-block: 4rem;
+  }
+}
+
+@utility py-section-lg {
+  padding-block: 4rem;
+  @media (width >= 48rem) {
+    padding-block: 5.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-block: 7rem;
+  }
+}
+
+@utility gap-section {
+  gap: 2rem;
+  @media (width >= 64rem) {
+    gap: 3rem;
+  }
+}
+
+@utility gap-card {
+  gap: 1rem;
+  @media (width >= 64rem) {
+    gap: 1.5rem;
+  }
+}
+
+@utility px-gutter {
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+  @media (width >= 80rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Named Responsive Typography Utilities */
+@utility text-hero-h1 {
+  font-family: var(--font-display);
+  font-size: 2.375rem; /* 38px mobile */
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  @media (width >= 48rem) {
+    font-size: 3.25rem; /* 52px tablet */
+  }
+  @media (width >= 64rem) {
+    font-size: 4.5rem; /* 72px desktop */
+  }
+}
+
+@utility text-heading-1 {
+  font-family: var(--font-display);
+  font-size: 2rem; /* 32px mobile */
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  @media (width >= 64rem) {
+    font-size: 3rem; /* 48px desktop */
+    letter-spacing: -0.075rem; /* -1.2px */
+  }
+}
+
+@utility text-heading-2 {
+  font-family: var(--font-display);
+  font-size: 1.75rem; /* 28px mobile */
+  line-height: 1.18;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  @media (width >= 64rem) {
+    font-size: 2.5rem; /* 40px desktop */
+    letter-spacing: -0.0625rem; /* -1px */
+  }
+}
+
+@utility text-heading-3 {
+  font-family: var(--font-display);
+  font-size: 1.5rem; /* 24px mobile */
+  line-height: 1.25;
+  font-weight: 600;
+  @media (width >= 64rem) {
+    font-size: 1.75rem; /* 28px desktop */
+  }
+}
+
+@utility text-card-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem; /* 20px mobile */
+  line-height: 1.3;
+  font-weight: 600;
+  @media (width >= 64rem) {
+    font-size: 1.5rem; /* 24px desktop */
+  }
+}
+
+@utility text-feature-title {
+  font-family: var(--font-display);
+  font-size: 1.125rem; /* 18px mobile */
+  line-height: 1.35;
+  font-weight: 600;
+  @media (width >= 64rem) {
+    font-size: 1.25rem; /* 20px desktop */
+  }
+}
+
+@utility text-body {
+  font-family: var(--font-sans);
+  font-size: 1rem; /* 16px */
+  line-height: 1.65;
+  font-weight: 400;
+}
+
+@utility text-supporting {
+  font-family: var(--font-sans);
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+@utility text-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem; /* 11px mobile */
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: 0.075rem; /* 1.2px */
+  text-transform: uppercase;
+  @media (width >= 64rem) {
+    font-size: 0.75rem; /* 12px desktop */
+  }
+}
+
+@utility text-button {
+  font-family: var(--font-sans);
+  font-size: 0.875rem; /* 14px */
+  line-height: 1;
+  font-weight: 600;
 }

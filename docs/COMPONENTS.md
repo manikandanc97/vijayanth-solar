@@ -1,0 +1,77 @@
+# Component Inventory — Vidhyan Cosmic Powers
+
+Track all reusable components, their variants, and implementation status.
+
+## Layout Components (`components/layout/`)
+
+| Component           | Status    | File                     | Notes                                                                                                                                                                                   |
+| :------------------ | :-------- | :----------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Container`         | Completed | `container.tsx`          | Centered `max-w-site` (`1280px`) with `px-gutter`                                                                                                                                       |
+| `Section`           | Completed | `section.tsx`            | Variants: `surface` (`cream`, `muted`, `forest`, `dark`, `white`), `spacing` (`none`, `compact`, `default`, `lg`)                                                                       |
+| `SectionHeading`    | Completed | `section-heading.tsx`    | Two-tone heading with coral-dot eyebrow and optional `id`; layouts: `left`, `center`, `split`; surfaces: `light`, `dark`                                                                |
+| `Header`            | Completed | `header.tsx`             | Global Cream header rendered inside `HeaderShell`; Server Component reading `getCompanyInfo()`                                                                                          |
+| `HeaderShell`       | Completed | `header-shell.tsx`       | Client scroll-reactive wrapper transitioning smoothly from floating hero pill (`max-w-site`, `rounded-xl`) to docked full-width top bar (`rounded-none`, frosted)                       |
+| `HeaderLogo`        | Completed | `header-logo.tsx`        | Temporary monogram + wordmark linking to `/` (official SVG logo pending client/Stitch export)                                                                                           |
+| `DesktopNavigation` | Completed | `desktop-navigation.tsx` | Client nav shown at `lg+` with active coral underline and accessible `Our Businesses` disclosure dropdown (click, keyboard arrows, Home/End, Escape, outside-click)                     |
+| `MobileNavigation`  | Completed | `mobile-navigation.tsx`  | Client Radix Dialog floating mobile menu below `lg` with expandable `Our Businesses` submenu, ≥44px touch targets, Escape dismissal, and full-width CTA                                 |
+| `NavigationIcon`    | Completed | `navigation-icon.tsx`    | Shared icon mapper reusing `SolarPanelIcon`, `WindTurbineIcon`, and `PowerEnergyIcon` for business dropdown/submenu items                                                               |
+| `Footer`            | Completed | `footer.tsx`             | Global dark green footer (`bg-dark`, `SolarGridPattern`, `.footer-vignette`, `FooterWatermark`, shared nav/contact/social data, non-working pending social/legal items)                 |
+| `FooterNavLinks`    | Completed | `footer-nav-links.tsx`   | Client footer link list with active route detection (`usePathname`, `aria-current="page"`), coral circular icon badge (`WindTurbineIcon` or `NavigationIcon`), and muted inactive state |
+| `BackToTopButton`   | Completed | `back-to-top-button.tsx` | Client circular Back to Top button respecting `prefers-reduced-motion` (`min-h-touch min-w-touch`)                                                                                      |
+| `FooterYear`        | Completed | `footer-year.tsx`        | Client dynamic copyright year using `useSyncExternalStore` compatible with `cacheComponents`                                                                                            |
+
+## Homepage Sections (`components/sections/home/`)
+
+| Component                 | Status    | File                            | Notes                                                                                                                                                                                                         |
+| :------------------------ | :-------- | :------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `HeroSection`             | Completed | `hero-section.tsx`              | Full-bleed Server Component matching Stitch Hero (`min-h-hero`, `.hero-overlay`, `.hero-reveal*`), `next/image` priority, `PowerEnergyIcon`, `LayoutGrid`, dual CTAs                                          |
+| `AboutSection`            | Completed | `about-section.tsx`             | Server Component matching Stitch About Our Company (`min-h-about-collage`, overlapping collage, circular energy badge, `03` highlight, feature rows, wind photo, CTAs)                                        |
+| `BusinessesSection`       | Completed | `businesses-section.tsx`        | Server Component wrapper for Our Businesses with interactive `BusinessesAccordion` client leaf                                                                                                                |
+| `FeaturedProjectsSection` | Completed | `featured-projects-section.tsx` | Server Component matching Stitch Featured Projects (faded landscape bg, split heading, 3 equal-width `Card` items, `StatusBadge` Completed/Ongoing, `dl` metadata, `SignatureArrowIcon`, Coral CTA)           |
+| `EnergyCapacitySection`   | Completed | `energy-capacity-section.tsx`   | Server Component matching Stitch Energy Footprint (muted cream surface, asymmetric heading + total installed highlight, `EnergyOrbitGraphic`, 3-column supporting metrics, disclaimer, coral arrow link)      |
+| `EnergyOrbitGraphic`      | Completed | `energy-orbit-graphic.tsx`      | Lightweight decorative SVG radial solar & wind orbit visualization using semantic tokens (`currentColor`) and reduced-motion-safe ambient rotation                                                            |
+| `WhyChooseUsSection`      | Completed | `why-choose-us-section.tsx`     | Server Component matching approved Stitch bento-grid redesign (asymmetric 3-column desktop grid, row-spanning image with Purpose caption, 4 Muted Cream cards with Forest Green hover state, coral arrow CTA) |
+
+## UI Primitives (`components/ui/`)
+
+| Component         | Status    | File                   | Variants / Notes                                                                                                                                      |
+| :---------------- | :-------- | :--------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`          | Completed | `button.tsx`           | `coral` (default), `coral-accessible` (optional), `outline`, `outline-light`, `forest`, `light`, `link`; `asChild`, `loading`, leading/trailing icons |
+| `IconButton`      | Completed | `icon-button.tsx`      | Square `48px` button requiring `aria-label`                                                                                                           |
+| `TextLink`        | Completed | `text-link.tsx`        | `next/link` styled text link with optional trailing icon                                                                                              |
+| `Card`            | Completed | `card.tsx`             | `default`, `muted`, `cream`, `dark`                                                                                                                   |
+| `Badge`           | Completed | `badge.tsx`            | `outline`, `muted`, `forest`, `dark`                                                                                                                  |
+| `StatusBadge`     | Completed | `status-badge.tsx`     | `success`, `error`, `neutral`, `completed`, `ongoing`; optional `icon` prop                                                                           |
+| `Divider`         | Completed | `divider.tsx`          | `light`, `dark`                                                                                                                                       |
+| `Input`           | Completed | `input.tsx`            | `h-button`, `rounded-input`, focus & invalid states                                                                                                   |
+| `Textarea`        | Completed | `textarea.tsx`         | Vertical resize, focus & invalid states                                                                                                               |
+| `FormField`       | Completed | `form-field.tsx`       | Radix Label + required indicator + hint/error (`role="alert"`)                                                                                        |
+| `Select`          | Completed | `select.tsx`           | Client Radix Select wrapper with accessible states                                                                                                    |
+| `Dialog`          | Completed | `dialog.tsx`           | Client Radix Dialog wrapper with `min-h-touch` close button                                                                                           |
+| `Accordion`       | Completed | `accordion.tsx`        | Client Radix Accordion wrapper (`group-aria-expanded:rotate-180`)                                                                                     |
+| `ResponsiveImage` | Completed | `responsive-image.tsx` | `next/image` wrapper with `rounded-media` and `object-cover`                                                                                          |
+| `CapacityMetric`  | Completed | `capacity-metric.tsx`  | Reusable `primary` and `supporting` capacity statistic display with `data-metric-id`, `data-capacity-scope`, `data-capacity-unit`, and icon mapping   |
+
+## Custom Brand Icons (`components/icons/`)
+
+| Icon                    | Status    | Usage                                  |
+| :---------------------- | :-------- | :------------------------------------- |
+| `SignatureArrowIcon`    | Completed | Diagonal CTA arrow only                |
+| `WindTurbineIcon`       | Completed | Wind energy business & project visuals |
+| `SolarPanelIcon`        | Completed | Solar energy visuals                   |
+| `PowerEnergyIcon`       | Completed | Power supply visuals                   |
+| `TransmissionTowerIcon` | Completed | Transmission / infrastructure visuals  |
+
+## Background Patterns (`components/patterns/`)
+
+| Component          | Status    | Notes                                          |
+| :----------------- | :-------- | :--------------------------------------------- |
+| `SolarGridPattern` | Completed | CSS-based photovoltaic grid (`dark` / `light`) |
+| `FooterWatermark`  | Completed | Outlined `COSMIC POWERS` Manrope watermark     |
+
+## Usage Conventions
+
+- Compose class names with `cn()` from `@/lib/utils/cn`.
+- Never nest `<button>` inside `<a>` or `<a>` inside `<button>`.
+- For link-styled buttons, use `<Button asChild><Link href="...">...</Link></Button>`.
+- All components must pass `npm run check:design` with zero violations.

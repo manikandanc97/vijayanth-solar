@@ -6,20 +6,43 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:design": "node scripts/check-design-rules.mjs",
+    "test:e2e": "playwright test",
+    "check": "npm run check:design && npm run typecheck && npm run lint && npm run format:check"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.1.0",
+    "@radix-ui/react-accordion": "^1.3.8",
+    "@radix-ui/react-dialog": "^1.3.8",
+    "@radix-ui/react-label": "^2.1.23",
+    "@radix-ui/react-navigation-menu": "^1.4.8",
+    "@radix-ui/react-select": "^2.5.3",
+    "@radix-ui/react-slot": "^1.5.6",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.97.0",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.94.0",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
