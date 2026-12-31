@@ -6,11 +6,11 @@ import { HeaderShell } from "@/components/layout/header-shell";
 import { HeaderTopBar } from "@/components/layout/header-top-bar";
 import { MobileNavigation } from "@/components/layout/mobile-navigation";
 import { Button } from "@/components/ui/button";
-import { headerCta, primaryNavigation } from "@/config/navigation";
 import { buildWhatsAppDirectLink } from "@/lib/utils/whatsapp";
 import {
-  getCompanyInfo,
-  getContactInfo,
+  DEFAULT_HEADER_CTA,
+  getPublicNavigation,
+  getPublicSiteSettings,
   getSocialLinks,
 } from "@/services/content.service";
 
@@ -18,18 +18,27 @@ import {
  * Global header with a transparent desktop contact top bar above the floating navbar.
  * The top bar scrolls away naturally while HeaderShell smoothly docks the navbar
  * into a full-width sticky bar on scroll.
- * Uses approved Cream surface, Forest Green typography, and Coral CTA default (#FF7867 bg / #174D35 text & icon).
- * Note: Forest Green #174D35 on Coral #FF7867 measures 3.78:1 default / 3.17:1 hover (see docs/DESIGN.md).
+ * Reads company info, contact details, logos, navigation, and social links from Supabase.
  */
 export async function Header() {
-  const [company, contact, socialLinks] = await Promise.all([
-    getCompanyInfo(),
-    getContactInfo(),
+  const [settings, navigation, socialLinks] = await Promise.all([
+    getPublicSiteSettings(),
+    getPublicNavigation(),
     getSocialLinks(),
   ]);
-  const headerNavigation = primaryNavigation.filter(
-    (item) => item.id !== "nav-contact",
+
+  const companyName = settings?.company.name ?? "Vidhyan Cosmic Powers";
+  const contact = settings?.contact ?? {
+    phone: null,
+    email: null,
+    whatsappNumber: null,
+    address: null,
+    verified: false,
+  };
+  const headerNavigation = navigation.header.filter(
+    (item) => item.href !== "/contact",
   );
+  const headerCta = DEFAULT_HEADER_CTA;
   const hasVerifiedSocial = socialLinks.some((link) => {
     if (link.id === "whatsapp") {
       return (
@@ -46,13 +55,17 @@ export async function Header() {
   return (
     <>
       <HeaderTopBar
-        companyName={company.name}
+        companyName={companyName}
         contact={contact}
         socialLinks={socialLinks}
       />
 
       <HeaderShell hasTopBar={hasTopBar}>
-        <HeaderLogo companyName={company.name} />
+        <HeaderLogo
+          companyName={companyName}
+          logoSrc={settings?.logoLight?.url}
+          logoAlt={settings?.logoLight?.alt}
+        />
 
         <DesktopNavigation items={headerNavigation} />
 
@@ -69,7 +82,7 @@ export async function Header() {
           <MobileNavigation
             items={headerNavigation}
             cta={headerCta}
-            companyName={company.name}
+            companyName={companyName}
             contact={contact}
             socialLinks={socialLinks}
           />

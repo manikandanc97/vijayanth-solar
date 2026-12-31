@@ -24,7 +24,17 @@ export function DesktopNavigation({ items }: DesktopNavigationProps) {
   const closeTimerRef = useRef<number | null>(null);
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const itemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const hoverGuardTimerRef = useRef<number | null>(null);
+  const justOpenedByHoverRef = useRef(false);
   const menuIdPrefix = useId();
+
+  function clearHoverGuard() {
+    justOpenedByHoverRef.current = false;
+    if (hoverGuardTimerRef.current !== null) {
+      window.clearTimeout(hoverGuardTimerRef.current);
+      hoverGuardTimerRef.current = null;
+    }
+  }
 
   function clearCloseTimer() {
     if (closeTimerRef.current !== null) {
@@ -35,6 +45,14 @@ export function DesktopNavigation({ items }: DesktopNavigationProps) {
 
   function handleMenuMouseEnter(id: string) {
     clearCloseTimer();
+    if (openMenuId !== id) {
+      clearHoverGuard();
+      justOpenedByHoverRef.current = true;
+      hoverGuardTimerRef.current = window.setTimeout(() => {
+        justOpenedByHoverRef.current = false;
+        hoverGuardTimerRef.current = null;
+      }, 400);
+    }
     setOpenMenuId(id);
   }
 
@@ -47,7 +65,10 @@ export function DesktopNavigation({ items }: DesktopNavigationProps) {
   }
 
   useEffect(() => {
-    return () => clearCloseTimer();
+    return () => {
+      clearCloseTimer();
+      clearHoverGuard();
+    };
   }, []);
 
   useEffect(() => {
@@ -155,9 +176,16 @@ export function DesktopNavigation({ items }: DesktopNavigationProps) {
                   type="button"
                   aria-expanded={isOpen}
                   aria-controls={panelId}
-                  onClick={() =>
-                    setOpenMenuId((prev) => (prev === item.id ? null : item.id))
-                  }
+                  onClick={() => {
+                    if (justOpenedByHoverRef.current) {
+                      clearHoverGuard();
+                      return;
+                    }
+                    clearHoverGuard();
+                    setOpenMenuId((prev) =>
+                      prev === item.id ? null : item.id,
+                    );
+                  }}
                   onKeyDown={(event) => handleTriggerKeyDown(event, item)}
                   className={cn(
                     "group relative inline-flex min-h-touch items-center gap-1.5 rounded-button px-3 text-sm whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring xl:px-4",

@@ -180,6 +180,13 @@ export function RelatedProjectsGrid({
               );
             })}
           </StaggerReveal>
+
+          {projects.every((p) => p.isPlaceholder) ? (
+            <p className="text-supporting text-text-secondary">
+              Sample project data displayed for private preview only. Not
+              verified company achievements.
+            </p>
+          ) : null}
         </div>
       </Container>
     </Section>

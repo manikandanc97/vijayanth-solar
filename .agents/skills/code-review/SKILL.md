@@ -18,6 +18,7 @@ Catch rule violations, regressions, duplication, and quality issues before marki
 
 - `AGENTS.md`
 - `docs/DESIGN.md`
+- `docs/ADMIN-DESIGN.md` (for `/admin` CMS reviews)
 - `docs/ARCHITECTURE.md`
 - `docs/COMPONENTS.md`
 

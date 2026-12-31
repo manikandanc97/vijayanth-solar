@@ -110,6 +110,7 @@ test.describe("About Our Company Section", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     await page.locator("#about").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
     const results = await new AxeBuilder({ page })
       .include("#about")
       .withTags(["wcag2a", "wcag2aa", "wcag22aa"])

@@ -197,6 +197,7 @@ test.describe("Our Businesses Section", () => {
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.locator("#businesses").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
     const desktopResults = await new AxeBuilder({ page })
       .include("#businesses")
       .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
@@ -205,6 +206,7 @@ test.describe("Our Businesses Section", () => {
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator("#businesses").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
     const mobileResults = await new AxeBuilder({ page })
       .include("#businesses")
       .withTags(["wcag2a", "wcag2aa", "wcag22aa"])

@@ -43,7 +43,7 @@ test.describe("Why Choose Us Section", () => {
 
     // Image loads cleanly (wait for lazy-loaded next/image decode after scroll)
     const image = section.getByRole("img", {
-      name: /Renewable energy engineers inspecting a large-scale photovoltaic solar power plant/i,
+      name: /Engineers inspecting utility-scale photovoltaic solar panels/i,
     });
     await expect(image).toBeVisible();
     await expect
@@ -117,6 +117,7 @@ test.describe("Why Choose Us Section", () => {
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.locator("#why-choose-us").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
     const desktopResults = await new AxeBuilder({ page })
       .include("#why-choose-us")
       .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
@@ -124,6 +125,7 @@ test.describe("Why Choose Us Section", () => {
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator("#why-choose-us").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
     const mobileResults = await new AxeBuilder({ page })
       .include("#why-choose-us")
       .withTags(["wcag2a", "wcag2aa", "wcag22aa"])

@@ -78,6 +78,7 @@ export function GoogleReviewsCarousel({
 
         <div className="flex items-center gap-2 sm:gap-3">
           <div
+            role="img"
             className="inline-flex items-center gap-1 text-coral"
             aria-label={ratingPlaceholderLabel}
           >

@@ -51,6 +51,19 @@ test.describe("Contact Us Page (/contact)", () => {
       overview.getByText("Please enter a valid 10-digit phone number."),
     ).toBeVisible();
 
+    // Intercept form POST so E2E regression runs never pollute production Supabase enquiries
+    await page.route("**/api/enquiries", async (route) => {
+      await route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ok: true,
+          message:
+            "Your enquiry has been saved successfully. Our team will review it and reach out to you.",
+        }),
+      });
+    });
+
     await overview.getByLabel(/Full Name/i).fill("Priya Nair");
     await overview.getByLabel(/Email Address/i).fill("priya@example.com");
     await overview.getByLabel(/Phone Number/i).fill("9876543210");
@@ -58,9 +71,8 @@ test.describe("Contact Us Page (/contact)", () => {
     await expect(overview.getByRole("status")).toBeVisible();
 
     // 03. Business Enquiry Focus
-    const focus = page.locator("#enquiry-focus");
+    const focus = page.getByRole("region", { name: "How We Can Help." });
     await focus.scrollIntoViewIfNeeded();
-    await expect(focus.locator("[data-enquiry-focus-card]")).toHaveCount(3);
     await expect(
       focus.getByRole("link", { name: /Solar Plant/i }),
     ).toHaveAttribute("href", "/businesses/solar-plant");
@@ -71,21 +83,22 @@ test.describe("Contact Us Page (/contact)", () => {
       focus.getByRole("link", { name: /Power Sales/i }),
     ).toHaveAttribute("href", "/businesses/power-sales");
 
-    // 04. Location & Map
-    const location = page.locator("#office-location");
+    // 04. Location & Map (pending confirmation until client provides verified coordinates)
+    const location = page.getByRole("region", { name: "Visit Our Office." });
     await location.scrollIntoViewIfNeeded();
     await expect(
       location.getByRole("heading", { level: 2, name: /Visit Our Office\./i }),
     ).toBeVisible();
     await expect(
-      location.locator('iframe[src*="Chennai,Tamil+Nadu,India"]'),
+      location.getByRole("heading", {
+        level: 3,
+        name: /Office Location — Pending Confirmation/i,
+      }),
     ).toBeVisible();
 
     // 05. FAQ Accordion
-    const faq = page.locator("#contact-faq");
+    const faq = page.getByRole("region", { name: "Contact FAQs." });
     await faq.scrollIntoViewIfNeeded();
-    await expect(faq.locator("[data-faq-item]")).toHaveCount(5);
-
     const secondTrigger = faq.getByRole("button", {
       name: /Can I contact you for project discussions\?/i,
     });

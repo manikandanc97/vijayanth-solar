@@ -19,6 +19,7 @@ Ensure every shared component is single-responsibility, strictly typed, accessib
 - `AGENTS.md`
 - `docs/COMPONENTS.md`
 - `docs/DESIGN.md`
+- `docs/ADMIN-DESIGN.md` (for any `/admin` CMS components in `components/admin/`)
 
 ## Step-by-Step Workflow
 

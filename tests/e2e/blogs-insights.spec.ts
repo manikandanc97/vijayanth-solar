@@ -34,13 +34,16 @@ test.describe("Blogs & Insights Section", () => {
     // Allow scroll reveal animations to finish
     await page.waitForTimeout(1500);
 
-    // Verify section placement right after Google Reviews
+    // Verify section placement after Google Reviews when reviews are published,
+    // or after Why Choose Us while placeholder reviews remain unpublished.
     const sectionOrder = await page.evaluate(() => {
       const reviews = document.querySelector("#google-reviews");
+      const whyChooseUs = document.querySelector("#why-choose-us");
+      const preceding = reviews ?? whyChooseUs;
       const blogs = document.querySelector("#blogs-insights");
-      if (!reviews || !blogs) return null;
+      if (!preceding || !blogs) return null;
       return Boolean(
-        reviews.compareDocumentPosition(blogs) &
+        preceding.compareDocumentPosition(blogs) &
         Node.DOCUMENT_POSITION_FOLLOWING,
       );
     });

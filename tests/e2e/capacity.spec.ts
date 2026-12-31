@@ -58,7 +58,7 @@ test.describe("Renewable Energy Capacity Section", () => {
 
     await expect(solar).toBeVisible();
     await expect(solar).toHaveAttribute("data-capacity-scope", "installed");
-    await expect(solar).toHaveAttribute("data-capacity-unit", "kW");
+    await expect(solar).toHaveAttribute("data-capacity-unit", "MW");
 
     await expect(wind).toBeVisible();
     await expect(wind).toHaveAttribute("data-capacity-scope", "installed");
@@ -66,7 +66,7 @@ test.describe("Renewable Energy Capacity Section", () => {
 
     await expect(ongoing).toBeVisible();
     await expect(ongoing).toHaveAttribute("data-capacity-scope", "planned");
-    await expect(ongoing).toHaveAttribute("data-capacity-unit", "kW");
+    await expect(ongoing).toHaveAttribute("data-capacity-unit", "MW");
 
     // Verify all 3 supporting metric columns align on the same row at desktop
     const boxes = await Promise.all([
@@ -127,6 +127,7 @@ test.describe("Renewable Energy Capacity Section", () => {
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.locator("#energy-footprint").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
     const desktopResults = await new AxeBuilder({ page })
       .include("#energy-footprint")
       .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
@@ -134,6 +135,7 @@ test.describe("Renewable Energy Capacity Section", () => {
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator("#energy-footprint").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
     const mobileResults = await new AxeBuilder({ page })
       .include("#energy-footprint")
       .withTags(["wcag2a", "wcag2aa", "wcag22aa"])

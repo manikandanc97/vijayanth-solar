@@ -81,7 +81,7 @@ export function BlogsInsightsSection({ content }: BlogsInsightsSectionProps) {
 
                 <div className="flex items-end justify-between gap-4 bg-forest p-5 lg:p-6">
                   <div className="flex flex-col gap-1.5 lg:gap-2">
-                    <span className="text-eyebrow font-sans font-semibold text-coral">
+                    <span className="text-eyebrow font-sans font-semibold text-coral-on-dark">
                       {featuredArticle.category}
                     </span>
                     <h3 className="text-feature-title font-display font-semibold text-balance text-cream lg:text-card-title">

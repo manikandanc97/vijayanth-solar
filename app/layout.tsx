@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Manrope } from "next/font/google";
-import { AnimationProvider } from "@/components/animations/animation-provider";
-import { Footer } from "@/components/layout/footer";
-import { GlobalLoader } from "@/components/layout/global-loader";
-import { Header } from "@/components/layout/header";
 import { siteConfig } from "@/config/site";
+import { getPublicSiteSettings } from "@/services/content.service";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -21,18 +18,35 @@ const inter = Inter({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: `${siteConfig.name} — Renewable Energy Solutions`,
-    template: `%s | ${siteConfig.name}`,
-  },
-  description: siteConfig.description,
-  metadataBase: siteConfig.url ? new URL(siteConfig.url) : undefined,
-  robots: {
-    index: siteConfig.allowIndexing,
-    follow: siteConfig.allowIndexing,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getPublicSiteSettings();
+  const brandName = settings?.company.name ?? siteConfig.name;
+  const defaultTitle =
+    settings?.seo.defaultTitle ?? `${brandName} — Renewable Energy Solutions`;
+  const description =
+    settings?.seo.defaultDescription ?? siteConfig.description;
+  const ogImage = settings?.defaultOgImage;
+
+  return {
+    title: {
+      default: defaultTitle,
+      template: `%s | ${brandName}`,
+    },
+    description,
+    metadataBase: siteConfig.url ? new URL(siteConfig.url) : undefined,
+    robots: {
+      index: siteConfig.allowIndexing,
+      follow: siteConfig.allowIndexing,
+    },
+    ...(ogImage
+      ? {
+          openGraph: {
+            images: [{ url: ogImage.url, alt: ogImage.alt || brandName }],
+          },
+        }
+      : {}),
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -44,12 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to main content
         </a>
-        <AnimationProvider hasInitialLoader>
-          <GlobalLoader />
-          <Header />
-          {children}
-          <Footer />
-        </AnimationProvider>
+        {children}
       </body>
     </html>
   );

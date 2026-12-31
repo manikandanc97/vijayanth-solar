@@ -16,7 +16,7 @@
   --color-forest: #174d35;
   --color-dark: #17392a;
   --color-coral: #ff7867;
-  --color-coral-foreground: var(--color-forest);
+  --color-coral-foreground: var(--color-dark);
 
   /* Supporting Brand Palette */
   --color-surface-white: #ffffff;
@@ -25,11 +25,21 @@
   --color-coral-hover: #f26655;
   --color-heading-accent: #b94e40;
   --color-success: #15803d;
+  --color-success-surface: #dcfce7;
   --color-error: #b91c1c;
+  --color-error-surface: #fee2e2;
+  --color-warning: #92400e;
+  --color-warning-surface: #fef3c7;
+  --color-info: #1e40af;
+  --color-info-surface: #dbeafe;
+  --color-sidebar-hover: #1d573d;
+  --color-sidebar-active: #215f44;
 
   /* Accessible CTA Token (5.20:1 contrast against Cream #F8F4E8) */
   --color-coral-accessible: #b53d2f;
   --color-coral-accessible-hover: #9e3327;
+  /* Accessible Coral text token on Forest Green #174D35 (4.77:1 contrast) */
+  --color-coral-on-dark: #ff9a8c;
 
   /* Official Google Brand Mark Tokens (used only inside GoogleIcon) */
   --color-google-blue: #4285f4;
@@ -58,6 +68,9 @@
   /* Layout & Component Dimensions */
   --spacing-site: 80rem;
   --spacing-header: 5rem;
+  --spacing-admin-topbar: 4rem;
+  --spacing-admin-sidebar: 16rem;
+  --spacing-admin-sidebar-collapsed: 4.5rem;
   --spacing-button: 3rem;
   --spacing-touch: 2.75rem;
   --spacing-section-y: 6rem;

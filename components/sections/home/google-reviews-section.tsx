@@ -60,6 +60,7 @@ export function GoogleReviewsSection({ content }: GoogleReviewsSectionProps) {
                         {content.summaryTitle}
                       </span>
                       <span
+                        role="img"
                         className="inline-flex items-center gap-0.5 text-coral-accessible"
                         aria-label="Placeholder rating stars"
                       >

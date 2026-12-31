@@ -148,6 +148,7 @@ test.describe("Featured Projects Section", () => {
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.locator("#projects").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
     const desktopResults = await new AxeBuilder({ page })
       .include("#projects")
       .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
@@ -155,24 +156,13 @@ test.describe("Featured Projects Section", () => {
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator("#projects").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1200);
     const mobileResults = await new AxeBuilder({ page })
       .include("#projects")
       .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
       .analyze();
 
-    // Documented contrast exception: approved Coral (#FF7867) + Cream (#F8F4E8) CTA button (2.35:1)
-    const unexpectedDesktop = desktopResults.violations.filter(
-      (v) => v.id !== "color-contrast",
-    );
-    const unexpectedMobile = mobileResults.violations.filter(
-      (v) => v.id !== "color-contrast",
-    );
-    expect(unexpectedDesktop).toEqual([]);
-    expect(unexpectedMobile).toEqual([]);
-
-    const contrastNodes = desktopResults.violations
-      .filter((v) => v.id === "color-contrast")
-      .flatMap((v) => v.nodes.map((n) => n.target.join(" ")));
-    console.log("Desktop color-contrast nodes:", contrastNodes);
+    expect(desktopResults.violations).toEqual([]);
+    expect(mobileResults.violations).toEqual([]);
   });
 });

@@ -12,11 +12,10 @@ import {
 import { FooterYear } from "@/components/layout/footer-year";
 import { FooterWatermark } from "@/components/patterns/footer-watermark";
 import { SolarGridPattern } from "@/components/patterns/solar-grid-pattern";
-import { primaryNavigation } from "@/config/navigation";
 import { buildWhatsAppDirectLink } from "@/lib/utils/whatsapp";
 import {
-  getCompanyInfo,
-  getContactInfo,
+  getPublicNavigation,
+  getPublicSiteSettings,
   getSocialLinks,
 } from "@/services/content.service";
 import type { SocialLink } from "@/types/content";
@@ -93,11 +92,29 @@ function SocialGlyph({ id }: { id: SocialLink["id"] }) {
  * Shares navigation, company info, contact details, and social links with Header and ContactSection.
  */
 export async function Footer() {
-  const [company, contact, socialLinks] = await Promise.all([
-    getCompanyInfo(),
-    getContactInfo(),
+  const [settings, navigation, socialLinks] = await Promise.all([
+    getPublicSiteSettings(),
+    getPublicNavigation(),
     getSocialLinks(),
   ]);
+
+  const company = settings?.company ?? {
+    id: "site-settings",
+    name: "Vidhyan Cosmic Powers",
+    brandSubtitle: "",
+    tagline: "",
+    description: "",
+    verified: false,
+  };
+  const contact = settings?.contact ?? {
+    phone: null,
+    email: null,
+    whatsappNumber: null,
+    address: null,
+    verified: false,
+  };
+  const footerLogoSrc = settings?.logoDark?.url || "/logos/Vijayan D B.png";
+  const footerLogoAlt = settings?.logoDark?.alt || `${company.name} logo`;
 
   const directWhatsApp = buildWhatsAppDirectLink(contact.whatsappNumber);
   const phoneHref = contact.phone
@@ -105,11 +122,14 @@ export async function Footer() {
     : null;
   const emailHref = contact.email ? `mailto:${contact.email}` : null;
 
+  const primaryNavigation = navigation.header;
   const businessesNav = primaryNavigation.find(
-    (item) => item.id === "nav-businesses",
+    (item) =>
+      item.href === "/businesses" ||
+      (item.children && item.children.length > 0),
   );
   const exploreLinkItems: FooterNavLinkItem[] = primaryNavigation
-    .filter((item) => item.id !== "nav-businesses")
+    .filter((item) => item.id !== businessesNav?.id)
     .map((item) => ({
       id: item.id,
       label: item.label,
@@ -167,8 +187,8 @@ export async function Footer() {
                 className="group inline-flex min-h-touch items-center self-start rounded-button transition-opacity duration-200 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               >
                 <Image
-                  src="/logos/Vijayan D B.png"
-                  alt={`${company.name} logo`}
+                  src={footerLogoSrc}
+                  alt={footerLogoAlt}
                   width={192}
                   height={192}
                   sizes="(max-width: 1023px) 160px, 192px"

@@ -13,6 +13,7 @@ export interface FadeInProps {
   delay?: number;
   duration?: number;
   scale?: number;
+  animateOpacity?: boolean;
   immediate?: boolean;
   start?: string;
   className?: string;
@@ -30,6 +31,7 @@ export function FadeIn({
   delay = 0,
   duration = MOTION_PRESETS.duration.fade,
   scale,
+  animateOpacity = true,
   immediate = false,
   start = MOTION_PRESETS.trigger.contentStart,
   className,
@@ -43,7 +45,7 @@ export function FadeIn({
       const el = ref.current;
       if (!el || !canPlay || revealed.has(el)) return;
 
-      const startVars: gsap.TweenVars = { opacity: 0 };
+      const startVars: gsap.TweenVars = animateOpacity ? { opacity: 0 } : {};
       if (direction === "up") startVars.y = distance;
       if (direction === "down") startVars.y = -distance;
       if (direction === "left") startVars.x = distance;
@@ -77,6 +79,7 @@ export function FadeIn({
         delay,
         duration,
         scale,
+        animateOpacity,
         immediate,
         canPlay,
         start,

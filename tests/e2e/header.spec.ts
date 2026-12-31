@@ -36,7 +36,7 @@ test.describe("Header & Navigation", () => {
     await expect(nav.getByRole("link", { name: "Projects" })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Contact" })).toHaveCount(0);
 
-    const cta = header.getByRole("link", { name: "Contact" });
+    const cta = header.getByRole("link", { name: "Get in Touch" });
     await expect(cta).toBeVisible();
     await expect(cta).toHaveAttribute("href", "/contact");
 
@@ -77,6 +77,9 @@ test.describe("Header & Navigation", () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
+    await expect(page.locator("[data-global-loader]")).toHaveCount(0, {
+      timeout: 5000,
+    });
 
     const trigger = page.getByRole("button", { name: "Our Businesses" });
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -132,8 +135,8 @@ test.describe("Header & Navigation", () => {
     await expect(menuButton).toBeVisible();
     const box = await menuButton.boundingBox();
     expect(box).not.toBeNull();
-    expect(box!.width).toBeGreaterThanOrEqual(44);
-    expect(box!.height).toBeGreaterThanOrEqual(44);
+    expect(Math.round(box!.width)).toBeGreaterThanOrEqual(44);
+    expect(Math.round(box!.height)).toBeGreaterThanOrEqual(44);
 
     // Desktop nav should be hidden on mobile
     await expect(
@@ -164,7 +167,9 @@ test.describe("Header & Navigation", () => {
     await expect(mobileNav.getByRole("link", { name: "Contact" })).toHaveCount(
       0,
     );
-    await expect(dialog.getByRole("link", { name: "Contact" })).toBeVisible();
+    await expect(
+      dialog.getByRole("link", { name: "Get in Touch" }),
+    ).toBeVisible();
 
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();

@@ -114,20 +114,50 @@ export function LocationMapSection({
             </FadeIn>
           </div>
 
-          {/* Right Embedded Google Map (Chennai, Tamil Nadu) */}
+          {/* Right Map Panel: Live Google Map only when verified directionsHref is configured */}
           <FadeIn
             direction="up"
             delay={0.16}
             className="relative flex aspect-video min-h-80 w-full overflow-hidden rounded-card border border-subtle bg-muted lg:col-span-7 lg:aspect-auto"
           >
-            <iframe
-              title={content.mapTitle}
-              src="https://www.google.com/maps?q=Chennai,Tamil+Nadu,India&output=embed"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-              className="h-full min-h-80 w-full border-0"
-            />
+            {content.directionsHref ? (
+              <iframe
+                title={content.mapTitle}
+                src={
+                  address
+                    ? `https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`
+                    : content.directionsHref
+                }
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+                className="h-full min-h-80 w-full border-0"
+              />
+            ) : (
+              <div
+                role="region"
+                aria-label={content.mapTitle}
+                className="flex h-full min-h-80 w-full flex-col items-center justify-center gap-4 bg-muted p-8 text-center"
+              >
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-subtle bg-cream text-forest"
+                >
+                  <MapPin className="h-6 w-6" strokeWidth={1.7} />
+                </span>
+                <div className="flex max-w-md flex-col gap-1.5">
+                  <p className="text-eyebrow text-forest">
+                    {content.mapStatusLabel || "Location to be updated"}
+                  </p>
+                  <h3 className="text-feature-title font-display font-semibold text-dark">
+                    {content.mapTitle}
+                  </h3>
+                  <p className="text-body text-text-secondary">
+                    {content.mapDescription}
+                  </p>
+                </div>
+              </div>
+            )}
           </FadeIn>
         </div>
       </Container>

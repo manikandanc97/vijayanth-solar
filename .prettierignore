@@ -8,3 +8,4 @@ test-results
 package-lock.json
 next-env.d.ts
 *.tsbuildinfo
+supabase/.temp

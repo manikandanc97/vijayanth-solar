@@ -124,6 +124,56 @@ Track all reusable components, their variants, and implementation status.
 | `StaggerReveal`      | Completed | `stagger-reveal.tsx`       | Staggered scroll entrance for card grids, feature lists, contact rows, and footer columns                                                                   |
 | `CountUp`            | Completed | `count-up.tsx`             | Scroll-triggered counter preserving decimals, commas, leading zeros; skips non-numeric placeholders                                                         |
 
+## Admin CMS Components (`components/admin/`)
+
+See `docs/ADMIN-DESIGN.md` for full CMS layout, color, typography, and accessibility specifications. Re-exported from `components/admin/index.ts`.
+
+| Component            | Status    | File                       | Notes                                                                                                        |
+| :------------------- | :-------- | :------------------------- | :----------------------------------------------------------------------------------------------------------- |
+| `AdminShell`         | Completed | `admin-shell.tsx`          | Protected workspace wrapper coordinating sidebar collapse, mobile drawer, and `AdminToastProvider`           |
+| `AdminSidebar`       | Completed | `admin-sidebar.tsx`        | Fixed Forest Green desktop sidebar (`w-64` / `w-18`), accessible mobile Radix Dialog drawer, Logout action   |
+| `AdminTopbar`        | Completed | `admin-topbar.tsx`         | Sticky white topbar with mobile trigger, route title, View Website link, and Admin account dropdown menu     |
+| `AdminDashboardView` | Completed | `admin-dashboard-view.tsx` | Live dashboard KPI cards, recent updates/audit tables, refresh via `GET /api/admin/dashboard`, quick actions |
+| `AdminPageHeader`    | Completed | `admin-page-header.tsx`    | Breadcrumbs, compact Manrope title, description, and actions slot                                            |
+| `AdminStatCard`      | Completed | `admin-stat-card.tsx`      | KPI stat card with `tabular-nums`, icon badge, and optional status breakdown chips                           |
+| `AdminDataTable`     | Completed | `admin-data-table.tsx`     | Typed responsive table (`overflow-x-auto`) with built-in loading, error, and empty states                    |
+| `TableToolbar`       | Completed | `table-toolbar.tsx`        | Responsive toolbar for search, filters, result count, and actions                                            |
+| `SearchInput`        | Completed | `search-input.tsx`         | Accessible search input with leading icon and clear button                                                   |
+| `StatusBadge`        | Completed | `status-badge.tsx`         | Semantic admin status badge (`published`, `draft`, `archived`, `new`, `in_progress`, `resolved`, etc.)       |
+| `Pagination`         | Completed | `pagination.tsx`           | Accessible Previous/Next pagination with range summary                                                       |
+| `FormField`          | Completed | `form-field.tsx`           | Light-surface admin wrapper over `components/ui/form-field.tsx`                                              |
+| `FormSection`        | Completed | `form-section.tsx`         | White bordered card grouping form fields in a responsive grid                                                |
+| `ConfirmDialog`      | Completed | `confirm-dialog.tsx`       | Radix Dialog confirmation modal with `default`/`danger` variants and loading dismiss guard                   |
+| `AdminToastProvider` | Completed | `toast.tsx`                | Context + `useAdminToast()` accessible live-region toast notifications                                       |
+| `EmptyState`         | Completed | `empty-state.tsx`          | Dashed bordered empty state with icon, guidance, and optional action                                         |
+| `LoadingSkeleton`    | Completed | `loading-skeleton.tsx`     | `LoadingSkeleton`, `StatCardSkeleton`, `TableSkeleton`, and `DashboardSkeleton`                              |
+| `ErrorState`         | Completed | `error-state.tsx`          | Accessible `role="alert"` error recovery card with Retry action                                              |
+
+## Admin CMS Components (`components/admin/`)
+
+See `docs/ADMIN-DESIGN.md` for full CMS layout, color, typography, and accessibility specifications. Re-exported from `components/admin/index.ts`.
+
+| Component            | Status    | File                       | Notes                                                                                                        |
+| :------------------- | :-------- | :------------------------- | :----------------------------------------------------------------------------------------------------------- |
+| `AdminShell`         | Completed | `admin-shell.tsx`          | Protected workspace wrapper coordinating sidebar collapse, mobile drawer, and `AdminToastProvider`           |
+| `AdminSidebar`       | Completed | `admin-sidebar.tsx`        | Fixed Forest Green desktop sidebar (`w-64` / `w-18`), accessible mobile Radix Dialog drawer, Logout action   |
+| `AdminTopbar`        | Completed | `admin-topbar.tsx`         | Sticky white topbar with mobile trigger, route title, View Website link, and Admin account dropdown menu     |
+| `AdminDashboardView` | Completed | `admin-dashboard-view.tsx` | Live dashboard KPI cards, recent updates/audit tables, refresh via `GET /api/admin/dashboard`, quick actions |
+| `AdminPageHeader`    | Completed | `admin-page-header.tsx`    | Breadcrumbs, compact Manrope title, description, and actions slot                                            |
+| `AdminStatCard`      | Completed | `admin-stat-card.tsx`      | KPI stat card with `tabular-nums`, icon badge, and optional status breakdown chips                           |
+| `AdminDataTable`     | Completed | `admin-data-table.tsx`     | Typed responsive table (`overflow-x-auto`) with built-in loading, error, and empty states                    |
+| `TableToolbar`       | Completed | `table-toolbar.tsx`        | Responsive toolbar for search, filters, result count, and actions                                            |
+| `SearchInput`        | Completed | `search-input.tsx`         | Accessible search input with leading icon and clear button                                                   |
+| `StatusBadge`        | Completed | `status-badge.tsx`         | Semantic admin status badge (`published`, `draft`, `archived`, `new`, `in_progress`, `resolved`, etc.)       |
+| `Pagination`         | Completed | `pagination.tsx`           | Accessible Previous/Next pagination with range summary                                                       |
+| `FormField`          | Completed | `form-field.tsx`           | Light-surface admin wrapper over `components/ui/form-field.tsx`                                              |
+| `FormSection`        | Completed | `form-section.tsx`         | White bordered card grouping form fields in a responsive grid                                                |
+| `ConfirmDialog`      | Completed | `confirm-dialog.tsx`       | Radix Dialog confirmation modal with `default`/`danger` variants and loading dismiss guard                   |
+| `AdminToastProvider` | Completed | `toast.tsx`                | Context + `useAdminToast()` accessible live-region toast notifications                                       |
+| `EmptyState`         | Completed | `empty-state.tsx`          | Dashed bordered empty state with icon, guidance, and optional action                                         |
+| `LoadingSkeleton`    | Completed | `loading-skeleton.tsx`     | `LoadingSkeleton`, `StatCardSkeleton`, `TableSkeleton`, and `DashboardSkeleton`                              |
+| `ErrorState`         | Completed | `error-state.tsx`          | Accessible `role="alert"` error recovery card with Retry action                                              |
+
 ## Usage Conventions
 
 - Compose class names with `cn()` from `@/lib/utils/cn`.

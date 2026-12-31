@@ -58,7 +58,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
                 <span
                   className={cn(
                     "shrink-0 pt-0.5 text-supporting font-display font-bold tabular-nums transition-colors duration-300 lg:pt-0",
-                    isExpanded ? "text-coral" : "text-text-secondary",
+                    isExpanded ? "text-coral-on-dark" : "text-text-secondary",
                   )}
                 >
                   {item.number}

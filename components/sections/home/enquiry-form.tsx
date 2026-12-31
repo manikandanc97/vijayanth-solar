@@ -31,7 +31,7 @@ export interface EnquiryFormProps {
 }
 
 interface SubmissionStatus {
-  kind: "opened" | "unconfigured";
+  kind: "saved_with_whatsapp" | "saved_no_whatsapp" | "error";
   href: string | null;
   message: string;
 }
@@ -44,11 +44,14 @@ export function EnquiryForm({
   whatsappUnavailableNote,
 }: EnquiryFormProps) {
   const [status, setStatus] = useState<SubmissionStatus | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
 
   const {
     register,
     control,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<EnquiryFormValues>({
     resolver: zodResolver(enquirySchema),
@@ -61,25 +64,73 @@ export function EnquiryForm({
     },
   });
 
-  const onSubmit = (values: EnquiryFormValues) => {
-    const result = buildWhatsAppEnquiryLink(whatsappNumber, values);
+  const onSubmit = async (values: EnquiryFormValues) => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setStatus(null);
 
-    if (result.isConfigured && result.href) {
-      window.open(result.href, "_blank", "noopener,noreferrer");
-      setStatus({
-        kind: "opened",
-        href: result.href,
-        message:
-          "WhatsApp opened with your enquiry pre-filled. Please review and send it manually in WhatsApp.",
+    try {
+      const response = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: values.fullName,
+          email: values.email,
+          phone: values.phone,
+          businessCategory: values.businessCategory ?? "",
+          message: values.message ?? "",
+          website: honeypot,
+        }),
       });
-      return;
-    }
 
-    setStatus({
-      kind: "unconfigured",
-      href: null,
-      message: result.message,
-    });
+      const payload = (await response.json().catch(() => null)) as
+        | { ok: true; data: { id: string; createdAt: string } }
+        | { ok: false; error?: { message?: string } }
+        | null;
+
+      if (!response.ok || !payload || !payload.ok) {
+        const message =
+          payload && !payload.ok
+            ? payload.error?.message ||
+              "We could not save your enquiry. Please check your details and try again."
+            : "We could not save your enquiry. Please try again.";
+        setStatus({
+          kind: "error",
+          href: null,
+          message,
+        });
+        return;
+      }
+
+      const whatsappResult = buildWhatsAppEnquiryLink(whatsappNumber, values);
+      reset();
+      setHoneypot("");
+
+      if (whatsappResult.isConfigured && whatsappResult.href) {
+        setStatus({
+          kind: "saved_with_whatsapp",
+          href: whatsappResult.href,
+          message:
+            "Your enquiry has been saved. You can continue on WhatsApp with your details pre-filled and send it manually.",
+        });
+      } else {
+        setStatus({
+          kind: "saved_no_whatsapp",
+          href: null,
+          message:
+            "Your enquiry has been saved successfully. Our team will review it and reach out to you.",
+        });
+      }
+    } catch {
+      setStatus({
+        kind: "error",
+        href: null,
+        message:
+          "Unable to reach the server. Your form details are preserved—please check your connection and try again.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -89,6 +140,19 @@ export function EnquiryForm({
       onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-4"
     >
+      {/* Honeypot field — hidden from real users */}
+      <div className="sr-only" aria-hidden="true">
+        <label htmlFor="enquiry-website">Website</label>
+        <input
+          id="enquiry-website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+        />
+      </div>
       <FormField
         id="enquiry-name"
         label="Full Name"
@@ -212,16 +276,20 @@ export function EnquiryForm({
         <Button
           type="submit"
           variant="coral"
+          loading={isSubmitting}
+          disabled={isSubmitting}
           className="group w-full"
           leadingIcon={<WhatsAppIcon className="h-5 w-5" />}
           trailingIcon={
-            <Send
-              aria-hidden="true"
-              className="h-4.5 w-4.5 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
-            />
+            isSubmitting ? undefined : (
+              <Send
+                aria-hidden="true"
+                className="h-4.5 w-4.5 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+              />
+            )
           }
         >
-          {submitLabel}
+          {isSubmitting ? "Saving enquiry..." : submitLabel}
         </Button>
         <p className="text-center text-supporting text-cream">
           {manualSendNote}
@@ -230,30 +298,36 @@ export function EnquiryForm({
 
       {status ? (
         <div
-          role="status"
+          role={status.kind === "error" ? "alert" : "status"}
           aria-live="polite"
           className="flex flex-col gap-2 rounded-input border border-border-dark bg-dark p-4 text-supporting text-cream"
         >
-          {status.kind === "opened" && status.href ? (
+          {status.kind === "saved_with_whatsapp" && status.href ? (
             <>
               <p>{status.message}</p>
+              <p className="text-xs text-text-inverse-muted">
+                Note: Your WhatsApp message is not sent automatically until you
+                confirm and send it in WhatsApp.
+              </p>
               <a
                 href={status.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-coral underline underline-offset-4 hover:text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                className="inline-flex w-fit items-center gap-2 font-medium text-coral underline underline-offset-4 hover:text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               >
-                Open WhatsApp again
+                <WhatsAppIcon className="h-4 w-4 shrink-0" />
+                <span>Continue on WhatsApp</span>
               </a>
             </>
-          ) : (
+          ) : status.kind === "saved_no_whatsapp" ? (
             <>
-              <p>{whatsappUnavailableNote}</p>
+              <p>{status.message}</p>
               <p className="text-text-inverse-muted">
-                Your enquiry has not been sent. Please verify the company
-                WhatsApp number before enabling submission.
+                {whatsappUnavailableNote}
               </p>
             </>
+          ) : (
+            <p className="text-coral">{status.message}</p>
           )}
         </div>
       ) : null}

@@ -135,6 +135,7 @@ export function AboutSection({ content }: AboutSectionProps) {
               distance={MOTION_PRESETS.distance.subtle}
               duration={MOTION_PRESETS.duration.fade}
               delay={0.14}
+              animateOpacity={false}
               start="top 92%"
               className="absolute about-highlight-card z-30 flex flex-col justify-between gap-2 rounded-card bg-forest p-3 md:p-5 lg:gap-3 lg:p-6"
             >

@@ -42,11 +42,9 @@ test.describe("Global Footer (Section 09)", () => {
       exploreNav.getByRole("link", { name: "About Us" }),
     ).toBeVisible();
     await expect(
-      exploreNav.getByRole("link", { name: "Our Businesses" }),
-    ).toBeVisible();
-    await expect(
       exploreNav.getByRole("link", { name: "Projects" }),
     ).toBeVisible();
+    await expect(exploreNav.getByRole("link", { name: "Blogs" })).toBeVisible();
     await expect(
       exploreNav.getByRole("link", { name: "Contact" }),
     ).toBeVisible();
@@ -64,13 +62,15 @@ test.describe("Global Footer (Section 09)", () => {
       businessNav.getByRole("link", { name: "Power Sales" }),
     ).toBeVisible();
 
-    // Shared dummy contact details (office address remains pending)
-    await expect(
-      footer.getByRole("link", { name: "9876543210" }),
-    ).toBeVisible();
+    // Pending contact placeholders (no unverified phone/email leaked publicly)
+    await expect(footer.getByRole("link", { name: "9876543210" })).toHaveCount(
+      0,
+    );
     await expect(
       footer.getByRole("link", { name: "info@cosmicpowers.com" }),
-    ).toBeVisible();
+    ).toHaveCount(0);
+    await expect(footer.getByText("Phone number to be updated")).toBeVisible();
+    await expect(footer.getByText("Email to be updated")).toBeVisible();
     await expect(
       footer.getByText("Office address to be updated"),
     ).toBeVisible();
@@ -113,9 +113,14 @@ test.describe("Global Footer (Section 09)", () => {
       path: path.join(SCREENSHOT_DIR, "footer-1440.png"),
     });
 
-    // Functional Back to Top button
-    const scrollBefore = await page.evaluate(() => window.scrollY);
-    expect(scrollBefore).toBeGreaterThan(200);
+    // Functional Back to Top button (ensure GlobalLoader has released scroll lock)
+    await expect(page.locator("[data-global-loader]")).toHaveCount(0, {
+      timeout: 5000,
+    });
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect
+      .poll(async () => page.evaluate(() => window.scrollY), { timeout: 5000 })
+      .toBeGreaterThan(200);
     await footer.getByRole("button", { name: "Back to top" }).click();
     await expect
       .poll(async () => page.evaluate(() => window.scrollY), { timeout: 5000 })

@@ -23,7 +23,9 @@ test.describe("Blogs & Insights Pages", () => {
     await expect(
       page.getByRole("navigation", { name: "Breadcrumb" }),
     ).toBeVisible();
-    await expect(page.getByText("NEWS & INSIGHTS.")).toBeVisible();
+    await expect(
+      page.locator("#blogs-listing").getByText("NEWS & INSIGHTS."),
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", {
         level: 2,

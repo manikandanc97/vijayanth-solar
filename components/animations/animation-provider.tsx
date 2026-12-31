@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import {
   createContext,
   type ReactNode,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
@@ -46,13 +47,25 @@ export interface AnimationProviderProps {
  * height/font ScrollTrigger recalibration, and route-change refresh.
  * Preserves Server Component rendering for all descendants.
  */
+function RouteRefreshListener({ onChange }: { onChange: () => void }) {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    onChange();
+  }, [pathname, onChange]);
+
+  return null;
+}
+
 export function AnimationProvider({
   children,
   enableSmoothScroll = true,
   hasInitialLoader = false,
 }: AnimationProviderProps) {
-  const pathname = usePathname();
   const scheduleRefreshRef = useRef<(() => void) | null>(null);
+  const triggerRefresh = useCallback(() => {
+    scheduleRefreshRef.current?.();
+  }, []);
   const [isLoaderReady, setIsLoaderReady] = useState(!hasInitialLoader);
   const [isScrollUnlocked, setIsScrollUnlocked] = useState(!hasInitialLoader);
 
@@ -156,7 +169,7 @@ export function AnimationProvider({
 
   useEffect(() => {
     scheduleRefreshRef.current?.();
-  }, [pathname, isScrollUnlocked]);
+  }, [isScrollUnlocked]);
 
   return (
     <LoaderContext.Provider value={loaderValue}>
@@ -164,6 +177,9 @@ export function AnimationProvider({
         data-loader-ready={isLoaderReady ? "true" : "false"}
         className="contents"
       >
+        <Suspense fallback={null}>
+          <RouteRefreshListener onChange={triggerRefresh} />
+        </Suspense>
         {enableSmoothScroll && isScrollUnlocked ? <SmoothScroll /> : null}
         {children}
       </div>

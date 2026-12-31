@@ -11,6 +11,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:design": "node scripts/check-design-rules.mjs",
+    "check:supabase": "node scripts/verify-supabase.mjs",
     "test:e2e": "playwright test",
     "check": "npm run check:design && npm run typecheck && npm run lint && npm run format:check"
   },
@@ -23,6 +24,8 @@
     "@radix-ui/react-navigation-menu": "^1.4.8",
     "@radix-ui/react-select": "^2.5.3",
     "@radix-ui/react-slot": "^1.5.6",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "gsap": "^3.15.1",
@@ -46,6 +49,7 @@
     "eslint-config-next": "16.5.3",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "supabase": "^3.8.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
