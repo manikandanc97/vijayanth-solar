@@ -692,3 +692,65 @@ export interface PowerSalesPageContent {
   };
   faq: BusinessFaqBlock;
 }
+
+export interface ContactPageEnquiryFocusItem {
+  id: string;
+  title: string;
+  description: string;
+  href: string;
+  icon: BusinessShowcaseIconName;
+}
+
+export interface ContactPageContent {
+  hero: InnerPageHeroContent;
+  overview: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    description: string;
+    workingHoursLabel: string;
+    workingHoursValue: string;
+    socialLabel: string;
+    formTitle: string;
+    formSubtitle: string;
+    submitLabel: string;
+    manualSendNote: string;
+    whatsappUnavailableNote: string;
+    businessCategoryOptions: { value: string; label: string }[];
+    contact: ContactInfo;
+    socialLinks: SocialLink[];
+  };
+  enquiryFocus: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    description: string;
+    items: ContactPageEnquiryFocusItem[];
+  };
+  location: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    description: string;
+    addressLabel: string;
+    addressPlaceholder: string;
+    hoursLabel: string;
+    hoursPlaceholder: string;
+    mapTitle: string;
+    mapDescription: string;
+    mapStatusLabel: string;
+    directionsLabel: string;
+    directionsHref: string | null;
+  };
+  faq: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    description: string;
+    items: FaqItem[];
+  };
+}

@@ -12,6 +12,7 @@ import {
   projectsContent,
   socialLinksContent,
 } from "@/content/company";
+import { contactPageContent } from "@/content/contact";
 import {
   aboutContent,
   blogsInsightsContent,
@@ -36,6 +37,7 @@ import type {
   BusinessesContent,
   CompanyInfo,
   ContactInfo,
+  ContactPageContent,
   ContactSectionContent,
   EnergyCapacityContent,
   FaqSectionContent,
@@ -210,4 +212,20 @@ export async function getWindMillPageContent(): Promise<WindMillPageContent> {
 
 export async function getPowerSalesPageContent(): Promise<PowerSalesPageContent> {
   return powerSalesPageContent;
+}
+
+export async function getContactPageContent(): Promise<ContactPageContent> {
+  const [contact, socialLinks] = await Promise.all([
+    getContactInfo(),
+    getSocialLinks(),
+  ]);
+
+  return {
+    ...contactPageContent,
+    overview: {
+      ...contactPageContent.overview,
+      contact,
+      socialLinks,
+    },
+  };
 }

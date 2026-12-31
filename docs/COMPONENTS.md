@@ -52,6 +52,15 @@ Track all reusable components, their variants, and implementation status.
 | `BlogListingGrid` | Completed | `blog-listing-grid.tsx` | Client category filter (`All`, `Solar Energy`, `Wind Energy`, `Power Supply`, `Sustainability`, `aria-pressed`) paired with 2-column article grid |
 | `BlogArticleBody` | Completed | `blog-article-body.tsx` | Editorial article template (`max-w-3xl` reading width, cover image, semantic headings/lists/paragraphs, back button, 2 related articles)          |
 
+## Contact Us Sections (`components/sections/contact/`)
+
+| Component                | Status    | File                           | Notes                                                                                                                                             |
+| :----------------------- | :-------- | :----------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ContactOverviewSection` | Completed | `contact-overview-section.tsx` | Two-column layout: 4 compact contact cards (Phone, Email, Address, Working Hours) + social links beside shared `EnquiryForm` in Forest Green card |
+| `EnquiryFocusSection`    | Completed | `enquiry-focus-section.tsx`    | Three-column enquiry category overview (Solar Plant, Wind Mill, Power Sales) with approved energy icons linking to `/businesses/*`                |
+| `LocationMapSection`     | Completed | `location-map-section.tsx`     | Office address & hours panel paired with theme-matched Google Maps placeholder container (no fake coordinates)                                    |
+| `ContactFaqSection`      | Completed | `contact-faq-section.tsx`      | Compact split `SectionHeading` + shared `FaqAccordion` band for contact-specific FAQs                                                             |
+
 ## Homepage Sections (`components/sections/home/`)
 
 | Component                 | Status    | File                            | Notes                                                                                                                                                                                                         |

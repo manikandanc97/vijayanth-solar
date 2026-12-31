@@ -5,6 +5,7 @@ import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { FaqAccordion } from "@/components/sections/home/faq-accordion";
+import { FaqOrbitArtwork } from "@/components/sections/home/faq-orbit-artwork";
 import { Button } from "@/components/ui/button";
 import { MOTION_PRESETS } from "@/lib/animations/presets";
 import type { BusinessFaqBlock } from "@/types/content";
@@ -42,10 +43,11 @@ export function BusinessFaqSection({
               layout="left"
               surface="light"
             />
+            <FaqOrbitArtwork />
             <FadeIn
               direction="up"
               distance={MOTION_PRESETS.distance.subtle}
-              delay={0.14}
+              delay={0.24}
             >
               <Button asChild variant="coral" className="w-full sm:w-auto">
                 <Link href={content.cta.href}>

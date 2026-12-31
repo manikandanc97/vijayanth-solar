@@ -55,12 +55,10 @@ export const primaryNavigation: NavigationItem[] = [
     id: "nav-contact",
     label: "Contact",
     href: "/contact",
-    isPendingRoute: true,
   },
 ];
 
 export const headerCta: HeaderCtaConfig = {
   label: "Contact",
   href: "/contact",
-  isPendingRoute: true,
 };
