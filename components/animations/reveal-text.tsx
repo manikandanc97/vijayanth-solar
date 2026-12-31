@@ -121,8 +121,22 @@ export function RevealText({
         });
       });
 
+      const rect = target.getBoundingClientRect();
+      if (rect.bottom <= 0) {
+        stage?.revert();
+        revealed.add(target);
+        return;
+      }
+
+      const triggerRatio = isCharacterReveal ? 0.9 : 0.85;
+      const isAlreadyInView = rect.top <= window.innerHeight * triggerRatio;
+
       if (immediate) {
         reveal();
+      } else if (isAlreadyInView) {
+        if (isLoaderReady) {
+          reveal();
+        }
       } else {
         ScrollTrigger.create({
           trigger: target,
@@ -131,6 +145,11 @@ export function RevealText({
             : MOTION_PRESETS.trigger.start,
           once: MOTION_PRESETS.trigger.once,
           onEnter: () => reveal(),
+          onRefresh: (self) => {
+            if (isLoaderReady && (self.isActive || self.progress > 0)) {
+              reveal();
+            }
+          },
         });
       }
 
@@ -138,7 +157,14 @@ export function RevealText({
     },
     {
       scope: containerRef,
-      dependencies: [variant, delay, duration, immediate, canPlay],
+      dependencies: [
+        variant,
+        delay,
+        duration,
+        immediate,
+        canPlay,
+        isLoaderReady,
+      ],
     },
   );
 
