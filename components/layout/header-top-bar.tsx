@@ -1,5 +1,10 @@
+"use client";
+
 import { Mail, Phone } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { SocialIcon } from "@/components/icons/social-icon";
+import { cn } from "@/lib/utils/cn";
 import { buildWhatsAppDirectLink } from "@/lib/utils/whatsapp";
 import type { ContactInfo, SocialLink } from "@/types/content";
 
@@ -15,10 +20,24 @@ const ORDERED_SOCIAL_IDS: SocialLink["id"][] = [
   "whatsapp",
 ];
 
+function isDarkHeroRoute(pathname: string): boolean {
+  return (
+    pathname === "/" ||
+    pathname === "/about" ||
+    pathname.startsWith("/businesses/") ||
+    pathname === "/blogs" ||
+    pathname.startsWith("/blogs/")
+  );
+}
+
 /**
  * Transparent desktop contact top bar rendered above the floating navbar.
- * Positioned `absolute` so it integrates cleanly over the hero photograph and
+ * Positioned `absolute` so it integrates cleanly over the page top surface and
  * scrolls away naturally while the navbar remains sticky/fixed via `HeaderShell`.
+ * Defaults to Cream text + Coral icons on dark-hero routes (Home, About, Businesses,
+ * Blogs), and Forest Green text + Accessible Coral icons on light-surface routes
+ * (e.g. 404). Any future inner route with `#home` or `[data-top-surface="dark"]`
+ * automatically switches to Cream text + Coral icons as well.
  * Automatically hides any unverified or unconfigured contact/social links.
  */
 export function HeaderTopBar({
@@ -26,6 +45,32 @@ export function HeaderTopBar({
   contact,
   socialLinks,
 }: HeaderTopBarProps) {
+  const pathname = usePathname();
+  const [hasDarkHero, setHasDarkHero] = useState(() =>
+    isDarkHeroRoute(pathname),
+  );
+
+  useEffect(() => {
+    const checkSurface = () => {
+      setHasDarkHero(
+        Boolean(document.querySelector('#home, [data-top-surface="dark"]')),
+      );
+    };
+
+    checkSurface();
+  }, [pathname]);
+
+  const linkClassName = cn(
+    "inline-flex items-center gap-2 rounded-sm font-sans text-sm leading-none font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+    hasDarkHero
+      ? "text-cream hover:text-coral"
+      : "text-forest hover:text-coral-accessible",
+  );
+  const iconClassName = cn(
+    "h-4 w-4 shrink-0",
+    hasDarkHero ? "text-coral" : "text-coral-accessible",
+  );
+
   const emailHref = contact.email ? `mailto:${contact.email}` : null;
   const phoneHref = contact.phone
     ? `tel:${contact.phone.replace(/[^\d+]/g, "")}`
@@ -71,12 +116,9 @@ export function HeaderTopBar({
         {/* Left: Email and Phone Contact Links */}
         <div className="pointer-events-auto flex items-center gap-6">
           {emailHref && contact.email ? (
-            <a
-              href={emailHref}
-              className="inline-flex items-center gap-2 rounded-sm font-sans text-sm leading-none text-cream transition-colors duration-200 hover:text-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-            >
+            <a href={emailHref} className={linkClassName}>
               <Mail
-                className="h-4 w-4 shrink-0 text-coral"
+                className={iconClassName}
                 strokeWidth={1.9}
                 aria-hidden="true"
               />
@@ -85,12 +127,9 @@ export function HeaderTopBar({
           ) : null}
 
           {phoneHref && contact.phone ? (
-            <a
-              href={phoneHref}
-              className="inline-flex items-center gap-2 rounded-sm font-sans text-sm leading-none text-cream transition-colors duration-200 hover:text-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-            >
+            <a href={phoneHref} className={linkClassName}>
               <Phone
-                className="h-4 w-4 shrink-0 text-coral"
+                className={iconClassName}
                 strokeWidth={1.9}
                 aria-hidden="true"
               />

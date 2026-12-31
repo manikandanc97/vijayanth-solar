@@ -1,3 +1,10 @@
+import { aboutPageContent } from "@/content/about";
+import { blogArticlesContent, blogsPageContent } from "@/content/blogs";
+import {
+  powerSalesPageContent,
+  solarPlantPageContent,
+  windMillPageContent,
+} from "@/content/businesses";
 import {
   businessCategoriesContent,
   companyContent,
@@ -20,8 +27,12 @@ import {
 import { computeCapacitySummary } from "@/lib/utils/capacity";
 import type {
   AboutContent,
+  AboutPageContent,
+  BlogArticle,
   BlogsInsightsContent,
+  BlogsPageContent,
   BusinessCategory,
+  BusinessSlug,
   BusinessesContent,
   CompanyInfo,
   ContactInfo,
@@ -31,9 +42,12 @@ import type {
   FeaturedProjectsContent,
   GoogleReviewsContent,
   HeroContent,
+  PowerSalesPageContent,
   ProjectRecord,
   SocialLink,
+  SolarPlantPageContent,
   WhyChooseUsContent,
+  WindMillPageContent,
 } from "@/types/content";
 
 /**
@@ -140,10 +154,60 @@ export async function getGoogleReviewsContent(): Promise<GoogleReviewsContent> {
   return googleReviewsContent;
 }
 
+export async function getBlogArticles(): Promise<BlogArticle[]> {
+  return blogArticlesContent;
+}
+
+export async function getBlogArticleBySlug(
+  slug: string,
+): Promise<BlogArticle | null> {
+  return blogArticlesContent.find((article) => article.slug === slug) ?? null;
+}
+
+export async function getRelatedBlogArticles(
+  currentSlug: string,
+  limit = 2,
+): Promise<BlogArticle[]> {
+  return blogArticlesContent
+    .filter((article) => article.slug !== currentSlug)
+    .slice(0, limit);
+}
+
+export async function getBlogsPageContent(): Promise<BlogsPageContent> {
+  return blogsPageContent;
+}
+
 export async function getBlogsInsightsContent(): Promise<BlogsInsightsContent> {
-  return blogsInsightsContent;
+  return {
+    ...blogsInsightsContent,
+    articles: blogArticlesContent.slice(0, 3),
+  };
 }
 
 export async function getFaqSectionContent(): Promise<FaqSectionContent> {
   return faqSectionContent;
+}
+
+export async function getAboutPageContent(): Promise<AboutPageContent> {
+  return aboutPageContent;
+}
+
+export async function getProjectsByCategory(
+  category: BusinessSlug,
+): Promise<ProjectRecord[]> {
+  return projectsContent
+    .filter((item) => item.published && item.category === category)
+    .sort((a, b) => a.order - b.order);
+}
+
+export async function getSolarPlantPageContent(): Promise<SolarPlantPageContent> {
+  return solarPlantPageContent;
+}
+
+export async function getWindMillPageContent(): Promise<WindMillPageContent> {
+  return windMillPageContent;
+}
+
+export async function getPowerSalesPageContent(): Promise<PowerSalesPageContent> {
+  return powerSalesPageContent;
 }

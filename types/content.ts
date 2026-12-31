@@ -286,16 +286,41 @@ export interface GoogleReviewsContent {
   reviews: GoogleReviewItem[];
 }
 
+export type BlogCategory =
+  "Solar Energy" | "Wind Energy" | "Power Supply" | "Sustainability";
+
+export type BlogContentBlock =
+  | { type: "heading"; text: string }
+  | { type: "paragraph"; text: string }
+  | { type: "list"; items: string[] };
+
 export interface BlogArticle {
   id: string;
   slug: string;
-  category: string;
+  category: BlogCategory;
   title: string;
   excerpt: string;
   href: string;
+  publishedAt: string;
+  dateLabel: string;
+  readingTimeMinutes: number;
+  readingTimeLabel: string;
   image: AboutImageAsset;
+  heroImage?: AboutImageAsset;
   featured: boolean;
   isPlaceholder: boolean;
+  content: BlogContentBlock[];
+}
+
+export interface BlogsPageContent {
+  hero: InnerPageHeroContent;
+  eyebrow: string;
+  heading: string;
+  headingAccent: string;
+  description: string;
+  readMoreLabel: string;
+  categories: readonly ("All" | BlogCategory)[];
+  provisionalNote: string;
 }
 
 export interface BlogsInsightsContent {
@@ -331,4 +356,339 @@ export interface SeoMetadataConfig {
   title: string;
   description: string;
   canonicalPath: string;
+}
+
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+export interface InnerPageHeroContent {
+  eyebrow?: string;
+  heading: string;
+  headingAccent?: string;
+  description: string;
+  breadcrumbs: BreadcrumbItem[];
+  image: AboutImageAsset;
+}
+
+export interface AboutStoryContent {
+  id: string;
+  eyebrow: string;
+  heading: string;
+  headingAccent: string;
+  paragraphs: string[];
+  highlight: {
+    count: string;
+    label: string;
+    areas: string[];
+  };
+  primaryImage: AboutImageAsset;
+  secondaryImage: AboutImageAsset;
+}
+
+export interface VisionMissionItem {
+  id: "vision" | "mission";
+  label: string;
+  title: string;
+  description: string;
+  pillars: string[];
+}
+
+export interface AboutVisionMissionContent {
+  id: string;
+  eyebrow: string;
+  heading: string;
+  headingAccent: string;
+  vision: VisionMissionItem;
+  mission: VisionMissionItem;
+}
+
+export interface AboutPortfolioItem {
+  id: string;
+  slug: string;
+  number: string;
+  label: string;
+  title: string;
+  description: string;
+  ctaLabel: string;
+  ctaHref: string;
+  icon: BusinessShowcaseIconName;
+  image: AboutImageAsset;
+}
+
+export interface AboutPortfolioContent {
+  id: string;
+  eyebrow: string;
+  heading: string;
+  headingAccent: string;
+  description: string;
+  items: AboutPortfolioItem[];
+}
+
+export type AboutValueIconName =
+  "responsibility" | "integrity" | "sustainability" | "collaboration";
+
+export interface AboutCoreValueItem {
+  id: string;
+  number: string;
+  title: string;
+  description: string;
+  icon: AboutValueIconName;
+}
+
+export interface AboutCoreValuesContent {
+  id: string;
+  eyebrow: string;
+  heading: string;
+  headingAccent: string;
+  description: string;
+  items: AboutCoreValueItem[];
+}
+
+export type AboutApproachIconName =
+  "understand" | "plan" | "develop" | "support";
+
+export interface AboutApproachStage {
+  id: string;
+  number: string;
+  title: string;
+  description: string;
+  icon: AboutApproachIconName;
+}
+
+export interface AboutApproachContent {
+  id: string;
+  eyebrow: string;
+  heading: string;
+  headingAccent: string;
+  description: string;
+  stages: AboutApproachStage[];
+}
+
+export interface AboutSustainabilityContent {
+  id: string;
+  eyebrow: string;
+  heading: string;
+  headingAccent: string;
+  description: string;
+  commitments: string[];
+  cta: HeroCta;
+  image: AboutImageAsset;
+}
+
+export interface AboutPageContent {
+  hero: InnerPageHeroContent;
+  story: AboutStoryContent;
+  visionMission: AboutVisionMissionContent;
+  portfolio: AboutPortfolioContent;
+  coreValues: AboutCoreValuesContent;
+  approach: AboutApproachContent;
+  sustainability: AboutSustainabilityContent;
+}
+
+export interface BusinessBenefitItem {
+  id: string;
+  number: string;
+  title: string;
+  description: string;
+}
+
+export interface BusinessProcessStep {
+  id: string;
+  number: string;
+  title: string;
+  description: string;
+  icon: "assess" | "plan" | "develop" | "monitor" | "connect" | "discuss";
+}
+
+export interface BusinessFaqBlock {
+  id: string;
+  eyebrow: string;
+  heading: string;
+  headingAccent: string;
+  description: string;
+  cta: HeroCta;
+  items: FaqItem[];
+}
+
+export interface SolarSolutionItem {
+  id: string;
+  number: string;
+  tag: string;
+  title: string;
+  description: string;
+  highlights: string[];
+  image: AboutImageAsset;
+}
+
+export interface SolarPlantPageContent {
+  hero: InnerPageHeroContent;
+  overview: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    paragraphs: string[];
+    keyPoints: string[];
+    image: AboutImageAsset;
+  };
+  solutions: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    description: string;
+    items: SolarSolutionItem[];
+  };
+  process: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    description: string;
+    steps: BusinessProcessStep[];
+  };
+  benefits: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    description: string;
+    items: BusinessBenefitItem[];
+  };
+  projects: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    description: string;
+  };
+  faq: BusinessFaqBlock;
+}
+
+export interface WindDiagramStage {
+  id: string;
+  number: string;
+  title: string;
+  description: string;
+}
+
+export interface WindInfrastructureItem {
+  id: string;
+  number: string;
+  label: string;
+  title: string;
+  description: string;
+  image: AboutImageAsset;
+}
+
+export interface WindMillPageContent {
+  hero: InnerPageHeroContent;
+  overview: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    paragraphs: string[];
+    note: string;
+    image: AboutImageAsset;
+  };
+  howItWorks: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    description: string;
+    stages: WindDiagramStage[];
+  };
+  infrastructure: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    description: string;
+    items: WindInfrastructureItem[];
+  };
+  advantages: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    description: string;
+    items: BusinessBenefitItem[];
+  };
+  projects: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    description: string;
+  };
+  faq: BusinessFaqBlock;
+}
+
+export interface PowerFlowNode {
+  id: "generation" | "grid" | "consumers";
+  number: string;
+  title: string;
+  subtitle: string;
+  description: string;
+}
+
+export interface PowerSectorItem {
+  id: string;
+  label: string;
+  title: string;
+  description: string;
+  image: AboutImageAsset;
+}
+
+export interface PowerSalesPageContent {
+  hero: InnerPageHeroContent;
+  overview: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    paragraphs: string[];
+    summaryLabel: string;
+    summaryText: string;
+    image: AboutImageAsset;
+  };
+  energyFlow: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    description: string;
+    disclaimer: string;
+    nodes: PowerFlowNode[];
+  };
+  whoWeServe: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    description: string;
+    items: PowerSectorItem[];
+  };
+  benefits: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    description: string;
+    items: BusinessBenefitItem[];
+  };
+  enquiryProcess: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    headingAccent: string;
+    description: string;
+    steps: BusinessProcessStep[];
+    cta: HeroCta;
+  };
+  faq: BusinessFaqBlock;
 }

@@ -10,7 +10,6 @@ export const primaryNavigation: NavigationItem[] = [
     id: "nav-about",
     label: "About Us",
     href: "/about",
-    isPendingRoute: true,
   },
   {
     id: "nav-businesses",
@@ -24,7 +23,6 @@ export const primaryNavigation: NavigationItem[] = [
         href: "/businesses/solar-plant",
         description: "Utility-scale, commercial, and industrial solar plants.",
         icon: "solar",
-        isPendingRoute: true,
       },
       {
         id: "nav-wind-mill",
@@ -32,7 +30,6 @@ export const primaryNavigation: NavigationItem[] = [
         href: "/businesses/wind-mill",
         description: "Wind power generation and renewable energy assets.",
         icon: "wind",
-        isPendingRoute: true,
       },
       {
         id: "nav-power-sales",
@@ -40,7 +37,6 @@ export const primaryNavigation: NavigationItem[] = [
         href: "/businesses/power-sales",
         description: "Clean power supply and grid-connected energy sales.",
         icon: "power",
-        isPendingRoute: true,
       },
     ],
   },
@@ -54,7 +50,6 @@ export const primaryNavigation: NavigationItem[] = [
     id: "nav-blogs",
     label: "Blogs",
     href: "/blogs",
-    isPendingRoute: true,
   },
   {
     id: "nav-contact",

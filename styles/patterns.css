@@ -108,6 +108,79 @@
   );
 }
 
+/* Inner page hero compact dark-green cinematic overlay */
+.inner-hero-overlay {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-dark) 92%, transparent) 0%,
+    color-mix(in srgb, var(--color-dark) 72%, transparent) 55%,
+    color-mix(in srgb, var(--color-dark) 58%, transparent) 100%
+  );
+}
+
+/* Portfolio editorial panel dark-green bottom gradient for crisp text contrast */
+.portfolio-panel-overlay {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-dark) 94%, transparent) 0%,
+    color-mix(in srgb, var(--color-dark) 58%, transparent) 48%,
+    color-mix(in srgb, var(--color-dark) 12%, transparent) 100%
+  );
+}
+
+/* Subtle energy-flow connector line for horizontal process layouts */
+.approach-connector-h {
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--color-coral) 75%, transparent) 0%,
+    color-mix(in srgb, var(--color-forest) 28%, transparent) 100%
+  );
+}
+
+/* Subtle energy-flow connector line for vertical mobile process layouts */
+.approach-connector-v {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-coral) 75%, transparent) 0%,
+    color-mix(in srgb, var(--color-forest) 24%, transparent) 100%
+  );
+}
+
+/* Sustainability media vignette blending into adjacent Forest Green content panel */
+.sustainability-media-overlay {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-dark) 55%, transparent) 0%,
+    transparent 55%
+  );
+}
+
+/* Realistic Wind Mill page diagram slow blade rotation anchored to hub (150, 118) */
+.wind-diagram-rotor {
+  transform-box: view-box;
+  transform-origin: 150px 118px;
+  animation: about-spin-slow 16s linear infinite;
+}
+
+/* Subtle energy-flow dash pulse for Power Sales conceptual SVG connector */
+@keyframes energy-flow-dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.energy-flow-line {
+  stroke-dasharray: 6 6;
+  animation: energy-flow-dash 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wind-diagram-rotor,
+  .energy-flow-line {
+    animation: none !important;
+  }
+}
+
 /* Jarallax-style vertical parallax media layer matching the Solor reference.
  * Extra top overscan guarantees zero gap at top/bottom while lagging behind scroll. */
 .parallax-media-layer {

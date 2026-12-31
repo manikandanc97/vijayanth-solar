@@ -18,7 +18,7 @@ const QUICK_LINKS = [
   { label: "About Us", href: "/#home-about" },
   { label: "Our Businesses", href: "/#home-businesses" },
   { label: "Projects", href: "/#home-featured-projects" },
-  { label: "Blogs", href: "/#blogs-insights" },
+  { label: "Blogs", href: "/blogs" },
 ] as const;
 
 export default function NotFound() {

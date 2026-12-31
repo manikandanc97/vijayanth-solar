@@ -4,23 +4,53 @@ Track all reusable components, their variants, and implementation status.
 
 ## Layout Components (`components/layout/`)
 
-| Component           | Status    | File                     | Notes                                                                                                                                                                                      |
-| :------------------ | :-------- | :----------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Container`         | Completed | `container.tsx`          | Centered `max-w-site` (`1280px`) with `px-gutter`                                                                                                                                          |
-| `Section`           | Completed | `section.tsx`            | Variants: `surface` (`cream`, `muted`, `forest`, `dark`, `white`), `spacing` (`none`, `compact`, `default`, `lg`)                                                                          |
-| `SectionHeading`    | Completed | `section-heading.tsx`    | Two-tone heading with coral-dot eyebrow and optional `id`; layouts: `left`, `center`, `split`; surfaces: `light`, `dark`                                                                   |
-| `Header`            | Completed | `header.tsx`             | Global Cream header rendered inside `HeaderShell` with `HeaderTopBar` above on desktop; Server Component reading company, contact, and social data                                         |
-| `HeaderTopBar`      | Completed | `header-top-bar.tsx`     | Transparent desktop contact top bar above floating navbar (email, phone, verified socials); scrolls away naturally while navbar stays sticky; hides unverified links                       |
-| `HeaderShell`       | Completed | `header-shell.tsx`       | Client scroll-reactive wrapper transitioning smoothly from floating hero pill (`max-w-site`, `rounded-xl`) to docked full-width top bar (`rounded-none`, frosted)                          |
-| `HeaderLogo`        | Completed | `header-logo.tsx`        | Temporary monogram + wordmark linking to `/` (official SVG logo pending client/Stitch export)                                                                                              |
-| `DesktopNavigation` | Completed | `desktop-navigation.tsx` | Client nav shown at `lg+` with active coral underline and accessible `Our Businesses` disclosure dropdown (click, keyboard arrows, Home/End, Escape, outside-click)                        |
-| `MobileNavigation`  | Completed | `mobile-navigation.tsx`  | Client Radix Dialog floating mobile menu below `lg` with expandable `Our Businesses` submenu, ≥44px touch targets, Escape dismissal, and full-width CTA                                    |
-| `NavigationIcon`    | Completed | `navigation-icon.tsx`    | Shared icon mapper reusing `SolarPanelIcon`, `WindTurbineIcon`, and `PowerEnergyIcon` for business dropdown/submenu items                                                                  |
-| `Footer`            | Completed | `footer.tsx`             | Global dark green footer (`bg-dark`, `SolarGridPattern`, `.footer-vignette`, `FooterWatermark`, shared nav/contact/social data, non-working pending social/legal items)                    |
-| `FooterNavLinks`    | Completed | `footer-nav-links.tsx`   | Client footer link list with active route detection (`usePathname`, `aria-current="page"`), coral circular icon badge (`WindTurbineIcon` or `NavigationIcon`), and muted inactive state    |
-| `BackToTopButton`   | Completed | `back-to-top-button.tsx` | Client circular Back to Top button respecting `prefers-reduced-motion` (`min-h-touch min-w-touch`)                                                                                         |
-| `FooterYear`        | Completed | `footer-year.tsx`        | Client dynamic copyright year using `useSyncExternalStore` compatible with `cacheComponents`                                                                                               |
-| `GlobalLoader`      | Completed | `global-loader.tsx`      | Full-screen dark green (`bg-dark`) Wind Turbine initial-entry loader reusing `WIND_TURBINE_GEOMETRY`, coral hub accent, subtle progress bar, reduced-motion static mode, `<noscript>` safe |
+| Component           | Status    | File                     | Notes                                                                                                                                                                                       |
+| :------------------ | :-------- | :----------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Container`         | Completed | `container.tsx`          | Centered `max-w-site` (`1280px`) with `px-gutter`                                                                                                                                           |
+| `Section`           | Completed | `section.tsx`            | Variants: `surface` (`cream`, `muted`, `forest`, `dark`, `white`), `spacing` (`none`, `compact`, `default`, `lg`)                                                                           |
+| `SectionHeading`    | Completed | `section-heading.tsx`    | Two-tone heading with coral-dot eyebrow and optional `id`; layouts: `left`, `center`, `split`; surfaces: `light`, `dark`                                                                    |
+| `Header`            | Completed | `header.tsx`             | Global Cream header rendered inside `HeaderShell` with `HeaderTopBar` above on desktop; Server Component reading company, contact, and social data                                          |
+| `HeaderTopBar`      | Completed | `header-top-bar.tsx`     | Transparent desktop contact top bar above floating navbar (email, phone, verified socials); scrolls away naturally while navbar stays sticky; hides unverified links                        |
+| `HeaderShell`       | Completed | `header-shell.tsx`       | Client scroll-reactive wrapper transitioning smoothly from floating hero pill (`max-w-site`, `rounded-xl`) to docked full-width top bar (`rounded-none`, frosted)                           |
+| `HeaderLogo`        | Completed | `header-logo.tsx`        | Temporary monogram + wordmark linking to `/` (official SVG logo pending client/Stitch export)                                                                                               |
+| `DesktopNavigation` | Completed | `desktop-navigation.tsx` | Client nav shown at `lg+` with active coral underline and accessible `Our Businesses` disclosure dropdown (click, keyboard arrows, Home/End, Escape, outside-click)                         |
+| `MobileNavigation`  | Completed | `mobile-navigation.tsx`  | Client Radix Dialog floating mobile menu below `lg` with expandable `Our Businesses` submenu, ≥44px touch targets, Escape dismissal, and full-width CTA                                     |
+| `NavigationIcon`    | Completed | `navigation-icon.tsx`    | Shared icon mapper reusing `SolarPanelIcon`, `WindTurbineIcon`, and `PowerEnergyIcon` for business dropdown/submenu items                                                                   |
+| `Footer`            | Completed | `footer.tsx`             | Global dark green footer (`bg-dark`, `SolarGridPattern`, `.footer-vignette`, `FooterWatermark`, shared nav/contact/social data, non-working pending social/legal items)                     |
+| `FooterNavLinks`    | Completed | `footer-nav-links.tsx`   | Client footer link list with active route detection (`usePathname`, `aria-current="page"`), coral circular icon badge (`WindTurbineIcon` or `NavigationIcon`), and muted inactive state     |
+| `BackToTopButton`   | Completed | `back-to-top-button.tsx` | Client circular Back to Top button respecting `prefers-reduced-motion` (`min-h-touch min-w-touch`)                                                                                          |
+| `FooterYear`        | Completed | `footer-year.tsx`        | Client dynamic copyright year using `useSyncExternalStore` compatible with `cacheComponents`                                                                                                |
+| `GlobalLoader`      | Completed | `global-loader.tsx`      | Full-screen dark green (`bg-dark`) Wind Turbine initial-entry loader reusing `WIND_TURBINE_GEOMETRY`, coral hub accent, subtle progress bar, reduced-motion static mode, `<noscript>` safe  |
+| `InnerPageHero`     | Completed | `inner-page-hero.tsx`    | Reusable compact cinematic hero for inner pages (`/about`, `/businesses/*`) with dark green overlay, accessible breadcrumb nav, eyebrow, two-tone H1 `RevealText`, and supporting statement |
+
+## About Us Sections (`components/sections/about/`)
+
+| Component                | Status    | File                           | Notes                                                                                                   |
+| :----------------------- | :-------- | :----------------------------- | :------------------------------------------------------------------------------------------------------ |
+| `CompanyStorySection`    | Completed | `company-story-section.tsx`    | Asymmetric narrative + dual editorial image frame + integrated `03 Renewable Energy Business Areas` bar |
+| `VisionMissionSection`   | Completed | `vision-mission-section.tsx`   | Contrasting Forest Green / Cream split composition with `SolarGridPattern` and `Eye`/`Compass` icons    |
+| `EnergyPortfolioSection` | Completed | `energy-portfolio-section.tsx` | Three editorial image panels linking to `/businesses/solar-plant`, `/wind-mill`, and `/power-sales`     |
+| `CoreValuesSection`      | Completed | `core-values-section.tsx`      | Compact numbered editorial ledger with icons and horizontal dividers                                    |
+| `OurApproachSection`     | Completed | `our-approach-section.tsx`     | Four-stage connected horizontal-to-vertical process layout with energy-flow connectors                  |
+| `SustainabilitySection`  | Completed | `sustainability-section.tsx`   | Cinematic photo paired with integrated Forest Green content panel and compact `Contact Our Team` button |
+
+## Business Detail Sections (`components/sections/businesses/`)
+
+| Component              | Status    | File                        | Notes                                                                                                                                          |
+| :--------------------- | :-------- | :-------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BusinessFaqSection`   | Completed | `business-faq-section.tsx`  | Shared FAQ band reusing `FaqAccordion` with split `SectionHeading` and compact `Contact Our Team` action                                       |
+| `RelatedProjectsGrid`  | Completed | `related-projects-grid.tsx` | Shared category-filtered project grid reusing `Card` and `StatusBadge`; hides when no published items                                          |
+| `solar-plant-sections` | Completed | `solar-plant-sections.tsx`  | `SolarOverviewSection`, `SolarSolutionsSection`, `SolarProcessSection`, `SolarBenefitsSection`                                                 |
+| `wind-mill-sections`   | Completed | `wind-mill-sections.tsx`    | `WindOverviewSection`, `WindHowItWorksSection` (single-tower SVG diagram), `WindInfrastructureSection`, `WindAdvantagesSection`                |
+| `power-sales-sections` | Completed | `power-sales-sections.tsx`  | `PowerOverviewSection`, `PowerFlowSection` (animated SVG flow), `PowerWhoWeServeSection`, `PowerBenefitsSection`, `PowerEnquiryProcessSection` |
+
+## Blogs & Insights Sections (`components/sections/blogs/`)
+
+| Component         | Status    | File                    | Notes                                                                                                                                             |
+| :---------------- | :-------- | :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `BlogCard`        | Completed | `blog-card.tsx`         | Reusable editorial card (`aspect-project-card`, `ParallaxHoverImage`, category, date, reading time, title, excerpt, `Read Article` link)          |
+| `BlogListingGrid` | Completed | `blog-listing-grid.tsx` | Client category filter (`All`, `Solar Energy`, `Wind Energy`, `Power Supply`, `Sustainability`, `aria-pressed`) paired with 2-column article grid |
+| `BlogArticleBody` | Completed | `blog-article-body.tsx` | Editorial article template (`max-w-3xl` reading width, cover image, semantic headings/lists/paragraphs, back button, 2 related articles)          |
 
 ## Homepage Sections (`components/sections/home/`)
 

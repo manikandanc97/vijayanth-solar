@@ -157,6 +157,38 @@
   }
 }
 
+@utility min-h-inner-hero {
+  min-height: 22rem; /* 352px mobile */
+  @media (width >= 48rem) {
+    min-height: 26rem; /* 416px tablet */
+  }
+  @media (width >= 64rem) {
+    min-height: 30rem; /* 480px desktop */
+  }
+}
+
+@utility aspect-portfolio-panel {
+  aspect-ratio: 4 / 3;
+  @media (width >= 64rem) {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+@utility aspect-story-tall {
+  aspect-ratio: 4 / 5;
+}
+
+@utility aspect-story-wide {
+  aspect-ratio: 16 / 10;
+}
+
+@utility min-h-sustainability-media {
+  min-height: 18rem;
+  @media (width >= 64rem) {
+    min-height: 30rem;
+  }
+}
+
 /* Section 03 — About Our Company asymmetric collage dimensions (Stitch Desktop & Mobile) */
 @utility min-h-about-collage {
   height: 24.375rem; /* 390px mobile — matches Stitch Home Mobile */
@@ -285,6 +317,31 @@
   @media (width >= 64rem) {
     grid-template-columns: 40fr 60fr;
   }
+}
+
+/* Blog detail page — balanced 70:30 editorial grid & sticky reading chrome */
+@utility grid-cols-blog-detail {
+  grid-template-columns: 1fr;
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  }
+}
+
+@utility max-w-article {
+  max-width: 48.75rem; /* 780px comfortable editorial reading measure */
+}
+
+@utility top-reading-progress {
+  top: 4rem; /* docked mobile header height (h-16) */
+  @media (width >= 64rem) {
+    top: 4.25rem; /* docked desktop header height (h-17) */
+  }
+}
+
+@utility reading-progress-bar {
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
 }
 
 @utility min-h-insight-featured {

@@ -95,9 +95,7 @@ test.describe("Blogs & Insights Section", () => {
       if (!grid || grid.children.length < 2) return null;
       const left = grid.children[0].getBoundingClientRect();
       const right = grid.children[1].getBoundingClientRect();
-      const cta = document.querySelector(
-        '#blogs-insights a[href="#insights-archive"]',
-      );
+      const cta = document.querySelector('#blogs-insights a[href="/blogs"]');
       const ctaBox = cta ? cta.getBoundingClientRect() : null;
       return {
         leftTop: Math.round(left.top),
@@ -157,7 +155,7 @@ test.describe("Blogs & Insights Section", () => {
         const mobileCta = await section.evaluate(() => {
           const container = document.querySelector("#blogs-insights");
           const cta = document.querySelector(
-            '#blogs-insights a[href="#insights-archive"]',
+            '#blogs-insights a[href="/blogs"]',
           );
           if (!container || !cta) return null;
           return {

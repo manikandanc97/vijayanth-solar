@@ -122,8 +122,8 @@ export const businessesContent: BusinessesContent = {
       description:
         "Developing large-scale solar power plants that harness renewable energy for sustainable electricity generation.",
       ctaLabel: "Explore Solar Plants",
-      ctaHref: "#solar-plants",
-      isPendingDestination: true,
+      ctaHref: "/businesses/solar-plant",
+      isPendingDestination: false,
       icon: "solar",
       image: {
         src: "/images/business-solar-plant.jpg",
@@ -141,8 +141,8 @@ export const businessesContent: BusinessesContent = {
       description:
         "Harnessing the natural power of wind to support cleaner and more sustainable electricity generation.",
       ctaLabel: "Explore Wind Energy",
-      ctaHref: "#wind-energy",
-      isPendingDestination: true,
+      ctaHref: "/businesses/wind-mill",
+      isPendingDestination: false,
       icon: "wind",
       image: {
         src: "/images/business-wind-mill.jpg",
@@ -160,8 +160,8 @@ export const businessesContent: BusinessesContent = {
       description:
         "Supplying renewable power to businesses, institutions, and large-scale commercial energy consumers.",
       ctaLabel: "Explore Power Sales",
-      ctaHref: "#power-sales",
-      isPendingDestination: true,
+      ctaHref: "/businesses/power-sales",
+      isPendingDestination: false,
       icon: "power",
       image: {
         src: "/images/business-power-sales.jpg",
@@ -373,7 +373,7 @@ export const googleReviewsContent: GoogleReviewsContent = {
   ],
 };
 
-export const blogsInsightsContent: BlogsInsightsContent = {
+export const blogsInsightsContent: Omit<BlogsInsightsContent, "articles"> = {
   id: "blogs-insights",
   eyebrow: "NEWS & INSIGHTS.",
   heading: "Beyond Energy.",
@@ -384,59 +384,9 @@ export const blogsInsightsContent: BlogsInsightsContent = {
   readMoreLabel: "Read Article",
   cta: {
     label: "View All Insights",
-    href: "#insights-archive",
-    isPendingDestination: true,
+    href: "/blogs",
+    isPendingDestination: false,
   },
-  articles: [
-    {
-      id: "insight-future-of-solar-india",
-      slug: "future-of-solar-power-in-india",
-      category: "Solar Energy",
-      title: "The Future of Solar Power in India",
-      excerpt:
-        "Exploring how utility-scale solar power plants are accelerating clean electricity generation across commercial and industrial sectors.",
-      href: "#insight-future-of-solar-india",
-      image: {
-        src: "/images/business-solar-plant.jpg",
-        alt: "Utility-scale solar power plant array across a sunlit landscape",
-        isIllustrative: true,
-      },
-      featured: true,
-      isPlaceholder: true,
-    },
-    {
-      id: "insight-wind-energy-infrastructure",
-      slug: "understanding-wind-energy-infrastructure",
-      category: "Wind Power",
-      title: "Understanding Wind Energy Infrastructure",
-      excerpt:
-        "How high-capacity turbines, grid integration, and site engineering deliver consistent renewable generation.",
-      href: "#insight-wind-energy-infrastructure",
-      image: {
-        src: "/images/business-wind-mill.jpg",
-        alt: "Wind turbine array generating clean energy across open terrain",
-        isIllustrative: true,
-      },
-      featured: false,
-      isPlaceholder: true,
-    },
-    {
-      id: "insight-renewable-power-businesses",
-      slug: "renewable-power-for-modern-businesses",
-      category: "Power Supply",
-      title: "Renewable Power for Modern Businesses",
-      excerpt:
-        "Practical pathways for commercial and industrial enterprises to transition to reliable clean electricity.",
-      href: "#insight-renewable-power-businesses",
-      image: {
-        src: "/images/business-power-sales.jpg",
-        alt: "High-voltage electrical substation supporting commercial renewable power supply",
-        isIllustrative: true,
-      },
-      featured: false,
-      isPlaceholder: true,
-    },
-  ],
 };
 
 export const faqSectionContent: FaqSectionContent = {

@@ -56,7 +56,7 @@ export function FooterNavLinks({ items }: FooterNavLinksProps) {
                   )}
                 </span>
               ) : null}
-              <span>{item.label}</span>
+              <span className="whitespace-nowrap">{item.label}</span>
             </Link>
           </li>
         );

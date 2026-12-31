@@ -32,7 +32,6 @@ const PENDING_ROUTE_ANCHORS: Record<string, string> = {
   "nav-wind-mill": "/#home-businesses",
   "nav-power-sales": "/#home-businesses",
   "nav-projects": "/#home-featured-projects",
-  "nav-blogs": "/#blogs-insights",
   "nav-contact": "/#contact",
 };
 
@@ -109,14 +108,14 @@ export async function Footer() {
   const businessesNav = primaryNavigation.find(
     (item) => item.id === "nav-businesses",
   );
-  const exploreLinkItems: FooterNavLinkItem[] = primaryNavigation.map(
-    (item) => ({
+  const exploreLinkItems: FooterNavLinkItem[] = primaryNavigation
+    .filter((item) => item.id !== "nav-businesses")
+    .map((item) => ({
       id: item.id,
       label: item.label,
       href: resolveNavHref(item.id, item.href, item.isPendingRoute),
       routeHref: item.href,
-    }),
-  );
+    }));
   const businessLinkItems: FooterNavLinkItem[] = (
     businessesNav?.children ?? []
   ).map((item) => ({
@@ -228,11 +227,11 @@ export async function Footer() {
             {/* Navigation & Contact Columns */}
             <div className="grid grid-cols-1 gap-8 lg:col-span-7 lg:grid-cols-12">
               {/* Compact 2-Column Mobile / Split Desktop: Explore & Our Businesses */}
-              <div className="grid grid-cols-2 gap-6 border-t border-cream/15 pt-6 lg:col-span-7 lg:grid-cols-7 lg:gap-8 lg:border-t-0 lg:pt-0">
+              <div className="grid grid-cols-2 gap-6 border-t border-cream/15 pt-6 lg:col-span-7 lg:grid-cols-7 lg:gap-6 lg:border-t-0 lg:pt-0">
                 <nav
                   data-footer-col="explore"
                   aria-label="Footer explore navigation"
-                  className="flex flex-col gap-3 lg:col-span-3 lg:gap-4"
+                  className="flex flex-col gap-3 lg:col-span-4 lg:gap-4"
                 >
                   <h2 className="text-eyebrow font-medium tracking-widest text-coral uppercase">
                     Explore
@@ -243,7 +242,7 @@ export async function Footer() {
                 <nav
                   data-footer-col="businesses"
                   aria-label="Footer business categories"
-                  className="flex flex-col gap-3 lg:col-span-4 lg:gap-4"
+                  className="flex flex-col gap-3 lg:col-span-3 lg:gap-4"
                 >
                   <h2 className="text-eyebrow font-medium tracking-widest text-coral uppercase">
                     Our Businesses

@@ -12,12 +12,13 @@ Strict approved implementation order. Do **not** reintroduce the removed homepag
 8. **Why Choose Us** _(Section 07 — Completed; updated to approved Stitch bento-grid redesign, public provisional note removed)_
 9. **Contact and WhatsApp Enquiry** _(Section 08 — Completed; verified phone, email, address, and WhatsApp number pending client input)_
 10. **Footer** (with `SolarGridPattern` and `FooterWatermark`) _(Section 09 — Completed; official logo SVG, verified contact details, social URLs, and legal pages pending client input)_
-11. Homepage visual consistency audit _(Next)_
-12. About Us page
-13. Business listing and detail pages
+11. Homepage visual consistency audit _(Pending)_
+12. About Us page _(Completed — `/about`, provisional copy pending client verification)_
+13. Business listing and detail pages _(Detail pages completed — `/businesses/solar-plant`, `/businesses/wind-mill`, `/businesses/power-sales`; provisional copy and unverified project records pending client input)_
 14. Projects listing and detail pages
 15. Contact page
-16. Final static website QA
-17. Dynamic API integration (Phase 2 — Next.js Route Handlers)
-18. Supabase integration (Phase 2 — PostgreSQL, Storage, Auth, RLS)
-19. Admin CMS development (Phase 3)
+16. Blogs & Insights pages _(Completed — `/blogs`, `/blogs/[slug]`; provisional sample articles pending approval before launch / Phase 2 CMS)_
+17. Final static website QA
+18. Dynamic API integration (Phase 2 — Next.js Route Handlers)
+19. Supabase integration (Phase 2 — PostgreSQL, Storage, Auth, RLS)
+20. Admin CMS development (Phase 3)
