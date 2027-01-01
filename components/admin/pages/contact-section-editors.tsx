@@ -2,7 +2,8 @@
 
 import { ExternalLink, MapPin, Plus, Settings, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { FormSection } from "@/components/admin";
+import { useState } from "react";
+import { ConfirmDialog, FormSection } from "@/components/admin";
 import {
   asRecord,
   asString,
@@ -12,6 +13,10 @@ import {
   type SectionDraft,
 } from "@/components/admin/pages/section-editors";
 import { Button } from "@/components/ui/button";
+import {
+  getCategoryOptionPreview,
+  isCategoryOptionEmpty,
+} from "@/lib/utils/cms-content-check";
 import type { SiteSettingsReference } from "@/services/admin-pages.service";
 
 function asRecordArray(value: unknown): Record<string, unknown>[] {
@@ -101,9 +106,42 @@ export function ContactPageOverviewStructuredEditor({
 }) {
   const content = asRecord(draft.content);
   const categories = asRecordArray(content.businessCategoryOptions);
+  const [pendingDeleteIndex, setPendingDeleteIndex] = useState<number | null>(
+    null,
+  );
 
   const updateContent = (next: Record<string, unknown>) =>
     onUpdate({ content: { ...content, ...next } });
+
+  function requestRemoveCategory(idx: number) {
+    const option = categories[idx];
+    if (!option) return;
+    if (isCategoryOptionEmpty(option)) {
+      updateContent({
+        businessCategoryOptions: categories.filter((_, i) => i !== idx),
+      });
+      return;
+    }
+    setPendingDeleteIndex(idx);
+  }
+
+  function handleConfirmRemoveCategory() {
+    if (pendingDeleteIndex === null) return;
+    if (pendingDeleteIndex >= 0 && pendingDeleteIndex < categories.length) {
+      updateContent({
+        businessCategoryOptions: categories.filter(
+          (_, i) => i !== pendingDeleteIndex,
+        ),
+      });
+    }
+    setPendingDeleteIndex(null);
+  }
+
+  const pendingOption =
+    pendingDeleteIndex !== null ? categories[pendingDeleteIndex] : undefined;
+  const pendingPreview = pendingOption
+    ? getCategoryOptionPreview(pendingOption)
+    : "";
 
   return (
     <div className="space-y-5">
@@ -236,13 +274,7 @@ export function ContactPageOverviewStructuredEditor({
                     variant="outline"
                     size="sm"
                     leadingIcon={<Trash2 className="h-4 w-4 text-error" />}
-                    onClick={() =>
-                      updateContent({
-                        businessCategoryOptions: categories.filter(
-                          (_, i) => i !== idx,
-                        ),
-                      })
-                    }
+                    onClick={() => requestRemoveCategory(idx)}
                   >
                     Remove
                   </Button>
@@ -271,6 +303,18 @@ export function ContactPageOverviewStructuredEditor({
           ) : null}
         </div>
       </FormSection>
+      <ConfirmDialog
+        open={pendingDeleteIndex !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDeleteIndex(null);
+        }}
+        title="Delete category option?"
+        description={`This option contains ${pendingPreview}. Remove it from the enquiry form dropdown?`}
+        confirmLabel="Delete Option"
+        cancelLabel="Cancel"
+        variant="danger"
+        onConfirm={handleConfirmRemoveCategory}
+      />
     </div>
   );
 }

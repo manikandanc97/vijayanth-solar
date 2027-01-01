@@ -9,6 +9,7 @@ import {
   FolderKanban,
   FilterX,
   Image as ImageIcon,
+  LayoutTemplate,
   Pencil,
   Star,
   Trash2,
@@ -31,6 +32,14 @@ import { StatusBadge } from "@/components/admin/status-badge";
 import { TableToolbar } from "@/components/admin/table-toolbar";
 import { useAdminToast } from "@/components/admin/toast";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { formatReadingTime } from "@/lib/utils/reading-time";
 import type {
   BlogListItem,
@@ -43,9 +52,6 @@ type ContentStatus = Database["public"]["Enums"]["content_status"];
 export interface AdminBlogsListViewProps {
   initialData: BlogListResult;
 }
-
-const SELECT_BASE =
-  "min-h-10 rounded-input border border-subtle bg-surface-white px-3 py-2 text-supporting text-text-primary transition-colors duration-150 focus:border-forest focus:outline-2 focus:outline-offset-0 focus:outline-focus-ring";
 
 function formatShortDate(iso: string | null): string {
   if (!iso) return "Not published";
@@ -300,11 +306,6 @@ export function AdminBlogsListView({ initialData }: AdminBlogsListViewProps) {
                   <span>Featured</span>
                 </span>
               ) : null}
-              {row.is_placeholder ? (
-                <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-text-secondary">
-                  Provisional
-                </span>
-              ) : null}
             </div>
             <p className="max-w-xs truncate text-xs text-text-secondary">
               /blogs/{row.slug}
@@ -403,6 +404,12 @@ export function AdminBlogsListView({ initialData }: AdminBlogsListViewProps) {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild variant="outline" size="sm">
+              <Link href="/admin/blogs/page-content">
+                <LayoutTemplate className="h-4 w-4" aria-hidden="true" />
+                <span>Edit Page &amp; Hero</span>
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
               <Link href="/admin/blogs/categories">
                 <FolderKanban className="h-4 w-4" aria-hidden="true" />
                 <span>Manage Categories</span>
@@ -480,51 +487,77 @@ export function AdminBlogsListView({ initialData }: AdminBlogsListViewProps) {
           }
           filters={
             <div className="flex flex-wrap items-center gap-2">
-              <select
-                aria-label="Filter by category"
-                value={categoryId}
-                onChange={(e) => {
-                  setCategoryId(e.target.value);
+              <Select
+                value={categoryId || "all"}
+                onValueChange={(value) => {
+                  setCategoryId(value === "all" ? "" : value);
                   setPage(1);
                 }}
-                className={SELECT_BASE}
               >
-                <option value="">All Categories</option>
-                {data.categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name} ({cat.article_count})
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger
+                  aria-label="Filter by category"
+                  className="h-11 w-44 text-supporting"
+                >
+                  <SelectValue placeholder="All Categories" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="all">All Categories</SelectItem>
+                    {data.categories.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.id}>
+                        {cat.name} ({cat.article_count})
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
 
-              <select
-                aria-label="Filter by publication status"
-                value={status}
-                onChange={(e) => {
-                  setStatus(e.target.value as ContentStatus | "");
+              <Select
+                value={status || "all"}
+                onValueChange={(value) => {
+                  setStatus(value === "all" ? "" : (value as ContentStatus));
                   setPage(1);
                 }}
-                className={SELECT_BASE}
               >
-                <option value="">All Statuses</option>
-                <option value="published">Published</option>
-                <option value="draft">Draft</option>
-                <option value="archived">Archived</option>
-              </select>
+                <SelectTrigger
+                  aria-label="Filter by publication status"
+                  className="h-11 w-40 text-supporting"
+                >
+                  <SelectValue placeholder="All Statuses" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="all">All Statuses</SelectItem>
+                    <SelectItem value="published">Published</SelectItem>
+                    <SelectItem value="draft">Draft</SelectItem>
+                    <SelectItem value="archived">Archived</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
 
-              <select
-                aria-label="Filter by featured state"
-                value={isFeatured}
-                onChange={(e) => {
-                  setIsFeatured(e.target.value as "" | "true" | "false");
+              <Select
+                value={isFeatured || "all"}
+                onValueChange={(value) => {
+                  setIsFeatured(
+                    value === "all" ? "" : (value as "true" | "false"),
+                  );
                   setPage(1);
                 }}
-                className={SELECT_BASE}
               >
-                <option value="">All Articles</option>
-                <option value="true">Featured Only</option>
-                <option value="false">Non-Featured</option>
-              </select>
+                <SelectTrigger
+                  aria-label="Filter by featured state"
+                  className="h-11 w-40 text-supporting"
+                >
+                  <SelectValue placeholder="All Articles" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="all">All Articles</SelectItem>
+                    <SelectItem value="true">Featured Only</SelectItem>
+                    <SelectItem value="false">Non-Featured</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
 
               {hasFilters ? (
                 <Button

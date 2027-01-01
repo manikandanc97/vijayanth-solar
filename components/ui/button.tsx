@@ -20,6 +20,10 @@ export const buttonVariants = cva(
           "btn-sunex btn-sunex-outline-light border border-cream bg-transparent text-cream",
         forest: "btn-sunex btn-sunex-forest bg-forest text-cream",
         light: "btn-sunex btn-sunex-light bg-cream text-forest",
+        ghost:
+          "bg-transparent text-forest hover:bg-muted hover:text-forest active:bg-subtle/60",
+        destructive:
+          "btn-sunex btn-sunex-destructive bg-error text-surface-white",
         link: "h-auto rounded-none px-0 text-forest underline-offset-4 hover:underline",
       },
       size: {

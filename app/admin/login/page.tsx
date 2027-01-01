@@ -3,6 +3,8 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminLoginForm } from "@/components/admin/admin-login-form";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { siteConfig } from "@/config/site";
 import { getVerifiedAdminSession } from "@/lib/auth/admin";
 import { sanitizeAdminRedirect } from "@/lib/auth/redirect";
@@ -47,7 +49,11 @@ export default function AdminLoginPage({ searchParams }: AdminLoginPageProps) {
       id="main-content"
       className="flex min-h-screen flex-1 items-center justify-center px-gutter py-12"
     >
-      <div className="w-full max-w-md rounded-card border border-subtle bg-surface-white p-8 shadow-sm sm:p-10">
+      <Card
+        variant="default"
+        padding="none"
+        className="w-full max-w-md p-8 sm:p-10"
+      >
         <div className="mb-8 flex flex-col items-center text-center">
           <Image
             src="/logos/Vijayan D G.png"
@@ -62,22 +68,17 @@ export default function AdminLoginPage({ searchParams }: AdminLoginPageProps) {
           <h1 className="text-heading-3 font-display text-forest">
             Admin Login
           </h1>
-          <p className="text-body-sm mt-2 text-text-secondary">
+          <p className="mt-2 text-supporting text-text-secondary">
             {siteConfig.name}
           </p>
         </div>
 
         <Suspense
-          fallback={
-            <div
-              className="h-64 animate-pulse rounded-input bg-cream"
-              aria-hidden="true"
-            />
-          }
+          fallback={<Skeleton className="h-64 w-full rounded-input bg-cream" />}
         >
           <LoginContent searchParams={searchParams} />
         </Suspense>
-      </div>
+      </Card>
     </main>
   );
 }

@@ -8,7 +8,6 @@ import {
   HelpCircle,
   Home,
   Image as ImageIcon,
-  Inbox,
   Info,
   LayoutDashboard,
   Loader2,
@@ -61,8 +60,6 @@ function NavIcon({
       return <HelpCircle {...iconProps} aria-hidden="true" />;
     case "reviews":
       return <Star {...iconProps} aria-hidden="true" />;
-    case "enquiries":
-      return <Inbox {...iconProps} aria-hidden="true" />;
     case "media":
       return <ImageIcon {...iconProps} aria-hidden="true" />;
   }
@@ -152,9 +149,9 @@ function SidebarContent({
       {/* Scrollable navigation */}
       <nav
         aria-label="Admin navigation"
-        className="flex-1 overflow-x-hidden overflow-y-auto px-3 py-4"
+        className="admin-sidebar-scroll flex-1 overflow-x-hidden overflow-y-auto px-2.5 py-3"
       >
-        <div className="space-y-5">
+        <div className="space-y-4">
           {ADMIN_NAV_GROUPS.map((group) => {
             const items = ADMIN_NAV_ITEMS.filter(
               (item) => item.group === group.id,
@@ -162,13 +159,13 @@ function SidebarContent({
             return (
               <div key={group.id}>
                 {!collapsed ? (
-                  <p className="mb-1.5 px-3 text-xs font-medium tracking-wider text-text-inverse-muted/75 uppercase">
+                  <p className="mb-1 px-3 text-xs font-medium tracking-wider text-text-inverse-muted/75 uppercase">
                     {group.label}
                   </p>
                 ) : (
                   <span className="sr-only">{group.label}</span>
                 )}
-                <ul className="space-y-1">
+                <ul className="space-y-0.5">
                   {items.map((item) => {
                     const isActive =
                       item.enabled &&
@@ -186,7 +183,7 @@ function SidebarContent({
                             aria-current={isActive ? "page" : undefined}
                             title={collapsed ? item.label : undefined}
                             className={cn(
-                              "flex min-h-10 items-center gap-3 rounded-button px-3 py-2 text-supporting font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral",
+                              "flex min-h-9 items-center gap-2.5 rounded-button px-3 py-1.5 text-supporting font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral",
                               collapsed && "justify-center px-2",
                               isActive
                                 ? "bg-sidebar-active text-cream"
@@ -215,7 +212,7 @@ function SidebarContent({
                           aria-disabled="true"
                           title={`${item.label} — Coming soon`}
                           className={cn(
-                            "flex min-h-10 w-full cursor-not-allowed items-center justify-between gap-2 rounded-button px-3 py-2 text-left text-supporting text-text-inverse-muted/55",
+                            "flex min-h-9 w-full cursor-not-allowed items-center justify-between gap-2 rounded-button px-3 py-1.5 text-left text-supporting text-text-inverse-muted/55",
                             collapsed && "justify-center px-2",
                           )}
                         >

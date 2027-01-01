@@ -7,6 +7,10 @@ import {
   getDemoProjectsByCategory,
   isDemoPreviewEnabled,
 } from "@/lib/demo/sample-projects";
+import {
+  fetchGooglePlaceDetails,
+  isGooglePlacesConfigured,
+} from "@/lib/integrations/google-places";
 import { createPublicClient } from "@/lib/supabase/public";
 import { formatReadingTime } from "@/lib/utils/reading-time";
 import type {
@@ -1450,13 +1454,25 @@ export async function getGoogleReviewsContent(): Promise<GoogleReviewsContent | 
   cacheLife("hours");
   cacheTag(PUBLIC_CACHE_TAGS.pages, PUBLIC_CACHE_TAGS.reviews);
 
-  const [{ sections }, reviewsResult] = await Promise.all([
+  const [{ sections }, reviewsResult, placeSummary] = await Promise.all([
     fetchPublishedPageWithSections("home"),
     createPublicClient()
       .from("reviews")
       .select("*")
+      .eq("status", "published")
+      .eq("is_visible", true)
       .eq("is_verified", true)
+      .eq("is_placeholder", false)
       .order("display_order", { ascending: true }),
+    isGooglePlacesConfigured()
+      ? fetchGooglePlaceDetails().catch((error) => {
+          console.error(
+            "[public-content] Failed to load Google Place summary:",
+            error instanceof Error ? error.message : String(error),
+          );
+          return null;
+        })
+      : Promise.resolve(null),
   ]);
 
   const sec = sections.get("google_reviews");
@@ -1480,8 +1496,17 @@ export async function getGoogleReviewsContent(): Promise<GoogleReviewsContent | 
     quote: r.quote,
     reviewerName: r.reviewer_name,
     sourceLabel: r.source_label,
+    rating: r.rating,
+    sourceUrl: r.source_url,
+    reviewedAt: r.reviewed_at,
     isPlaceholder: r.is_placeholder,
   }));
+
+  const googleRating = placeSummary?.rating ?? null;
+  const googleReviewCount = placeSummary?.userRatingCount ?? null;
+  const googleMapsUrl = placeSummary?.googleMapsUri ?? null;
+
+  const hasLiveSummary = googleRating !== null && googleReviewCount !== null;
 
   return {
     id: "home-google-reviews",
@@ -1489,12 +1514,21 @@ export async function getGoogleReviewsContent(): Promise<GoogleReviewsContent | 
     heading: sec.heading ?? "",
     headingAccent: sec.heading_accent ?? "",
     description: sec.description ?? "",
-    summaryTitle: asString(content.summaryTitle, "Google Reviews"),
-    summaryStatus: asString(content.summaryStatus, "Verified Google Reviews"),
+    summaryTitle: hasLiveSummary
+      ? `${googleRating.toFixed(1)} on Google`
+      : asString(content.summaryTitle, "Google Reviews"),
+    summaryStatus: hasLiveSummary
+      ? `Based on ${googleReviewCount} Google review${googleReviewCount === 1 ? "" : "s"}`
+      : asString(content.summaryStatus, "Verified Google Reviews"),
     ratingPlaceholderLabel: asString(content.ratingPlaceholderLabel, ""),
+    googleRating,
+    googleReviewCount,
+    googleMapsUrl,
     cta: {
-      label: sec.cta_label ?? "Contact Us",
-      href: sec.cta_href ?? "/contact",
+      label: googleMapsUrl
+        ? "View Google Reviews"
+        : (sec.cta_label ?? "Contact Us"),
+      href: googleMapsUrl ?? sec.cta_href ?? "/contact",
     },
     reviews,
   };

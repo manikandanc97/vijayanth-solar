@@ -35,10 +35,19 @@ export async function Header() {
     address: null,
     verified: false,
   };
+  const headerCtaItem = navigation.header.find(
+    (item) => item.href === "/contact",
+  );
   const headerNavigation = navigation.header.filter(
     (item) => item.href !== "/contact",
   );
-  const headerCta = DEFAULT_HEADER_CTA;
+  const headerCta = headerCtaItem
+    ? {
+        label: headerCtaItem.label,
+        href: headerCtaItem.href,
+        isPendingRoute: Boolean(headerCtaItem.isPendingRoute),
+      }
+    : DEFAULT_HEADER_CTA;
   const hasVerifiedSocial = socialLinks.some((link) => {
     if (link.id === "whatsapp") {
       return (

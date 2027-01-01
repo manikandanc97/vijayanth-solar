@@ -20,6 +20,8 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AdminPageHeader,
+  EditModeActions,
+  EditModeFieldset,
   FormField,
   FormSection,
   useAdminToast,
@@ -255,6 +257,7 @@ export function AdminSettingsView({ initialData }: AdminSettingsViewProps) {
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   const mediaAssets = initialData.mediaAssets;
@@ -608,6 +611,7 @@ export function AdminSettingsView({ initialData }: AdminSettingsViewProps) {
         description: `Successfully persisted ${savedSections.join(", ")} to the database.`,
         variant: "success",
       });
+      setIsEditing(false);
     } catch (error) {
       const message =
         error instanceof Error
@@ -677,31 +681,20 @@ export function AdminSettingsView({ initialData }: AdminSettingsViewProps) {
         title="Global Site Settings"
         description="Manage company identity, brand assets, contact details, social links, navigation labels, and default SEO metadata."
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={!dirtyFlags.any || isSaving}
-              leadingIcon={<RotateCcw className="h-4 w-4" />}
-              onClick={handleDiscard}
-            >
-              Discard Changes
-            </Button>
-            <Button
-              type="button"
-              variant="coral"
-              size="sm"
-              loading={isSaving}
-              disabled={!dirtyFlags.any}
-              leadingIcon={<Save className="h-4 w-4" />}
-              onClick={() => {
-                void handleSave();
-              }}
-            >
-              {isSaving ? "Saving..." : "Save Changes"}
-            </Button>
-          </div>
+          <EditModeActions
+            isEditing={isEditing}
+            isDirty={dirtyFlags.any}
+            isSaving={isSaving}
+            saveLabel="Save Changes"
+            onEdit={() => setIsEditing(true)}
+            onCancel={() => {
+              handleDiscard();
+              setIsEditing(false);
+            }}
+            onSave={() => {
+              void handleSave();
+            }}
+          />
         }
       />
 
@@ -823,577 +816,410 @@ export function AdminSettingsView({ initialData }: AdminSettingsViewProps) {
       </div>
 
       {/* Tab panels */}
-      <div
-        id="panel-general"
-        role="tabpanel"
-        aria-labelledby="tab-general"
-        hidden={activeTab !== "general"}
-      >
-        <FormSection
-          title="General Information"
-          description="Core company identity stored in site_settings. Fields such as legal name and website URL are not present in the current database schema and remain configured in code."
+      <EditModeFieldset isEditing={isEditing}>
+        <div
+          id="panel-general"
+          role="tabpanel"
+          aria-labelledby="tab-general"
+          hidden={activeTab !== "general"}
         >
-          <FormField
-            id="company_name"
-            label="Company Name"
-            required
-            error={fieldErrors.company_name}
+          <FormSection
+            title="General Information"
+            description="Core company identity stored in site_settings. Fields such as legal name and website URL are not present in the current database schema and remain configured in code."
           >
-            <Input
+            <FormField
               id="company_name"
-              value={settingsDraft.company_name}
-              onChange={(e) =>
-                updateSettingsField("company_name", e.target.value)
-              }
-              aria-invalid={Boolean(fieldErrors.company_name)}
-              aria-describedby={
-                fieldErrors.company_name ? "company_name-error" : undefined
-              }
-            />
-          </FormField>
+              label="Company Name"
+              required
+              error={fieldErrors.company_name}
+            >
+              <Input
+                id="company_name"
+                value={settingsDraft.company_name}
+                onChange={(e) =>
+                  updateSettingsField("company_name", e.target.value)
+                }
+                aria-invalid={Boolean(fieldErrors.company_name)}
+                aria-describedby={
+                  fieldErrors.company_name ? "company_name-error" : undefined
+                }
+              />
+            </FormField>
 
-          <FormField
-            id="brand_subtitle"
-            label="Brand Subtitle"
-            hint="Short descriptor displayed alongside the brand name."
-            error={fieldErrors.brand_subtitle}
-          >
-            <Input
+            <FormField
               id="brand_subtitle"
-              value={settingsDraft.brand_subtitle}
-              onChange={(e) =>
-                updateSettingsField("brand_subtitle", e.target.value)
-              }
-              aria-invalid={Boolean(fieldErrors.brand_subtitle)}
-            />
-          </FormField>
+              label="Brand Subtitle"
+              hint="Short descriptor displayed alongside the brand name."
+              error={fieldErrors.brand_subtitle}
+            >
+              <Input
+                id="brand_subtitle"
+                value={settingsDraft.brand_subtitle}
+                onChange={(e) =>
+                  updateSettingsField("brand_subtitle", e.target.value)
+                }
+                aria-invalid={Boolean(fieldErrors.brand_subtitle)}
+              />
+            </FormField>
 
-          <FormField
-            id="tagline"
-            label="Tagline"
-            error={fieldErrors.tagline}
-            className="md:col-span-2"
-          >
-            <Input
+            <FormField
               id="tagline"
-              value={settingsDraft.tagline}
-              onChange={(e) => updateSettingsField("tagline", e.target.value)}
-              aria-invalid={Boolean(fieldErrors.tagline)}
-            />
-          </FormField>
+              label="Tagline"
+              error={fieldErrors.tagline}
+              className="md:col-span-2"
+            >
+              <Input
+                id="tagline"
+                value={settingsDraft.tagline}
+                onChange={(e) => updateSettingsField("tagline", e.target.value)}
+                aria-invalid={Boolean(fieldErrors.tagline)}
+              />
+            </FormField>
 
-          <FormField
-            id="description"
-            label="Company Description"
-            error={fieldErrors.description}
-            className="md:col-span-2"
-          >
-            <Textarea
+            <FormField
               id="description"
-              rows={4}
-              value={settingsDraft.description}
-              onChange={(e) =>
-                updateSettingsField("description", e.target.value)
-              }
-              aria-invalid={Boolean(fieldErrors.description)}
-            />
-          </FormField>
+              label="Company Description"
+              error={fieldErrors.description}
+              className="md:col-span-2"
+            >
+              <Textarea
+                id="description"
+                rows={4}
+                value={settingsDraft.description}
+                onChange={(e) =>
+                  updateSettingsField("description", e.target.value)
+                }
+                aria-invalid={Boolean(fieldErrors.description)}
+              />
+            </FormField>
 
-          <div className="flex items-start gap-3 rounded-card border border-subtle bg-cream/40 p-4 md:col-span-2">
-            <input
-              id="is_verified"
-              type="checkbox"
-              checked={settingsDraft.is_verified}
-              onChange={(e) =>
-                updateSettingsField("is_verified", e.target.checked)
-              }
-              className="mt-1 h-4 w-4 rounded accent-forest"
-            />
-            <div className="space-y-1">
-              <label
-                htmlFor="is_verified"
-                className="flex items-center gap-2 text-supporting font-semibold text-forest"
-              >
-                <span>Mark site settings as verified</span>
-                {settingsDraft.is_verified ? (
-                  <CheckCircle2
-                    className="h-4 w-4 text-success"
-                    aria-hidden="true"
-                  />
-                ) : null}
-              </label>
-              <p className="text-xs text-text-secondary">
-                Enable only after company name, contact info, and legal copy
-                have been confirmed by Vidhyan Cosmic Powers.
-              </p>
+            <div className="flex items-start gap-3 rounded-card border border-subtle bg-cream/40 p-4 md:col-span-2">
+              <input
+                id="is_verified"
+                type="checkbox"
+                checked={settingsDraft.is_verified}
+                onChange={(e) =>
+                  updateSettingsField("is_verified", e.target.checked)
+                }
+                className="mt-1 h-4 w-4 rounded accent-forest"
+              />
+              <div className="space-y-1">
+                <label
+                  htmlFor="is_verified"
+                  className="flex items-center gap-2 text-supporting font-semibold text-forest"
+                >
+                  <span>Mark site settings as verified</span>
+                  {settingsDraft.is_verified ? (
+                    <CheckCircle2
+                      className="h-4 w-4 text-success"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                </label>
+                <p className="text-xs text-text-secondary">
+                  Enable only after company name, contact info, and legal copy
+                  have been confirmed by Vidhyan Cosmic Powers.
+                </p>
+              </div>
             </div>
-          </div>
-        </FormSection>
-      </div>
-
-      <div
-        id="panel-branding"
-        role="tabpanel"
-        aria-labelledby="tab-branding"
-        hidden={activeTab !== "branding"}
-      >
-        <FormSection
-          title="Brand Logos"
-          description="Select approved public raster logos from the existing media library. SVG uploads and media file management will be added in a later step."
-        >
-          <MediaAssetPicker
-            id="logo_media_id"
-            label="Primary Logo (Light Backgrounds)"
-            description="Used on Cream or white headers and surfaces."
-            value={settingsDraft.logo_media_id}
-            assets={mediaAssets}
-            previewSurface="light"
-            previewAspect="logo"
-            error={fieldErrors.logo_media_id}
-            onChange={(nextId) => updateSettingsField("logo_media_id", nextId)}
-          />
-
-          <MediaAssetPicker
-            id="logo_dark_media_id"
-            label="Dark-Background Logo"
-            description="Used on Forest Green footers, sidebars, and dark hero headers."
-            value={settingsDraft.logo_dark_media_id}
-            assets={mediaAssets}
-            previewSurface="dark"
-            previewAspect="logo"
-            error={fieldErrors.logo_dark_media_id}
-            onChange={(nextId) =>
-              updateSettingsField("logo_dark_media_id", nextId)
-            }
-          />
-        </FormSection>
-      </div>
-
-      <div
-        id="panel-contact"
-        role="tabpanel"
-        aria-labelledby="tab-contact"
-        hidden={activeTab !== "contact"}
-      >
-        <div className="flex flex-col gap-6">
-          <FormSection
-            title="Contact Details"
-            description="Leave unverified fields blank rather than entering placeholder contact information."
-          >
-            <FormField
-              id="phone"
-              label="Phone Number"
-              error={fieldErrors.phone}
-            >
-              <Input
-                id="phone"
-                type="tel"
-                value={settingsDraft.phone}
-                onChange={(e) => updateSettingsField("phone", e.target.value)}
-                placeholder="+91 ..."
-                aria-invalid={Boolean(fieldErrors.phone)}
-              />
-            </FormField>
-
-            <FormField
-              id="email"
-              label="Email Address"
-              error={fieldErrors.email}
-            >
-              <Input
-                id="email"
-                type="email"
-                value={settingsDraft.email}
-                onChange={(e) => updateSettingsField("email", e.target.value)}
-                placeholder="info@example.com"
-                aria-invalid={Boolean(fieldErrors.email)}
-              />
-            </FormField>
-
-            <FormField
-              id="whatsapp_number"
-              label="WhatsApp Number"
-              hint="Include country code (e.g. +91...)."
-              error={fieldErrors.whatsapp_number}
-            >
-              <Input
-                id="whatsapp_number"
-                type="tel"
-                value={settingsDraft.whatsapp_number}
-                onChange={(e) =>
-                  updateSettingsField("whatsapp_number", e.target.value)
-                }
-                placeholder="Not yet verified"
-                aria-invalid={Boolean(fieldErrors.whatsapp_number)}
-              />
-            </FormField>
-
-            <FormField
-              id="working_hours"
-              label="Working Hours"
-              error={fieldErrors.working_hours}
-            >
-              <Input
-                id="working_hours"
-                value={settingsDraft.working_hours}
-                onChange={(e) =>
-                  updateSettingsField("working_hours", e.target.value)
-                }
-                placeholder="e.g. Mon – Sat, 9:00 AM – 6:00 PM"
-                aria-invalid={Boolean(fieldErrors.working_hours)}
-              />
-            </FormField>
-
-            <FormField
-              id="address"
-              label="Office Address"
-              error={fieldErrors.address}
-              className="md:col-span-2"
-            >
-              <Textarea
-                id="address"
-                rows={3}
-                value={settingsDraft.address}
-                onChange={(e) => updateSettingsField("address", e.target.value)}
-                placeholder="Verified registered office address"
-                aria-invalid={Boolean(fieldErrors.address)}
-              />
-            </FormField>
           </FormSection>
+        </div>
 
+        <div
+          id="panel-branding"
+          role="tabpanel"
+          aria-labelledby="tab-branding"
+          hidden={activeTab !== "branding"}
+        >
           <FormSection
-            title="Office Location & Map"
-            description="Configure the contact page map metadata and directions link using supported Google Maps URLs."
+            title="Brand Logos"
+            description="Select approved public raster logos from the existing media library. SVG uploads and media file management will be added in a later step."
           >
-            <FormField
-              id="map_title"
-              label="Map Title"
-              error={fieldErrors.map_title}
-            >
-              <Input
-                id="map_title"
-                value={settingsDraft.map_title}
-                onChange={(e) =>
-                  updateSettingsField("map_title", e.target.value)
-                }
-                aria-invalid={Boolean(fieldErrors.map_title)}
-              />
-            </FormField>
+            <MediaAssetPicker
+              id="logo_media_id"
+              label="Primary Logo (Light Backgrounds)"
+              description="Used on Cream or white headers and surfaces."
+              value={settingsDraft.logo_media_id}
+              assets={mediaAssets}
+              previewSurface="light"
+              previewAspect="logo"
+              error={fieldErrors.logo_media_id}
+              onChange={(nextId) =>
+                updateSettingsField("logo_media_id", nextId)
+              }
+            />
 
-            <FormField
-              id="map_status_label"
-              label="Map Location Label"
-              error={fieldErrors.map_status_label}
-            >
-              <Input
-                id="map_status_label"
-                value={settingsDraft.map_status_label}
-                onChange={(e) =>
-                  updateSettingsField("map_status_label", e.target.value)
-                }
-                aria-invalid={Boolean(fieldErrors.map_status_label)}
-              />
-            </FormField>
-
-            <FormField
-              id="map_description"
-              label="Map Description"
-              error={fieldErrors.map_description}
-              className="md:col-span-2"
-            >
-              <Textarea
-                id="map_description"
-                rows={2}
-                value={settingsDraft.map_description}
-                onChange={(e) =>
-                  updateSettingsField("map_description", e.target.value)
-                }
-                aria-invalid={Boolean(fieldErrors.map_description)}
-              />
-            </FormField>
-
-            <FormField
-              id="map_directions_url"
-              label="Google Maps Directions URL"
-              hint="Only supported Google Maps URLs (google.com/maps, maps.google.com, maps.app.goo.gl) are allowed."
-              error={fieldErrors.map_directions_url}
-              className="md:col-span-2"
-            >
-              <Input
-                id="map_directions_url"
-                type="url"
-                value={settingsDraft.map_directions_url}
-                onChange={(e) =>
-                  updateSettingsField("map_directions_url", e.target.value)
-                }
-                placeholder="https://www.google.com/maps/search/?api=1&query=..."
-                aria-invalid={Boolean(fieldErrors.map_directions_url)}
-              />
-            </FormField>
-
-            <FormField
-              id="map_latitude"
-              label="Latitude"
-              hint="Optional (-90 to 90)"
-              error={fieldErrors.map_latitude}
-            >
-              <Input
-                id="map_latitude"
-                inputMode="decimal"
-                value={settingsDraft.map_latitude}
-                onChange={(e) =>
-                  updateSettingsField("map_latitude", e.target.value)
-                }
-                placeholder="e.g. 13.0827"
-                aria-invalid={Boolean(fieldErrors.map_latitude)}
-              />
-            </FormField>
-
-            <FormField
-              id="map_longitude"
-              label="Longitude"
-              hint="Optional (-180 to 180)"
-              error={fieldErrors.map_longitude}
-            >
-              <Input
-                id="map_longitude"
-                inputMode="decimal"
-                value={settingsDraft.map_longitude}
-                onChange={(e) =>
-                  updateSettingsField("map_longitude", e.target.value)
-                }
-                placeholder="e.g. 80.2707"
-                aria-invalid={Boolean(fieldErrors.map_longitude)}
-              />
-            </FormField>
-
-            <SafeMapPreview
-              title={settingsDraft.map_title || null}
-              statusLabel={settingsDraft.map_status_label || null}
-              directionsUrl={settingsDraft.map_directions_url || null}
-              latitude={previewLat}
-              longitude={previewLng}
+            <MediaAssetPicker
+              id="logo_dark_media_id"
+              label="Dark-Background Logo"
+              description="Used on Forest Green footers, sidebars, and dark hero headers."
+              value={settingsDraft.logo_dark_media_id}
+              assets={mediaAssets}
+              previewSurface="dark"
+              previewAspect="logo"
+              error={fieldErrors.logo_dark_media_id}
+              onChange={(nextId) =>
+                updateSettingsField("logo_dark_media_id", nextId)
+              }
             />
           </FormSection>
         </div>
-      </div>
 
-      <div
-        id="panel-social"
-        role="tabpanel"
-        aria-labelledby="tab-social"
-        hidden={activeTab !== "social"}
-      >
-        <FormSection
-          title="Social Links"
-          description="Manage existing social channels, URLs, verification flags, visibility, and display order. Keep unavailable or unverified links hidden before public rollout."
+        <div
+          id="panel-contact"
+          role="tabpanel"
+          aria-labelledby="tab-contact"
+          hidden={activeTab !== "contact"}
         >
-          <div className="flex flex-col gap-4 md:col-span-2">
-            {orderedSocial.map((item, idx) => {
-              const originalIndex = socialDraft.findIndex(
-                (row) => row.id === item.id,
-              );
-              const labelError =
-                fieldErrors[`social.items.${originalIndex}.label`];
-              const hrefError =
-                fieldErrors[`social.items.${originalIndex}.href`];
+          <div className="flex flex-col gap-6">
+            <FormSection
+              title="Contact Details"
+              description="Leave unverified fields blank rather than entering placeholder contact information."
+            >
+              <FormField
+                id="phone"
+                label="Phone Number"
+                error={fieldErrors.phone}
+              >
+                <Input
+                  id="phone"
+                  type="tel"
+                  value={settingsDraft.phone}
+                  onChange={(e) => updateSettingsField("phone", e.target.value)}
+                  placeholder="+91 ..."
+                  aria-invalid={Boolean(fieldErrors.phone)}
+                />
+              </FormField>
 
-              return (
-                <div
-                  key={item.id}
-                  className="flex flex-col gap-4 rounded-card border border-subtle bg-cream/40 p-4"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-subtle pb-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-button bg-forest text-xs font-semibold text-cream tabular-nums">
-                        {item.display_order}
-                      </span>
-                      <span className="text-supporting font-semibold text-forest">
-                        {formatPlatformLabel(item.platform)}
-                      </span>
-                      {item.is_verified ? (
-                        <span className="rounded-full bg-success-surface px-2.5 py-0.5 text-xs font-medium text-success">
-                          Verified
-                        </span>
-                      ) : (
-                        <span className="rounded-full bg-warning-surface px-2.5 py-0.5 text-xs font-medium text-warning">
-                          Unverified
-                        </span>
-                      )}
-                      {!item.is_visible ? (
-                        <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-text-secondary">
-                          Hidden
-                        </span>
-                      ) : null}
-                    </div>
+              <FormField
+                id="email"
+                label="Email Address"
+                error={fieldErrors.email}
+              >
+                <Input
+                  id="email"
+                  type="email"
+                  value={settingsDraft.email}
+                  onChange={(e) => updateSettingsField("email", e.target.value)}
+                  placeholder="info@example.com"
+                  aria-invalid={Boolean(fieldErrors.email)}
+                />
+              </FormField>
 
-                    <div className="flex items-center gap-1.5">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        aria-label={`Move ${item.label} up`}
-                        disabled={idx === 0}
-                        onClick={() => moveSocialItem(item.id, -1)}
-                        className="h-9 w-9"
-                      >
-                        <ArrowUp className="h-4 w-4" aria-hidden="true" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        aria-label={`Move ${item.label} down`}
-                        disabled={idx === orderedSocial.length - 1}
-                        onClick={() => moveSocialItem(item.id, 1)}
-                        className="h-9 w-9"
-                      >
-                        <ArrowDown className="h-4 w-4" aria-hidden="true" />
-                      </Button>
-                    </div>
-                  </div>
+              <FormField
+                id="whatsapp_number"
+                label="WhatsApp Number"
+                hint="Include country code (e.g. +91...)."
+                error={fieldErrors.whatsapp_number}
+              >
+                <Input
+                  id="whatsapp_number"
+                  type="tel"
+                  value={settingsDraft.whatsapp_number}
+                  onChange={(e) =>
+                    updateSettingsField("whatsapp_number", e.target.value)
+                  }
+                  placeholder="Not yet verified"
+                  aria-invalid={Boolean(fieldErrors.whatsapp_number)}
+                />
+              </FormField>
 
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <FormField
-                      id={`social-label-${item.id}`}
-                      label="Display Label"
-                      required
-                      error={labelError}
-                    >
-                      <Input
-                        id={`social-label-${item.id}`}
-                        value={item.label}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setSocialDraft((prev) =>
-                            prev.map((row) =>
-                              row.id === item.id ? { ...row, label: val } : row,
-                            ),
-                          );
-                        }}
-                        aria-invalid={Boolean(labelError)}
-                      />
-                    </FormField>
+              <FormField
+                id="working_hours"
+                label="Working Hours"
+                error={fieldErrors.working_hours}
+              >
+                <Input
+                  id="working_hours"
+                  value={settingsDraft.working_hours}
+                  onChange={(e) =>
+                    updateSettingsField("working_hours", e.target.value)
+                  }
+                  placeholder="e.g. Mon – Sat, 9:00 AM – 6:00 PM"
+                  aria-invalid={Boolean(fieldErrors.working_hours)}
+                />
+              </FormField>
 
-                    <FormField
-                      id={`social-href-${item.id}`}
-                      label="Profile URL"
-                      hint="Use https://, mailto:, or tel: — leave blank if unavailable."
-                      error={hrefError}
-                    >
-                      <Input
-                        id={`social-href-${item.id}`}
-                        type="url"
-                        value={item.href}
-                        placeholder="https://..."
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setSocialDraft((prev) =>
-                            prev.map((row) =>
-                              row.id === item.id ? { ...row, href: val } : row,
-                            ),
-                          );
-                        }}
-                        aria-invalid={Boolean(hrefError)}
-                      />
-                    </FormField>
-                  </div>
+              <FormField
+                id="address"
+                label="Office Address"
+                error={fieldErrors.address}
+                className="md:col-span-2"
+              >
+                <Textarea
+                  id="address"
+                  rows={3}
+                  value={settingsDraft.address}
+                  onChange={(e) =>
+                    updateSettingsField("address", e.target.value)
+                  }
+                  placeholder="Verified registered office address"
+                  aria-invalid={Boolean(fieldErrors.address)}
+                />
+              </FormField>
+            </FormSection>
 
-                  <div className="flex flex-wrap items-center gap-6">
-                    <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-supporting text-forest">
-                      <input
-                        type="checkbox"
-                        checked={item.is_visible}
-                        onChange={(e) => {
-                          const checked = e.target.checked;
-                          setSocialDraft((prev) =>
-                            prev.map((row) =>
-                              row.id === item.id
-                                ? { ...row, is_visible: checked }
-                                : row,
-                            ),
-                          );
-                        }}
-                        className="h-4 w-4 rounded accent-forest"
-                      />
-                      <span className="inline-flex items-center gap-1.5">
-                        {item.is_visible ? (
-                          <Eye className="h-4 w-4" aria-hidden="true" />
-                        ) : (
-                          <EyeOff className="h-4 w-4" aria-hidden="true" />
-                        )}
-                        Visible
-                      </span>
-                    </label>
+            <FormSection
+              title="Office Location & Map"
+              description="Configure the contact page map metadata and directions link using supported Google Maps URLs."
+            >
+              <FormField
+                id="map_title"
+                label="Map Title"
+                error={fieldErrors.map_title}
+              >
+                <Input
+                  id="map_title"
+                  value={settingsDraft.map_title}
+                  onChange={(e) =>
+                    updateSettingsField("map_title", e.target.value)
+                  }
+                  aria-invalid={Boolean(fieldErrors.map_title)}
+                />
+              </FormField>
 
-                    <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-supporting text-forest">
-                      <input
-                        type="checkbox"
-                        checked={item.is_verified}
-                        onChange={(e) => {
-                          const checked = e.target.checked;
-                          setSocialDraft((prev) =>
-                            prev.map((row) =>
-                              row.id === item.id
-                                ? { ...row, is_verified: checked }
-                                : row,
-                            ),
-                          );
-                        }}
-                        className="h-4 w-4 rounded accent-forest"
-                      />
-                      <span>Verified URL</span>
-                    </label>
-                  </div>
-                </div>
-              );
-            })}
+              <FormField
+                id="map_status_label"
+                label="Map Location Label"
+                error={fieldErrors.map_status_label}
+              >
+                <Input
+                  id="map_status_label"
+                  value={settingsDraft.map_status_label}
+                  onChange={(e) =>
+                    updateSettingsField("map_status_label", e.target.value)
+                  }
+                  aria-invalid={Boolean(fieldErrors.map_status_label)}
+                />
+              </FormField>
+
+              <FormField
+                id="map_description"
+                label="Map Description"
+                error={fieldErrors.map_description}
+                className="md:col-span-2"
+              >
+                <Textarea
+                  id="map_description"
+                  rows={2}
+                  value={settingsDraft.map_description}
+                  onChange={(e) =>
+                    updateSettingsField("map_description", e.target.value)
+                  }
+                  aria-invalid={Boolean(fieldErrors.map_description)}
+                />
+              </FormField>
+
+              <FormField
+                id="map_directions_url"
+                label="Google Maps Directions URL"
+                hint="Only supported Google Maps URLs (google.com/maps, maps.google.com, maps.app.goo.gl) are allowed."
+                error={fieldErrors.map_directions_url}
+                className="md:col-span-2"
+              >
+                <Input
+                  id="map_directions_url"
+                  type="url"
+                  value={settingsDraft.map_directions_url}
+                  onChange={(e) =>
+                    updateSettingsField("map_directions_url", e.target.value)
+                  }
+                  placeholder="https://www.google.com/maps/search/?api=1&query=..."
+                  aria-invalid={Boolean(fieldErrors.map_directions_url)}
+                />
+              </FormField>
+
+              <FormField
+                id="map_latitude"
+                label="Latitude"
+                hint="Optional (-90 to 90)"
+                error={fieldErrors.map_latitude}
+              >
+                <Input
+                  id="map_latitude"
+                  inputMode="decimal"
+                  value={settingsDraft.map_latitude}
+                  onChange={(e) =>
+                    updateSettingsField("map_latitude", e.target.value)
+                  }
+                  placeholder="e.g. 13.0827"
+                  aria-invalid={Boolean(fieldErrors.map_latitude)}
+                />
+              </FormField>
+
+              <FormField
+                id="map_longitude"
+                label="Longitude"
+                hint="Optional (-180 to 180)"
+                error={fieldErrors.map_longitude}
+              >
+                <Input
+                  id="map_longitude"
+                  inputMode="decimal"
+                  value={settingsDraft.map_longitude}
+                  onChange={(e) =>
+                    updateSettingsField("map_longitude", e.target.value)
+                  }
+                  placeholder="e.g. 80.2707"
+                  aria-invalid={Boolean(fieldErrors.map_longitude)}
+                />
+              </FormField>
+
+              <SafeMapPreview
+                title={settingsDraft.map_title || null}
+                statusLabel={settingsDraft.map_status_label || null}
+                directionsUrl={settingsDraft.map_directions_url || null}
+                latitude={previewLat}
+                longitude={previewLng}
+              />
+            </FormSection>
           </div>
-        </FormSection>
-      </div>
+        </div>
 
-      <div
-        id="panel-navigation"
-        role="tabpanel"
-        aria-labelledby="tab-navigation"
-        hidden={activeTab !== "navigation"}
-      >
-        <div className="flex flex-col gap-6">
+        <div
+          id="panel-social"
+          role="tabpanel"
+          aria-labelledby="tab-social"
+          hidden={activeTab !== "social"}
+        >
           <FormSection
-            title="Header Navigation"
-            description="Edit menu labels, approved paths, visibility, and display order within each level. The Our Businesses dropdown hierarchy is preserved."
+            title="Social Links"
+            description="Manage existing social channels, URLs, verification flags, visibility, and display order. Keep unavailable or unverified links hidden before public rollout."
           >
             <div className="flex flex-col gap-4 md:col-span-2">
-              {headerTopLevelNav.map((item, idx) => {
-                const children = getChildNav(item.id);
-                const originalIndex = navigationDraft.findIndex(
+              {orderedSocial.map((item, idx) => {
+                const originalIndex = socialDraft.findIndex(
                   (row) => row.id === item.id,
                 );
                 const labelError =
-                  fieldErrors[`navigation.items.${originalIndex}.label`];
+                  fieldErrors[`social.items.${originalIndex}.label`];
                 const hrefError =
-                  fieldErrors[`navigation.items.${originalIndex}.href`];
+                  fieldErrors[`social.items.${originalIndex}.href`];
 
                 return (
                   <div
                     key={item.id}
-                    className="flex flex-col gap-3 rounded-card border border-subtle bg-cream/40 p-4"
+                    className="flex flex-col gap-4 rounded-card border border-subtle bg-cream/40 p-4"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-subtle pb-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="inline-flex h-7 w-7 items-center justify-center rounded-button bg-forest text-xs font-semibold text-cream tabular-nums">
                           {item.display_order}
                         </span>
                         <span className="text-supporting font-semibold text-forest">
-                          {item.label}
+                          {formatPlatformLabel(item.platform)}
                         </span>
-                        {item.is_pending_route ? (
-                          <span className="rounded-full bg-warning-surface px-2 py-0.5 text-xs font-medium text-warning">
-                            Pending Route
+                        {item.is_verified ? (
+                          <span className="rounded-full bg-success-surface px-2.5 py-0.5 text-xs font-medium text-success">
+                            Verified
                           </span>
-                        ) : null}
+                        ) : (
+                          <span className="rounded-full bg-warning-surface px-2.5 py-0.5 text-xs font-medium text-warning">
+                            Unverified
+                          </span>
+                        )}
                         {!item.is_visible ? (
-                          <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-text-secondary">
+                          <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-text-secondary">
                             Hidden
                           </span>
                         ) : null}
@@ -1406,7 +1232,7 @@ export function AdminSettingsView({ initialData }: AdminSettingsViewProps) {
                           size="icon"
                           aria-label={`Move ${item.label} up`}
                           disabled={idx === 0}
-                          onClick={() => moveNavigationItem(item.id, -1)}
+                          onClick={() => moveSocialItem(item.id, -1)}
                           className="h-9 w-9"
                         >
                           <ArrowUp className="h-4 w-4" aria-hidden="true" />
@@ -1416,8 +1242,8 @@ export function AdminSettingsView({ initialData }: AdminSettingsViewProps) {
                           variant="outline"
                           size="icon"
                           aria-label={`Move ${item.label} down`}
-                          disabled={idx === headerTopLevelNav.length - 1}
-                          onClick={() => moveNavigationItem(item.id, 1)}
+                          disabled={idx === orderedSocial.length - 1}
+                          onClick={() => moveSocialItem(item.id, 1)}
                           className="h-9 w-9"
                         >
                           <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -1427,17 +1253,17 @@ export function AdminSettingsView({ initialData }: AdminSettingsViewProps) {
 
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                       <FormField
-                        id={`nav-label-${item.id}`}
-                        label="Label"
+                        id={`social-label-${item.id}`}
+                        label="Display Label"
                         required
                         error={labelError}
                       >
                         <Input
-                          id={`nav-label-${item.id}`}
+                          id={`social-label-${item.id}`}
                           value={item.label}
                           onChange={(e) => {
                             const val = e.target.value;
-                            setNavigationDraft((prev) =>
+                            setSocialDraft((prev) =>
                               prev.map((row) =>
                                 row.id === item.id
                                   ? { ...row, label: val }
@@ -1450,17 +1276,19 @@ export function AdminSettingsView({ initialData }: AdminSettingsViewProps) {
                       </FormField>
 
                       <FormField
-                        id={`nav-href-${item.id}`}
-                        label="Link Path / URL"
-                        required
+                        id={`social-href-${item.id}`}
+                        label="Profile URL"
+                        hint="Use https://, mailto:, or tel: — leave blank if unavailable."
                         error={hrefError}
                       >
                         <Input
-                          id={`nav-href-${item.id}`}
+                          id={`social-href-${item.id}`}
+                          type="url"
                           value={item.href}
+                          placeholder="https://..."
                           onChange={(e) => {
                             const val = e.target.value;
-                            setNavigationDraft((prev) =>
+                            setSocialDraft((prev) =>
                               prev.map((row) =>
                                 row.id === item.id
                                   ? { ...row, href: val }
@@ -1480,7 +1308,7 @@ export function AdminSettingsView({ initialData }: AdminSettingsViewProps) {
                           checked={item.is_visible}
                           onChange={(e) => {
                             const checked = e.target.checked;
-                            setNavigationDraft((prev) =>
+                            setSocialDraft((prev) =>
                               prev.map((row) =>
                                 row.id === item.id
                                   ? { ...row, is_visible: checked }
@@ -1490,302 +1318,479 @@ export function AdminSettingsView({ initialData }: AdminSettingsViewProps) {
                           }}
                           className="h-4 w-4 rounded accent-forest"
                         />
-                        <span>Visible</span>
+                        <span className="inline-flex items-center gap-1.5">
+                          {item.is_visible ? (
+                            <Eye className="h-4 w-4" aria-hidden="true" />
+                          ) : (
+                            <EyeOff className="h-4 w-4" aria-hidden="true" />
+                          )}
+                          Visible
+                        </span>
                       </label>
 
                       <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-supporting text-forest">
                         <input
                           type="checkbox"
-                          checked={item.is_pending_route}
+                          checked={item.is_verified}
                           onChange={(e) => {
                             const checked = e.target.checked;
-                            setNavigationDraft((prev) =>
+                            setSocialDraft((prev) =>
                               prev.map((row) =>
                                 row.id === item.id
-                                  ? { ...row, is_pending_route: checked }
+                                  ? { ...row, is_verified: checked }
                                   : row,
                               ),
                             );
                           }}
                           className="h-4 w-4 rounded accent-forest"
                         />
-                        <span>Pending Route</span>
-                      </label>
-
-                      <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-supporting text-forest">
-                        <input
-                          type="checkbox"
-                          checked={item.is_external}
-                          onChange={(e) => {
-                            const checked = e.target.checked;
-                            setNavigationDraft((prev) =>
-                              prev.map((row) =>
-                                row.id === item.id
-                                  ? { ...row, is_external: checked }
-                                  : row,
-                              ),
-                            );
-                          }}
-                          className="h-4 w-4 rounded accent-forest"
-                        />
-                        <span>External URL</span>
+                        <span>Verified URL</span>
                       </label>
                     </div>
-
-                    {/* Nested dropdown children */}
-                    {children.length > 0 ? (
-                      <div className="mt-2 space-y-3 border-l-2 border-forest/25 pl-4">
-                        <p className="text-xs font-medium tracking-wider text-text-secondary uppercase">
-                          Dropdown Items under {item.label}
-                        </p>
-                        {children.map((child, childIdx) => {
-                          const childOrigIdx = navigationDraft.findIndex(
-                            (row) => row.id === child.id,
-                          );
-                          const childLabelError =
-                            fieldErrors[
-                              `navigation.items.${childOrigIdx}.label`
-                            ];
-                          const childHrefError =
-                            fieldErrors[
-                              `navigation.items.${childOrigIdx}.href`
-                            ];
-
-                          return (
-                            <div
-                              key={child.id}
-                              className="flex flex-col gap-3 rounded-card border border-subtle bg-surface-white p-3.5"
-                            >
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <div className="flex items-center gap-2">
-                                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-button bg-cream text-xs font-semibold text-forest tabular-nums">
-                                    {child.display_order}
-                                  </span>
-                                  <span className="text-supporting font-medium text-forest">
-                                    {child.label}
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-1.5">
-                                  <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="icon"
-                                    aria-label={`Move ${child.label} up`}
-                                    disabled={childIdx === 0}
-                                    onClick={() =>
-                                      moveNavigationItem(child.id, -1)
-                                    }
-                                    className="h-8 w-8"
-                                  >
-                                    <ArrowUp
-                                      className="h-3.5 w-3.5"
-                                      aria-hidden="true"
-                                    />
-                                  </Button>
-                                  <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="icon"
-                                    aria-label={`Move ${child.label} down`}
-                                    disabled={childIdx === children.length - 1}
-                                    onClick={() =>
-                                      moveNavigationItem(child.id, 1)
-                                    }
-                                    className="h-8 w-8"
-                                  >
-                                    <ArrowDown
-                                      className="h-3.5 w-3.5"
-                                      aria-hidden="true"
-                                    />
-                                  </Button>
-                                </div>
-                              </div>
-
-                              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                                <FormField
-                                  id={`nav-label-${child.id}`}
-                                  label="Label"
-                                  required
-                                  error={childLabelError}
-                                >
-                                  <Input
-                                    id={`nav-label-${child.id}`}
-                                    value={child.label}
-                                    onChange={(e) => {
-                                      const val = e.target.value;
-                                      setNavigationDraft((prev) =>
-                                        prev.map((row) =>
-                                          row.id === child.id
-                                            ? { ...row, label: val }
-                                            : row,
-                                        ),
-                                      );
-                                    }}
-                                    aria-invalid={Boolean(childLabelError)}
-                                  />
-                                </FormField>
-
-                                <FormField
-                                  id={`nav-href-${child.id}`}
-                                  label="Link Path / URL"
-                                  required
-                                  error={childHrefError}
-                                >
-                                  <Input
-                                    id={`nav-href-${child.id}`}
-                                    value={child.href}
-                                    onChange={(e) => {
-                                      const val = e.target.value;
-                                      setNavigationDraft((prev) =>
-                                        prev.map((row) =>
-                                          row.id === child.id
-                                            ? { ...row, href: val }
-                                            : row,
-                                        ),
-                                      );
-                                    }}
-                                    aria-invalid={Boolean(childHrefError)}
-                                  />
-                                </FormField>
-
-                                <FormField
-                                  id={`nav-desc-${child.id}`}
-                                  label="Dropdown Description"
-                                  className="md:col-span-2"
-                                >
-                                  <Input
-                                    id={`nav-desc-${child.id}`}
-                                    value={child.description}
-                                    onChange={(e) => {
-                                      const val = e.target.value;
-                                      setNavigationDraft((prev) =>
-                                        prev.map((row) =>
-                                          row.id === child.id
-                                            ? { ...row, description: val }
-                                            : row,
-                                        ),
-                                      );
-                                    }}
-                                  />
-                                </FormField>
-                              </div>
-
-                              <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-supporting text-forest">
-                                <input
-                                  type="checkbox"
-                                  checked={child.is_visible}
-                                  onChange={(e) => {
-                                    const checked = e.target.checked;
-                                    setNavigationDraft((prev) =>
-                                      prev.map((row) =>
-                                        row.id === child.id
-                                          ? { ...row, is_visible: checked }
-                                          : row,
-                                      ),
-                                    );
-                                  }}
-                                  className="h-4 w-4 rounded accent-forest"
-                                />
-                                <span>Visible in dropdown</span>
-                              </label>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ) : null}
                   </div>
                 );
               })}
             </div>
           </FormSection>
+        </div>
 
-          <FormSection
-            title="Footer Navigation"
-            description="No dedicated footer navigation rows are currently seeded; the public footer shares the primary header navigation."
-          >
-            {footerTopLevelNav.length === 0 ? (
-              <p className="text-supporting text-text-secondary md:col-span-2">
-                No footer-specific rows exist in `navigation_items`. Header
-                labels and visibility above govern the primary shared menu.
-              </p>
-            ) : (
-              <div className="flex flex-col gap-3 md:col-span-2">
-                {footerTopLevelNav.map((item) => (
-                  <div
-                    key={item.id}
-                    className="rounded-card border border-subtle bg-cream/40 p-4 text-supporting text-forest"
-                  >
-                    {item.label} — {item.href}
-                  </div>
-                ))}
+        <div
+          id="panel-navigation"
+          role="tabpanel"
+          aria-labelledby="tab-navigation"
+          hidden={activeTab !== "navigation"}
+        >
+          <div className="flex flex-col gap-6">
+            <FormSection
+              title="Header Navigation"
+              description="Edit menu labels, approved paths, visibility, and display order within each level. The Our Businesses dropdown hierarchy is preserved."
+            >
+              <div className="flex flex-col gap-4 md:col-span-2">
+                {headerTopLevelNav.map((item, idx) => {
+                  const children = getChildNav(item.id);
+                  const originalIndex = navigationDraft.findIndex(
+                    (row) => row.id === item.id,
+                  );
+                  const labelError =
+                    fieldErrors[`navigation.items.${originalIndex}.label`];
+                  const hrefError =
+                    fieldErrors[`navigation.items.${originalIndex}.href`];
+
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex flex-col gap-3 rounded-card border border-subtle bg-cream/40 p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex h-7 w-7 items-center justify-center rounded-button bg-forest text-xs font-semibold text-cream tabular-nums">
+                            {item.display_order}
+                          </span>
+                          <span className="text-supporting font-semibold text-forest">
+                            {item.label}
+                          </span>
+                          {item.is_pending_route ? (
+                            <span className="rounded-full bg-warning-surface px-2 py-0.5 text-xs font-medium text-warning">
+                              Pending Route
+                            </span>
+                          ) : null}
+                          {!item.is_visible ? (
+                            <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-text-secondary">
+                              Hidden
+                            </span>
+                          ) : null}
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            aria-label={`Move ${item.label} up`}
+                            disabled={idx === 0}
+                            onClick={() => moveNavigationItem(item.id, -1)}
+                            className="h-9 w-9"
+                          >
+                            <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            aria-label={`Move ${item.label} down`}
+                            disabled={idx === headerTopLevelNav.length - 1}
+                            onClick={() => moveNavigationItem(item.id, 1)}
+                            className="h-9 w-9"
+                          >
+                            <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        <FormField
+                          id={`nav-label-${item.id}`}
+                          label="Label"
+                          required
+                          error={labelError}
+                        >
+                          <Input
+                            id={`nav-label-${item.id}`}
+                            value={item.label}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setNavigationDraft((prev) =>
+                                prev.map((row) =>
+                                  row.id === item.id
+                                    ? { ...row, label: val }
+                                    : row,
+                                ),
+                              );
+                            }}
+                            aria-invalid={Boolean(labelError)}
+                          />
+                        </FormField>
+
+                        <FormField
+                          id={`nav-href-${item.id}`}
+                          label="Link Path / URL"
+                          required
+                          error={hrefError}
+                        >
+                          <Input
+                            id={`nav-href-${item.id}`}
+                            value={item.href}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setNavigationDraft((prev) =>
+                                prev.map((row) =>
+                                  row.id === item.id
+                                    ? { ...row, href: val }
+                                    : row,
+                                ),
+                              );
+                            }}
+                            aria-invalid={Boolean(hrefError)}
+                          />
+                        </FormField>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-6">
+                        <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-supporting text-forest">
+                          <input
+                            type="checkbox"
+                            checked={item.is_visible}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              setNavigationDraft((prev) =>
+                                prev.map((row) =>
+                                  row.id === item.id
+                                    ? { ...row, is_visible: checked }
+                                    : row,
+                                ),
+                              );
+                            }}
+                            className="h-4 w-4 rounded accent-forest"
+                          />
+                          <span>Visible</span>
+                        </label>
+
+                        <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-supporting text-forest">
+                          <input
+                            type="checkbox"
+                            checked={item.is_pending_route}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              setNavigationDraft((prev) =>
+                                prev.map((row) =>
+                                  row.id === item.id
+                                    ? { ...row, is_pending_route: checked }
+                                    : row,
+                                ),
+                              );
+                            }}
+                            className="h-4 w-4 rounded accent-forest"
+                          />
+                          <span>Pending Route</span>
+                        </label>
+
+                        <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-supporting text-forest">
+                          <input
+                            type="checkbox"
+                            checked={item.is_external}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              setNavigationDraft((prev) =>
+                                prev.map((row) =>
+                                  row.id === item.id
+                                    ? { ...row, is_external: checked }
+                                    : row,
+                                ),
+                              );
+                            }}
+                            className="h-4 w-4 rounded accent-forest"
+                          />
+                          <span>External URL</span>
+                        </label>
+                      </div>
+
+                      {/* Nested dropdown children */}
+                      {children.length > 0 ? (
+                        <div className="mt-2 space-y-3 border-l-2 border-forest/25 pl-4">
+                          <p className="text-xs font-medium tracking-wider text-text-secondary uppercase">
+                            Dropdown Items under {item.label}
+                          </p>
+                          {children.map((child, childIdx) => {
+                            const childOrigIdx = navigationDraft.findIndex(
+                              (row) => row.id === child.id,
+                            );
+                            const childLabelError =
+                              fieldErrors[
+                                `navigation.items.${childOrigIdx}.label`
+                              ];
+                            const childHrefError =
+                              fieldErrors[
+                                `navigation.items.${childOrigIdx}.href`
+                              ];
+
+                            return (
+                              <div
+                                key={child.id}
+                                className="flex flex-col gap-3 rounded-card border border-subtle bg-surface-white p-3.5"
+                              >
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <div className="flex items-center gap-2">
+                                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-button bg-cream text-xs font-semibold text-forest tabular-nums">
+                                      {child.display_order}
+                                    </span>
+                                    <span className="text-supporting font-medium text-forest">
+                                      {child.label}
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-1.5">
+                                    <Button
+                                      type="button"
+                                      variant="outline"
+                                      size="icon"
+                                      aria-label={`Move ${child.label} up`}
+                                      disabled={childIdx === 0}
+                                      onClick={() =>
+                                        moveNavigationItem(child.id, -1)
+                                      }
+                                      className="h-8 w-8"
+                                    >
+                                      <ArrowUp
+                                        className="h-3.5 w-3.5"
+                                        aria-hidden="true"
+                                      />
+                                    </Button>
+                                    <Button
+                                      type="button"
+                                      variant="outline"
+                                      size="icon"
+                                      aria-label={`Move ${child.label} down`}
+                                      disabled={
+                                        childIdx === children.length - 1
+                                      }
+                                      onClick={() =>
+                                        moveNavigationItem(child.id, 1)
+                                      }
+                                      className="h-8 w-8"
+                                    >
+                                      <ArrowDown
+                                        className="h-3.5 w-3.5"
+                                        aria-hidden="true"
+                                      />
+                                    </Button>
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                                  <FormField
+                                    id={`nav-label-${child.id}`}
+                                    label="Label"
+                                    required
+                                    error={childLabelError}
+                                  >
+                                    <Input
+                                      id={`nav-label-${child.id}`}
+                                      value={child.label}
+                                      onChange={(e) => {
+                                        const val = e.target.value;
+                                        setNavigationDraft((prev) =>
+                                          prev.map((row) =>
+                                            row.id === child.id
+                                              ? { ...row, label: val }
+                                              : row,
+                                          ),
+                                        );
+                                      }}
+                                      aria-invalid={Boolean(childLabelError)}
+                                    />
+                                  </FormField>
+
+                                  <FormField
+                                    id={`nav-href-${child.id}`}
+                                    label="Link Path / URL"
+                                    required
+                                    error={childHrefError}
+                                  >
+                                    <Input
+                                      id={`nav-href-${child.id}`}
+                                      value={child.href}
+                                      onChange={(e) => {
+                                        const val = e.target.value;
+                                        setNavigationDraft((prev) =>
+                                          prev.map((row) =>
+                                            row.id === child.id
+                                              ? { ...row, href: val }
+                                              : row,
+                                          ),
+                                        );
+                                      }}
+                                      aria-invalid={Boolean(childHrefError)}
+                                    />
+                                  </FormField>
+
+                                  <FormField
+                                    id={`nav-desc-${child.id}`}
+                                    label="Dropdown Description"
+                                    className="md:col-span-2"
+                                  >
+                                    <Input
+                                      id={`nav-desc-${child.id}`}
+                                      value={child.description}
+                                      onChange={(e) => {
+                                        const val = e.target.value;
+                                        setNavigationDraft((prev) =>
+                                          prev.map((row) =>
+                                            row.id === child.id
+                                              ? { ...row, description: val }
+                                              : row,
+                                          ),
+                                        );
+                                      }}
+                                    />
+                                  </FormField>
+                                </div>
+
+                                <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-supporting text-forest">
+                                  <input
+                                    type="checkbox"
+                                    checked={child.is_visible}
+                                    onChange={(e) => {
+                                      const checked = e.target.checked;
+                                      setNavigationDraft((prev) =>
+                                        prev.map((row) =>
+                                          row.id === child.id
+                                            ? { ...row, is_visible: checked }
+                                            : row,
+                                        ),
+                                      );
+                                    }}
+                                    className="h-4 w-4 rounded accent-forest"
+                                  />
+                                  <span>Visible in dropdown</span>
+                                </label>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
               </div>
-            )}
+            </FormSection>
+
+            <FormSection
+              title="Footer Navigation"
+              description="No dedicated footer navigation rows are currently seeded; the public footer shares the primary header navigation."
+            >
+              {footerTopLevelNav.length === 0 ? (
+                <p className="text-supporting text-text-secondary md:col-span-2">
+                  No footer-specific rows exist in `navigation_items`. Header
+                  labels and visibility above govern the primary shared menu.
+                </p>
+              ) : (
+                <div className="flex flex-col gap-3 md:col-span-2">
+                  {footerTopLevelNav.map((item) => (
+                    <div
+                      key={item.id}
+                      className="rounded-card border border-subtle bg-cream/40 p-4 text-supporting text-forest"
+                    >
+                      {item.label} — {item.href}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </FormSection>
+          </div>
+        </div>
+
+        <div
+          id="panel-seo"
+          role="tabpanel"
+          aria-labelledby="tab-seo"
+          hidden={activeTab !== "seo"}
+        >
+          <FormSection
+            title="Default SEO & Social Sharing"
+            description="Fallback metadata used when individual pages do not define custom SEO titles, descriptions, or Open Graph images."
+          >
+            <FormField
+              id="default_seo_title"
+              label="Default Page Title"
+              hint={`${settingsDraft.default_seo_title.length}/160 characters`}
+              error={fieldErrors.default_seo_title}
+              className="md:col-span-2"
+            >
+              <Input
+                id="default_seo_title"
+                value={settingsDraft.default_seo_title}
+                onChange={(e) =>
+                  updateSettingsField("default_seo_title", e.target.value)
+                }
+                aria-invalid={Boolean(fieldErrors.default_seo_title)}
+              />
+            </FormField>
+
+            <FormField
+              id="default_seo_description"
+              label="Default Meta Description"
+              hint={`${settingsDraft.default_seo_description.length}/320 characters`}
+              error={fieldErrors.default_seo_description}
+              className="md:col-span-2"
+            >
+              <Textarea
+                id="default_seo_description"
+                rows={3}
+                value={settingsDraft.default_seo_description}
+                onChange={(e) =>
+                  updateSettingsField("default_seo_description", e.target.value)
+                }
+                aria-invalid={Boolean(fieldErrors.default_seo_description)}
+              />
+            </FormField>
+
+            <div className="md:col-span-2">
+              <MediaAssetPicker
+                id="default_og_media_id"
+                label="Default Social Sharing Image (Open Graph)"
+                description="Recommended landscape image (e.g. 1200x630 or 16:10) selected from existing media assets."
+                value={settingsDraft.default_og_media_id}
+                assets={mediaAssets}
+                previewSurface="light"
+                previewAspect="og"
+                error={fieldErrors.default_og_media_id}
+                onChange={(nextId) =>
+                  updateSettingsField("default_og_media_id", nextId)
+                }
+              />
+            </div>
           </FormSection>
         </div>
-      </div>
-
-      <div
-        id="panel-seo"
-        role="tabpanel"
-        aria-labelledby="tab-seo"
-        hidden={activeTab !== "seo"}
-      >
-        <FormSection
-          title="Default SEO & Social Sharing"
-          description="Fallback metadata used when individual pages do not define custom SEO titles, descriptions, or Open Graph images."
-        >
-          <FormField
-            id="default_seo_title"
-            label="Default Page Title"
-            hint={`${settingsDraft.default_seo_title.length}/160 characters`}
-            error={fieldErrors.default_seo_title}
-            className="md:col-span-2"
-          >
-            <Input
-              id="default_seo_title"
-              value={settingsDraft.default_seo_title}
-              onChange={(e) =>
-                updateSettingsField("default_seo_title", e.target.value)
-              }
-              aria-invalid={Boolean(fieldErrors.default_seo_title)}
-            />
-          </FormField>
-
-          <FormField
-            id="default_seo_description"
-            label="Default Meta Description"
-            hint={`${settingsDraft.default_seo_description.length}/320 characters`}
-            error={fieldErrors.default_seo_description}
-            className="md:col-span-2"
-          >
-            <Textarea
-              id="default_seo_description"
-              rows={3}
-              value={settingsDraft.default_seo_description}
-              onChange={(e) =>
-                updateSettingsField("default_seo_description", e.target.value)
-              }
-              aria-invalid={Boolean(fieldErrors.default_seo_description)}
-            />
-          </FormField>
-
-          <div className="md:col-span-2">
-            <MediaAssetPicker
-              id="default_og_media_id"
-              label="Default Social Sharing Image (Open Graph)"
-              description="Recommended landscape image (e.g. 1200x630 or 16:10) selected from existing media assets."
-              value={settingsDraft.default_og_media_id}
-              assets={mediaAssets}
-              previewSurface="light"
-              previewAspect="og"
-              error={fieldErrors.default_og_media_id}
-              onChange={(nextId) =>
-                updateSettingsField("default_og_media_id", nextId)
-              }
-            />
-          </div>
-        </FormSection>
-      </div>
+      </EditModeFieldset>
     </div>
   );
 }

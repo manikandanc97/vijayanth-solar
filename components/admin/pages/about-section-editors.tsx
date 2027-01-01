@@ -1,7 +1,8 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
-import { FormSection } from "@/components/admin";
+import { useState } from "react";
+import { ConfirmDialog, FormSection } from "@/components/admin";
 import {
   asRecord,
   asString,
@@ -12,6 +13,10 @@ import {
 } from "@/components/admin/pages/section-editors";
 import { MediaAssetPicker } from "@/components/admin/settings/media-asset-picker";
 import { Button } from "@/components/ui/button";
+import {
+  isStringItemEmpty,
+  truncatePreview,
+} from "@/lib/utils/cms-content-check";
 import type { MediaAssetOption } from "@/services/admin-settings.service";
 
 function asStringArray(value: unknown): string[] {
@@ -43,6 +48,31 @@ export function StringListEditor({
   error?: string;
   onChange: (next: string[]) => void;
 }) {
+  const [pendingDeleteIndex, setPendingDeleteIndex] = useState<number | null>(
+    null,
+  );
+
+  function requestRemove(idx: number) {
+    const value = items[idx];
+    if (value === undefined) return;
+    if (isStringItemEmpty(value)) {
+      onChange(items.filter((_, i) => i !== idx));
+      return;
+    }
+    setPendingDeleteIndex(idx);
+  }
+
+  function handleConfirmRemove() {
+    if (pendingDeleteIndex === null) return;
+    if (pendingDeleteIndex >= 0 && pendingDeleteIndex < items.length) {
+      onChange(items.filter((_, i) => i !== pendingDeleteIndex));
+    }
+    setPendingDeleteIndex(null);
+  }
+
+  const pendingValue =
+    pendingDeleteIndex !== null ? (items[pendingDeleteIndex] ?? "") : "";
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -87,7 +117,7 @@ export function StringListEditor({
               size="sm"
               aria-label={`Remove item ${idx + 1}`}
               leadingIcon={<Trash2 className="h-4 w-4 text-error" />}
-              onClick={() => onChange(items.filter((_, i) => i !== idx))}
+              onClick={() => requestRemove(idx)}
               className="mt-0 shrink-0 sm:mt-6"
             >
               Remove
@@ -100,6 +130,18 @@ export function StringListEditor({
           {error}
         </p>
       ) : null}
+      <ConfirmDialog
+        open={pendingDeleteIndex !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDeleteIndex(null);
+        }}
+        title="Delete item?"
+        description={`Item ${(pendingDeleteIndex ?? 0) + 1} contains "${truncatePreview(pendingValue)}". Remove it from ${label.toLowerCase()}?`}
+        confirmLabel="Delete Item"
+        cancelLabel="Cancel"
+        variant="danger"
+        onConfirm={handleConfirmRemove}
+      />
     </div>
   );
 }

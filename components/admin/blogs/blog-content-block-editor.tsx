@@ -11,9 +11,17 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { extractArticleHeadings } from "@/lib/utils/blog-editorial";
+import {
+  getBlogContentBlockLabel,
+  getBlogContentBlockPreview,
+  isBlogContentBlockEmpty,
+  isStringItemEmpty,
+  truncatePreview,
+} from "@/lib/utils/cms-content-check";
 import { cn } from "@/lib/utils/cn";
 import {
   calculateReadingTimeMinutes,
@@ -40,11 +48,18 @@ function moveItem<T>(items: T[], fromIndex: number, toIndex: number): T[] {
   return next;
 }
 
+type PendingDelete =
+  | { kind: "block"; index: number }
+  | { kind: "list-item"; blockIndex: number; itemIndex: number };
+
 export function BlogContentBlockEditor({
   blocks,
   onChange,
   error,
 }: BlogContentBlockEditorProps) {
+  const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(
+    null,
+  );
   const wordCount = useMemo(() => countArticleWords(blocks), [blocks]);
   const readingTime = useMemo(
     () => calculateReadingTimeMinutes(blocks),
@@ -63,7 +78,18 @@ export function BlogContentBlockEditor({
   }
 
   function removeBlock(index: number) {
+    if (index < 0 || index >= blocks.length) return;
     onChange(blocks.filter((_, i) => i !== index));
+  }
+
+  function requestRemoveBlock(index: number) {
+    const block = blocks[index];
+    if (!block) return;
+    if (isBlogContentBlockEmpty(block)) {
+      removeBlock(index);
+      return;
+    }
+    setPendingDelete({ kind: "block", index });
   }
 
   function moveBlock(index: number, direction: -1 | 1) {
@@ -114,6 +140,52 @@ export function BlogContentBlockEditor({
     });
     onChange(next);
   }
+
+  function requestRemoveListItem(blockIndex: number, itemIndex: number) {
+    const block = blocks[blockIndex];
+    if (!block || block.type !== "list" || block.items.length <= 1) return;
+    const item = block.items[itemIndex];
+    if (item === undefined) return;
+    if (isStringItemEmpty(item)) {
+      removeListItem(blockIndex, itemIndex);
+      return;
+    }
+    setPendingDelete({ kind: "list-item", blockIndex, itemIndex });
+  }
+
+  function handleConfirmDelete() {
+    if (!pendingDelete) return;
+    if (pendingDelete.kind === "block") {
+      removeBlock(pendingDelete.index);
+    } else {
+      removeListItem(pendingDelete.blockIndex, pendingDelete.itemIndex);
+    }
+    setPendingDelete(null);
+  }
+
+  const pendingDialogCopy = (() => {
+    if (!pendingDelete) return null;
+    if (pendingDelete.kind === "block") {
+      const block = blocks[pendingDelete.index];
+      if (!block) return null;
+      const label = getBlogContentBlockLabel(block);
+      const preview = getBlogContentBlockPreview(block);
+      return {
+        title: `Delete ${label}?`,
+        description: `Block ${pendingDelete.index + 1} contains ${preview}. Remove it from this draft? Changes are not saved until you save the article.`,
+        confirmLabel: "Delete Block",
+      };
+    }
+
+    const block = blocks[pendingDelete.blockIndex];
+    if (!block || block.type !== "list") return null;
+    const item = block.items[pendingDelete.itemIndex] ?? "";
+    return {
+      title: "Delete list item?",
+      description: `Item ${pendingDelete.itemIndex + 1} contains "${truncatePreview(item)}". Remove it from this bullet list?`,
+      confirmLabel: "Delete Item",
+    };
+  })();
 
   function moveListItem(
     blockIndex: number,
@@ -295,7 +367,7 @@ export function BlogContentBlockEditor({
                     </button>
                     <button
                       type="button"
-                      onClick={() => removeBlock(index)}
+                      onClick={() => requestRemoveBlock(index)}
                       aria-label={`Remove block ${index + 1}`}
                       className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-button border border-subtle text-error transition-colors hover:bg-error-surface"
                     >
@@ -396,7 +468,9 @@ export function BlogContentBlockEditor({
                             </button>
                             <button
                               type="button"
-                              onClick={() => removeListItem(index, itemIdx)}
+                              onClick={() =>
+                                requestRemoveListItem(index, itemIdx)
+                              }
                               disabled={block.items.length <= 1}
                               aria-label={`Remove item ${itemIdx + 1}`}
                               className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-button border border-subtle text-error transition-colors hover:bg-error-surface disabled:cursor-not-allowed disabled:opacity-40"
@@ -428,6 +502,18 @@ export function BlogContentBlockEditor({
           })}
         </div>
       )}
+      <ConfirmDialog
+        open={pendingDialogCopy !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null);
+        }}
+        title={pendingDialogCopy?.title ?? "Delete content?"}
+        description={pendingDialogCopy?.description ?? ""}
+        confirmLabel={pendingDialogCopy?.confirmLabel ?? "Delete"}
+        cancelLabel="Cancel"
+        variant="danger"
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

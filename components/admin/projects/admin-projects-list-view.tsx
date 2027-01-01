@@ -7,7 +7,6 @@ import {
   Image as ImageIcon,
   Pencil,
   Plus,
-  RefreshCw,
   RotateCcw,
   Star,
   Trash2,
@@ -31,6 +30,14 @@ import {
   type AdminDataTableColumn,
 } from "@/components/admin";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils/cn";
 import type {
   ProjectListItem,
@@ -267,11 +274,6 @@ export function AdminProjectsListView({
               >
                 {row.title}
               </Link>
-              {row.is_placeholder ? (
-                <span className="rounded-full bg-warning-surface px-2 py-0.5 text-xs font-medium text-warning">
-                  Placeholder
-                </span>
-              ) : null}
             </div>
             <p className="max-w-xs truncate font-mono text-xs text-text-secondary">
               /{row.slug}
@@ -405,24 +407,12 @@ export function AdminProjectsListView({
         title="Projects"
         description="Manage renewable energy projects, installed/planned capacities, operational statuses, and image galleries."
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              loading={loading}
-              leadingIcon={<RefreshCw className="h-4 w-4" />}
-              onClick={() => void fetchProjects({ page })}
-            >
-              Refresh
-            </Button>
-            <Button asChild variant="coral" size="sm">
-              <Link href="/admin/projects/new">
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                Add Project
-              </Link>
-            </Button>
-          </div>
+          <Button asChild variant="coral" size="sm">
+            <Link href="/admin/projects/new">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add Project
+            </Link>
+          </Button>
         }
       />
 
@@ -470,51 +460,75 @@ export function AdminProjectsListView({
         }
         filters={
           <div className="flex flex-wrap items-center gap-2">
-            <label className="sr-only" htmlFor="filter-business">
-              Filter by business category
-            </label>
-            <select
-              id="filter-business"
-              value={businessId}
-              onChange={(event) => setBusinessId(event.target.value)}
-              className="min-h-touch rounded-input border border-subtle bg-surface-white px-3 text-supporting text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            <Select
+              value={businessId || "all"}
+              onValueChange={(value) =>
+                setBusinessId(value === "all" ? "" : value)
+              }
             >
-              <option value="">All Businesses</option>
-              {data.businesses.map((biz) => (
-                <option key={biz.id} value={biz.id}>
-                  {biz.title}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger
+                id="filter-business"
+                aria-label="Filter by business category"
+                className="h-11 w-44 text-supporting"
+              >
+                <SelectValue placeholder="All Businesses" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="all">All Businesses</SelectItem>
+                  {data.businesses.map((biz) => (
+                    <SelectItem key={biz.id} value={biz.id}>
+                      {biz.title}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
 
-            <label className="sr-only" htmlFor="filter-project-status">
-              Filter by operational status
-            </label>
-            <select
-              id="filter-project-status"
-              value={projectStatus}
-              onChange={(event) => setProjectStatus(event.target.value)}
-              className="min-h-touch rounded-input border border-subtle bg-surface-white px-3 text-supporting text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            <Select
+              value={projectStatus || "all"}
+              onValueChange={(value) =>
+                setProjectStatus(value === "all" ? "" : value)
+              }
             >
-              <option value="">All Operational</option>
-              <option value="ongoing">Ongoing</option>
-              <option value="completed">Completed</option>
-            </select>
+              <SelectTrigger
+                id="filter-project-status"
+                aria-label="Filter by operational status"
+                className="h-11 w-40 text-supporting"
+              >
+                <SelectValue placeholder="All Operational" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="all">All Operational</SelectItem>
+                  <SelectItem value="ongoing">Ongoing</SelectItem>
+                  <SelectItem value="completed">Completed</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
 
-            <label className="sr-only" htmlFor="filter-publication-status">
-              Filter by publication status
-            </label>
-            <select
-              id="filter-publication-status"
-              value={publicationStatus}
-              onChange={(event) => setPublicationStatus(event.target.value)}
-              className="min-h-touch rounded-input border border-subtle bg-surface-white px-3 text-supporting text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            <Select
+              value={publicationStatus || "all"}
+              onValueChange={(value) =>
+                setPublicationStatus(value === "all" ? "" : value)
+              }
             >
-              <option value="">All Publication</option>
-              <option value="published">Published</option>
-              <option value="draft">Draft</option>
-              <option value="archived">Archived</option>
-            </select>
+              <SelectTrigger
+                id="filter-publication-status"
+                aria-label="Filter by publication status"
+                className="h-11 w-40 text-supporting"
+              >
+                <SelectValue placeholder="All Publication" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="all">All Publication</SelectItem>
+                  <SelectItem value="published">Published</SelectItem>
+                  <SelectItem value="draft">Draft</SelectItem>
+                  <SelectItem value="archived">Archived</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
 
             {hasFilters ? (
               <Button

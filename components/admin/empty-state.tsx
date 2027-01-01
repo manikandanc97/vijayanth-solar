@@ -1,4 +1,11 @@
 import type { ReactNode } from "react";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { cn } from "@/lib/utils/cn";
 
 export interface EmptyStateProps {
@@ -19,26 +26,11 @@ export function EmptyState({
   className,
 }: EmptyStateProps) {
   return (
-    <div
-      className={cn(
-        "flex flex-col items-center justify-center rounded-card border border-dashed border-subtle bg-surface-white text-center",
-        compact ? "px-5 py-8" : "px-6 py-12",
-        className,
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-cream text-forest"
-      >
-        {icon}
-      </span>
-      <h3 className="font-display text-base font-semibold text-forest">
-        {title}
-      </h3>
-      <p className="mt-1 max-w-md text-supporting text-text-secondary">
-        {description}
-      </p>
-      {action ? <div className="mt-4">{action}</div> : null}
-    </div>
+    <Empty className={cn(compact ? "px-5 py-8" : "px-6 py-12", className)}>
+      <EmptyMedia>{icon}</EmptyMedia>
+      <EmptyTitle>{title}</EmptyTitle>
+      <EmptyDescription>{description}</EmptyDescription>
+      {action ? <EmptyContent>{action}</EmptyContent> : null}
+    </Empty>
   );
 }

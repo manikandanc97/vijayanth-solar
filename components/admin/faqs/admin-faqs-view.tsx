@@ -6,13 +6,10 @@ import {
   ArrowDown,
   ArrowUp,
   CheckCircle2,
-  Eye,
-  EyeOff,
   FileEdit,
   HelpCircle,
   Pencil,
   Plus,
-  RefreshCw,
   RotateCcw,
   Save,
   Trash2,
@@ -34,6 +31,14 @@ import { StatusBadge } from "@/components/admin/status-badge";
 import { TableToolbar } from "@/components/admin/table-toolbar";
 import { useAdminToast } from "@/components/admin/toast";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { FAQ_SCOPES, type FaqScope } from "@/lib/validations/faqs";
 import type { FaqListItem, FaqListResult } from "@/services/admin-faqs.service";
 
@@ -52,6 +57,10 @@ const SCOPE_LABELS: Record<FaqScope, string> = {
   "power-sales": "Power Sales",
   contact: "Contact Page",
 };
+
+const VISIBLE_FAQ_SCOPES: readonly FaqScope[] = FAQ_SCOPES.filter(
+  (scope) => scope !== "global",
+);
 
 const BUSINESS_SCOPES: readonly FaqScope[] = [
   "solar-plant",
@@ -72,7 +81,7 @@ interface FaqFormState {
 }
 
 const EMPTY_FORM: FaqFormState = {
-  scope: "global",
+  scope: "home",
   page_id: "",
   business_id: "",
   question: "",
@@ -95,9 +104,8 @@ export function AdminFaqsView({ initialData }: AdminFaqsViewProps) {
 
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [scopeFilter, setScopeFilter] = useState<string>("");
+  const [scopeFilter, setScopeFilter] = useState<FaqScope>("home");
   const [statusFilter, setStatusFilter] = useState<string>("");
-  const [placeholderFilter, setPlaceholderFilter] = useState<string>("");
   const [page, setPage] = useState(initialData.pagination.page);
 
   const [editorOpen, setEditorOpen] = useState(false);
@@ -124,13 +132,12 @@ export function AdminFaqsView({ initialData }: AdminFaqsViewProps) {
     try {
       const params = new URLSearchParams();
       params.set("page", String(page));
-      params.set("pageSize", "15");
+      params.set("pageSize", "10");
       params.set("sortBy", "display_order");
       params.set("sortOrder", "asc");
       if (debouncedSearch) params.set("search", debouncedSearch);
       if (scopeFilter) params.set("scope", scopeFilter);
       if (statusFilter) params.set("status", statusFilter);
-      if (placeholderFilter) params.set("is_placeholder", placeholderFilter);
 
       const response = await fetch(`/api/admin/faqs?${params.toString()}`, {
         method: "GET",
@@ -154,7 +161,7 @@ export function AdminFaqsView({ initialData }: AdminFaqsViewProps) {
     } finally {
       setLoading(false);
     }
-  }, [page, debouncedSearch, scopeFilter, statusFilter, placeholderFilter]);
+  }, [page, debouncedSearch, scopeFilter, statusFilter]);
 
   const isInitialMount = useRef(true);
 
@@ -171,13 +178,12 @@ export function AdminFaqsView({ initialData }: AdminFaqsViewProps) {
       try {
         const params = new URLSearchParams();
         params.set("page", String(page));
-        params.set("pageSize", "15");
+        params.set("pageSize", "10");
         params.set("sortBy", "display_order");
         params.set("sortOrder", "asc");
         if (debouncedSearch) params.set("search", debouncedSearch);
         if (scopeFilter) params.set("scope", scopeFilter);
         if (statusFilter) params.set("status", statusFilter);
-        if (placeholderFilter) params.set("is_placeholder", placeholderFilter);
 
         const response = await fetch(`/api/admin/faqs?${params.toString()}`, {
           method: "GET",
@@ -209,15 +215,30 @@ export function AdminFaqsView({ initialData }: AdminFaqsViewProps) {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [page, debouncedSearch, scopeFilter, statusFilter, placeholderFilter]);
+  }, [page, debouncedSearch, scopeFilter, statusFilter]);
 
   function openCreateDialog() {
     const nextOrder =
       data.items.length > 0
         ? Math.max(...data.items.map((item) => item.display_order)) + 1
         : 0;
+    const defaultScope = scopeFilter;
+    const matchingPage = data.options.pages.find(
+      (p) => p.slug === defaultScope,
+    );
+    const matchingBusiness = data.options.businesses.find(
+      (b) => b.slug === defaultScope,
+    );
     setEditingFaq(null);
-    setForm({ ...EMPTY_FORM, display_order: String(nextOrder) });
+    setForm({
+      ...EMPTY_FORM,
+      scope: defaultScope,
+      page_id: matchingPage?.id ?? "",
+      business_id: isBusinessScope(defaultScope)
+        ? (matchingBusiness?.id ?? "")
+        : "",
+      display_order: String(nextOrder),
+    });
     setFormError(null);
     setEditorOpen(true);
   }
@@ -265,13 +286,6 @@ export function AdminFaqsView({ initialData }: AdminFaqsViewProps) {
       return;
     }
 
-    if (form.status === "published" && form.is_placeholder) {
-      setFormError(
-        "Placeholder FAQs cannot be published. Uncheck placeholder after verifying the answer.",
-      );
-      return;
-    }
-
     const payload = {
       scope: form.scope,
       page_id: form.page_id || null,
@@ -281,7 +295,7 @@ export function AdminFaqsView({ initialData }: AdminFaqsViewProps) {
       display_order: parsedOrder,
       is_visible: form.is_visible,
       status: form.status,
-      is_placeholder: form.is_placeholder,
+      is_placeholder: false,
     };
 
     setIsSaving(true);
@@ -521,45 +535,16 @@ export function AdminFaqsView({ initialData }: AdminFaqsViewProps) {
       header: "Scope",
       className: "whitespace-nowrap",
       cell: (row) => (
-        <div className="space-y-0.5">
-          <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-forest">
-            {SCOPE_LABELS[row.scope]}
-          </span>
-          {(row.business_name || row.page_title) && (
-            <p className="text-xs text-text-secondary">
-              {row.business_name ?? row.page_title}
-            </p>
-          )}
-        </div>
+        <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-forest">
+          {SCOPE_LABELS[row.scope]}
+        </span>
       ),
     },
     {
       id: "status",
       header: "Status",
       className: "whitespace-nowrap",
-      cell: (row) => (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <StatusBadge status={row.status} />
-          {row.is_placeholder && (
-            <span className="inline-flex items-center rounded-full bg-warning-surface px-2 py-0.5 text-xs font-medium text-warning">
-              Placeholder
-            </span>
-          )}
-          <span
-            className="inline-flex items-center gap-1 text-xs text-text-secondary"
-            title={row.is_visible ? "Visible when published" : "Hidden"}
-          >
-            {row.is_visible ? (
-              <Eye className="h-3.5 w-3.5 text-success" aria-hidden="true" />
-            ) : (
-              <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-            <span className="sr-only">
-              {row.is_visible ? "Visible" : "Hidden"}
-            </span>
-          </span>
-        </div>
-      ),
+      cell: (row) => <StatusBadge status={row.status} />,
     },
     {
       id: "actions",
@@ -616,33 +601,16 @@ export function AdminFaqsView({ initialData }: AdminFaqsViewProps) {
           { label: "FAQs" },
         ]}
         title="FAQs"
-        description="Manage centralized frequently asked questions scoped by page, business, or global context."
+        description="Manage frequently asked questions scoped by page or business."
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              leadingIcon={
-                <RefreshCw
-                  className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
-                  aria-hidden="true"
-                />
-              }
-              onClick={() => void fetchFaqs()}
-              disabled={loading}
-            >
-              Refresh
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              leadingIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
-              onClick={openCreateDialog}
-            >
-              Add FAQ
-            </Button>
-          </div>
+          <Button
+            type="button"
+            size="sm"
+            leadingIcon={<Plus className="h-4 w-4" aria-hidden="true" />}
+            onClick={openCreateDialog}
+          >
+            Add FAQ
+          </Button>
         }
       />
 
@@ -663,7 +631,7 @@ export function AdminFaqsView({ initialData }: AdminFaqsViewProps) {
           label="Draft"
           value={data.counts.draft}
           icon={<FileEdit className="h-5 w-5" aria-hidden="true" />}
-          description={`${data.counts.placeholder} placeholder`}
+          description="Pending publication"
         />
         <AdminStatCard
           label="Archived"
@@ -684,49 +652,51 @@ export function AdminFaqsView({ initialData }: AdminFaqsViewProps) {
         }
         filters={
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              aria-label="Filter by scope"
+            <Select
               value={scopeFilter}
-              onChange={(event) => {
-                setScopeFilter(event.target.value);
+              onValueChange={(value) => {
+                setScopeFilter(value as FaqScope);
                 setPage(1);
               }}
-              className="min-h-touch rounded-input border border-subtle bg-surface-white px-3 py-2 text-supporting text-text-primary focus:border-forest focus:outline-2 focus:outline-offset-0 focus:outline-focus-ring"
             >
-              <option value="">All scopes</option>
-              {FAQ_SCOPES.map((scope) => (
-                <option key={scope} value={scope}>
-                  {SCOPE_LABELS[scope]}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Filter by publication status"
-              value={statusFilter}
-              onChange={(event) => {
-                setStatusFilter(event.target.value);
+              <SelectTrigger
+                aria-label="Filter by scope"
+                className="h-11 w-40 text-supporting"
+              >
+                <SelectValue placeholder="Select scope" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {VISIBLE_FAQ_SCOPES.map((scope) => (
+                    <SelectItem key={scope} value={scope}>
+                      {SCOPE_LABELS[scope]}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+            <Select
+              value={statusFilter || "all"}
+              onValueChange={(value) => {
+                setStatusFilter(value === "all" ? "" : value);
                 setPage(1);
               }}
-              className="min-h-touch rounded-input border border-subtle bg-surface-white px-3 py-2 text-supporting text-text-primary focus:border-forest focus:outline-2 focus:outline-offset-0 focus:outline-focus-ring"
             >
-              <option value="">All statuses</option>
-              <option value="draft">Draft</option>
-              <option value="published">Published</option>
-              <option value="archived">Archived</option>
-            </select>
-            <select
-              aria-label="Filter by placeholder status"
-              value={placeholderFilter}
-              onChange={(event) => {
-                setPlaceholderFilter(event.target.value);
-                setPage(1);
-              }}
-              className="min-h-touch rounded-input border border-subtle bg-surface-white px-3 py-2 text-supporting text-text-primary focus:border-forest focus:outline-2 focus:outline-offset-0 focus:outline-focus-ring"
-            >
-              <option value="">All types</option>
-              <option value="true">Placeholders only</option>
-              <option value="false">Verified / non-placeholder</option>
-            </select>
+              <SelectTrigger
+                aria-label="Filter by publication status"
+                className="h-11 w-36 text-supporting"
+              >
+                <SelectValue placeholder="All statuses" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="all">All statuses</SelectItem>
+                  <SelectItem value="draft">Draft</SelectItem>
+                  <SelectItem value="published">Published</SelectItem>
+                  <SelectItem value="archived">Archived</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
           </div>
         }
         resultCount={`${data.pagination.total} result${data.pagination.total === 1 ? "" : "s"}`}
@@ -779,8 +749,8 @@ export function AdminFaqsView({ initialData }: AdminFaqsViewProps) {
                   {editingFaq ? "Edit FAQ" : "Add FAQ"}
                 </DialogPrimitive.Title>
                 <DialogPrimitive.Description className="mt-1 text-supporting text-text-secondary">
-                  Assign scope carefully. Global FAQs cannot be linked to a
-                  specific page or business.
+                  Assign this FAQ to the page or business where it should
+                  appear.
                 </DialogPrimitive.Description>
               </div>
               <DialogPrimitive.Close
@@ -803,20 +773,28 @@ export function AdminFaqsView({ initialData }: AdminFaqsViewProps) {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField id="faq-scope" label="Scope" required>
-                  <select
-                    id="faq-scope"
+                  <Select
                     value={form.scope}
-                    onChange={(event) =>
-                      handleScopeChange(event.target.value as FaqScope)
+                    onValueChange={(value) =>
+                      handleScopeChange(value as FaqScope)
                     }
-                    className={INPUT_BASE}
                   >
-                    {FAQ_SCOPES.map((scope) => (
-                      <option key={scope} value={scope}>
-                        {SCOPE_LABELS[scope]}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger
+                      id="faq-scope"
+                      className="h-11 text-supporting"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        {FAQ_SCOPES.map((scope) => (
+                          <SelectItem key={scope} value={scope}>
+                            {SCOPE_LABELS[scope]}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
                 </FormField>
 
                 <FormField
@@ -848,24 +826,34 @@ export function AdminFaqsView({ initialData }: AdminFaqsViewProps) {
                     label="Linked page"
                     hint="Optional — must match the selected scope."
                   >
-                    <select
-                      id="faq-page"
-                      value={form.page_id}
-                      onChange={(event) =>
+                    <Select
+                      value={form.page_id || "none"}
+                      onValueChange={(value) =>
                         setForm((prev) => ({
                           ...prev,
-                          page_id: event.target.value,
+                          page_id: value === "none" ? "" : value,
                         }))
                       }
-                      className={INPUT_BASE}
                     >
-                      <option value="">No direct page link</option>
-                      {scopedPages.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.title} ({p.slug})
-                        </option>
-                      ))}
-                    </select>
+                      <SelectTrigger
+                        id="faq-page"
+                        className="h-11 text-supporting"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          <SelectItem value="none">
+                            No direct page link
+                          </SelectItem>
+                          {scopedPages.map((p) => (
+                            <SelectItem key={p.id} value={p.id}>
+                              {p.title} ({p.slug})
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
                   </FormField>
 
                   {isBusinessScope(form.scope) && (
@@ -874,24 +862,34 @@ export function AdminFaqsView({ initialData }: AdminFaqsViewProps) {
                       label="Linked business"
                       hint="Optional — must match the selected business scope."
                     >
-                      <select
-                        id="faq-business"
-                        value={form.business_id}
-                        onChange={(event) =>
+                      <Select
+                        value={form.business_id || "none"}
+                        onValueChange={(value) =>
                           setForm((prev) => ({
                             ...prev,
-                            business_id: event.target.value,
+                            business_id: value === "none" ? "" : value,
                           }))
                         }
-                        className={INPUT_BASE}
                       >
-                        <option value="">No direct business link</option>
-                        {scopedBusinesses.map((b) => (
-                          <option key={b.id} value={b.id}>
-                            {b.name} ({b.slug})
-                          </option>
-                        ))}
-                      </select>
+                        <SelectTrigger
+                          id="faq-business"
+                          className="h-11 text-supporting"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            <SelectItem value="none">
+                              No direct business link
+                            </SelectItem>
+                            {scopedBusinesses.map((b) => (
+                              <SelectItem key={b.id} value={b.id}>
+                                {b.name} ({b.slug})
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
                     </FormField>
                   )}
                 </div>
@@ -933,22 +931,29 @@ export function AdminFaqsView({ initialData }: AdminFaqsViewProps) {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField id="faq-status" label="Publication status" required>
-                  <select
-                    id="faq-status"
+                  <Select
                     value={form.status}
-                    onChange={(event) =>
+                    onValueChange={(value) =>
                       setForm((prev) => ({
                         ...prev,
-                        status: event.target.value as
-                          "draft" | "published" | "archived",
+                        status: value as "draft" | "published" | "archived",
                       }))
                     }
-                    className={INPUT_BASE}
                   >
-                    <option value="draft">Draft</option>
-                    <option value="published">Published</option>
-                    <option value="archived">Archived</option>
-                  </select>
+                    <SelectTrigger
+                      id="faq-status"
+                      className="h-11 text-supporting"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="draft">Draft</SelectItem>
+                        <SelectItem value="published">Published</SelectItem>
+                        <SelectItem value="archived">Archived</SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
                 </FormField>
 
                 <div className="flex flex-col justify-end gap-2.5 pb-1">
@@ -965,20 +970,6 @@ export function AdminFaqsView({ initialData }: AdminFaqsViewProps) {
                       className="h-4 w-4 rounded border-subtle accent-forest"
                     />
                     <span>Visible when published</span>
-                  </label>
-                  <label className="flex cursor-pointer items-center gap-2.5 text-supporting text-forest">
-                    <input
-                      type="checkbox"
-                      checked={form.is_placeholder}
-                      onChange={(event) =>
-                        setForm((prev) => ({
-                          ...prev,
-                          is_placeholder: event.target.checked,
-                        }))
-                      }
-                      className="h-4 w-4 rounded border-subtle accent-forest"
-                    />
-                    <span>Flag as placeholder (blocks publishing)</span>
                   </label>
                 </div>
               </div>

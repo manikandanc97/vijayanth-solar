@@ -400,15 +400,7 @@ export function AdminContactView({
       ]}
       title="Contact Page Content"
       description="Manage contact hero, enquiry form labels, categories, location copy, FAQ intro, and SEO. Global contact values stay in Site Settings."
-      headerActions={
-        page.is_placeholder ? (
-          <span className="rounded-full bg-warning-surface px-3 py-1 text-xs font-medium text-warning">
-            Provisional / Draft
-          </span>
-        ) : (
-          <StatusBadge status={page.status} />
-        )
-      }
+      headerActions={<StatusBadge status={page.status} />}
       navAriaLabel="Contact page sections"
       navItems={navItems}
       activeKey={activeKey}

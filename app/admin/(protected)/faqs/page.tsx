@@ -51,7 +51,8 @@ async function FaqsLoader() {
   try {
     initialData = await listFaqs(supabase, {
       page: 1,
-      pageSize: 15,
+      pageSize: 10,
+      scope: "home",
       sortBy: "display_order",
       sortOrder: "asc",
     });

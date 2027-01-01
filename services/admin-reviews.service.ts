@@ -1,6 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { recordAuditLog } from "@/lib/api/audit";
 import type { AdminApiContext } from "@/lib/api/auth";
-import { PUBLIC_CACHE_TAGS, PUBLIC_ROUTE_PATHS } from "@/lib/api/cache";
+import {
+  invalidatePublicContent,
+  PUBLIC_CACHE_TAGS,
+  PUBLIC_ROUTE_PATHS,
+} from "@/lib/api/cache";
 import { ApiError, mapSupabaseError } from "@/lib/api/errors";
 import { runSafeMutation } from "@/lib/api/mutation";
 import {
@@ -10,6 +15,10 @@ import {
   sanitizeSearchTerm,
 } from "@/lib/api/query";
 import type { PaginationMeta } from "@/lib/api/response";
+import {
+  fetchGooglePlaceDetails,
+  isGooglePlacesConfigured,
+} from "@/lib/integrations/google-places";
 import { pickDefinedFields } from "@/lib/validations/api";
 import type {
   ReviewCreateInput,
@@ -438,4 +447,192 @@ export async function deleteReview(
       return { data: { deleted: true as const, id }, error: null };
     },
   });
+}
+
+export interface GoogleReviewsSyncResult {
+  fetched: number;
+  inserted: number;
+  updated: number;
+  skipped: number;
+  placeRating: number | null;
+  placeReviewCount: number | null;
+  googleMapsUrl: string | null;
+}
+
+/**
+ * Fetches live reviews from Google Places API (New) and upserts them into
+ * `public.reviews` using existing schema columns (zero migration required).
+ *
+ * - Newly synced reviews default to `status: "draft"` so the admin curates
+ *   what goes live on the public website.
+ * - Existing matching reviews preserve the admin's `status`, `is_visible`,
+ *   and `display_order` choices.
+ */
+export async function syncGoogleReviews(
+  ctx: AdminApiContext,
+): Promise<GoogleReviewsSyncResult> {
+  if (!isGooglePlacesConfigured()) {
+    throw new ApiError({
+      status: 400,
+      code: "VALIDATION_ERROR",
+      message:
+        "Google Places API is not configured. Add GOOGLE_PLACES_API_KEY and GOOGLE_PLACE_ID to your server environment variables and restart the server.",
+    });
+  }
+
+  let details;
+  try {
+    details = await fetchGooglePlaceDetails();
+  } catch (error) {
+    throw new ApiError({
+      status: 502,
+      code: "INTERNAL_ERROR",
+      message:
+        error instanceof Error
+          ? error.message
+          : "Unable to fetch reviews from Google Places API.",
+    });
+  }
+
+  const { data: existingRows, error: fetchError } = await ctx.supabase
+    .from("reviews")
+    .select("*");
+
+  if (fetchError) {
+    throw mapSupabaseError(
+      fetchError,
+      "Unable to inspect existing reviews before syncing.",
+    );
+  }
+
+  const existing = existingRows ?? [];
+  const bySourceUrl = new Map<string, ReviewRow>();
+  const byNameDate = new Map<string, ReviewRow>();
+  let nextOrder = 0;
+
+  for (const row of existing) {
+    if (row.display_order >= nextOrder) {
+      nextOrder = row.display_order + 1;
+    }
+    if (row.source_url) {
+      bySourceUrl.set(row.source_url.trim().toLowerCase(), row);
+    }
+    const key = `${row.reviewer_name.trim().toLowerCase()}::${row.reviewed_at ?? ""}`;
+    byNameDate.set(key, row);
+  }
+
+  let inserted = 0;
+  let updated = 0;
+  let skipped = 0;
+
+  for (const item of details.reviews) {
+    const urlKey = item.sourceUrl?.trim().toLowerCase() ?? "";
+    const nameDateKey = `${item.reviewerName.trim().toLowerCase()}::${item.reviewedAt ?? ""}`;
+    const match =
+      (urlKey ? bySourceUrl.get(urlKey) : undefined) ??
+      byNameDate.get(nameDateKey);
+
+    if (match) {
+      const hasChanges =
+        match.quote !== item.quote ||
+        match.rating !== item.rating ||
+        match.source_url !== item.sourceUrl ||
+        match.reviewer_name !== item.reviewerName ||
+        match.reviewed_at !== item.reviewedAt ||
+        !match.is_verified ||
+        match.is_placeholder;
+
+      if (!hasChanges) {
+        skipped += 1;
+        continue;
+      }
+
+      const { error: updateError } = await ctx.supabase
+        .from("reviews")
+        .update({
+          reviewer_name: item.reviewerName,
+          quote: item.quote,
+          rating: item.rating,
+          source_label: item.sourceLabel,
+          source_url: item.sourceUrl,
+          reviewed_at: item.reviewedAt,
+          is_verified: true,
+          is_placeholder: false,
+        })
+        .eq("id", match.id);
+
+      if (updateError) {
+        throw mapSupabaseError(
+          updateError,
+          "Unable to update a synced Google review.",
+        );
+      }
+
+      updated += 1;
+      continue;
+    }
+
+    const { data: created, error: insertError } = await ctx.supabase
+      .from("reviews")
+      .insert({
+        reviewer_name: item.reviewerName,
+        quote: item.quote,
+        rating: item.rating,
+        source_label: item.sourceLabel,
+        source_url: item.sourceUrl,
+        reviewed_at: item.reviewedAt,
+        display_order: nextOrder,
+        is_verified: true,
+        is_placeholder: false,
+        is_visible: true,
+        status: "draft",
+      })
+      .select("*")
+      .single();
+
+    if (insertError) {
+      throw mapSupabaseError(
+        insertError,
+        "Unable to insert a synced Google review.",
+      );
+    }
+
+    nextOrder += 1;
+    inserted += 1;
+    if (created.source_url) {
+      bySourceUrl.set(created.source_url.trim().toLowerCase(), created);
+    }
+    byNameDate.set(nameDateKey, created);
+  }
+
+  await recordAuditLog({
+    supabase: ctx.supabase,
+    actor: ctx.session,
+    action: "update",
+    tableName: "reviews",
+    newData: {
+      source: "google_places",
+      fetched: details.reviews.length,
+      inserted,
+      updated,
+      skipped,
+      placeRating: details.rating,
+      placeReviewCount: details.userRatingCount,
+    } as unknown as Json,
+  });
+
+  invalidatePublicContent({
+    tags: [PUBLIC_CACHE_TAGS.reviews],
+    paths: [PUBLIC_ROUTE_PATHS.home],
+  });
+
+  return {
+    fetched: details.reviews.length,
+    inserted,
+    updated,
+    skipped,
+    placeRating: details.rating,
+    placeReviewCount: details.userRatingCount,
+    googleMapsUrl: details.googleMapsUri,
+  };
 }

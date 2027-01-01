@@ -270,6 +270,9 @@ export interface GoogleReviewItem {
   quote: string;
   reviewerName: string;
   sourceLabel: string;
+  rating?: number | null;
+  sourceUrl?: string | null;
+  reviewedAt?: string | null;
   isPlaceholder: boolean;
 }
 
@@ -282,6 +285,9 @@ export interface GoogleReviewsContent {
   summaryTitle: string;
   summaryStatus: string;
   ratingPlaceholderLabel: string;
+  googleRating?: number | null;
+  googleReviewCount?: number | null;
+  googleMapsUrl?: string | null;
   cta: HeroCta;
   reviews: GoogleReviewItem[];
 }

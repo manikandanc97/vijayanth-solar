@@ -568,6 +568,13 @@ export const contactLocationContentSchema = z
   })
   .strict();
 
+export const blogsListingHeaderContentSchema = z
+  .object({
+    readMoreLabel: z.string().trim().max(80).optional(),
+    provisionalNote: z.string().trim().max(400).optional(),
+  })
+  .strict();
+
 /**
  * Registry mapping fixed `page_sections.section_key` (and optional `pageSlug:sectionKey`)
  * values to strict Zod schemas.
@@ -601,6 +608,8 @@ export const SECTION_CONTENT_SCHEMAS: Record<string, z.ZodTypeAny> = {
   "contact:overview": contactOverviewContentSchema,
   "contact:enquiry_focus": contactEnquiryFocusContentSchema,
   "contact:location": contactLocationContentSchema,
+  // Blogs
+  "blogs:listing_header": blogsListingHeaderContentSchema,
 };
 
 export const HOME_SECTION_KEYS = [

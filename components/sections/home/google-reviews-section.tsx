@@ -45,7 +45,7 @@ export function GoogleReviewsSection({ content }: GoogleReviewsSectionProps) {
             />
 
             <div className="flex flex-col gap-5 lg:gap-6">
-              {/* Compact Google Rating Summary (Placeholder) */}
+              {/* Compact Google Rating Summary */}
               <FadeIn direction="up" delay={0.14}>
                 <div className="flex items-center gap-3 rounded-card border border-subtle bg-cream px-4 py-3">
                   <span
@@ -56,22 +56,38 @@ export function GoogleReviewsSection({ content }: GoogleReviewsSectionProps) {
                   </span>
                   <div className="flex flex-col gap-0.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-supporting font-sans font-semibold text-forest">
+                      <span className="text-supporting font-sans font-semibold text-forest tabular-nums">
                         {content.summaryTitle}
                       </span>
                       <span
                         role="img"
                         className="inline-flex items-center gap-0.5 text-coral-accessible"
-                        aria-label="Placeholder rating stars"
+                        aria-label={
+                          content.googleRating !== null &&
+                          content.googleRating !== undefined
+                            ? `Rated ${content.googleRating.toFixed(1)} out of 5 stars on Google`
+                            : "Verified Google Reviews"
+                        }
                       >
-                        {STAR_INDICES.map((star) => (
-                          <Star
-                            key={star}
-                            aria-hidden="true"
-                            strokeWidth={1.7}
-                            className="h-3.5 w-3.5 shrink-0"
-                          />
-                        ))}
+                        {STAR_INDICES.map((star) => {
+                          const isFilled =
+                            content.googleRating !== null &&
+                            content.googleRating !== undefined
+                              ? star <= Math.round(content.googleRating)
+                              : true;
+                          return (
+                            <Star
+                              key={star}
+                              aria-hidden="true"
+                              strokeWidth={1.7}
+                              className={
+                                isFilled
+                                  ? "h-3.5 w-3.5 shrink-0 fill-coral-accessible text-coral-accessible"
+                                  : "h-3.5 w-3.5 shrink-0 text-coral-accessible opacity-40"
+                              }
+                            />
+                          );
+                        })}
                       </span>
                     </div>
                     <span className="text-supporting font-sans text-text-secondary">
@@ -85,6 +101,10 @@ export function GoogleReviewsSection({ content }: GoogleReviewsSectionProps) {
               <FadeIn direction="up" delay={0.22}>
                 <Link
                   href={content.cta.href}
+                  target={content.googleMapsUrl ? "_blank" : undefined}
+                  rel={
+                    content.googleMapsUrl ? "noopener noreferrer" : undefined
+                  }
                   className="group inline-flex min-h-touch w-fit items-center gap-3 rounded-button text-button text-forest transition-colors duration-200 hover:text-forest-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                 >
                   <span>{content.cta.label}</span>

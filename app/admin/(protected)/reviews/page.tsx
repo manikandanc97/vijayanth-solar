@@ -8,6 +8,10 @@ import {
 } from "@/components/admin";
 import { AdminReviewsView } from "@/components/admin/reviews/admin-reviews-view";
 import { requireAdminPage } from "@/lib/auth/admin";
+import {
+  fetchGooglePlaceDetails,
+  isGooglePlacesConfigured,
+} from "@/lib/integrations/google-places";
 import { createClient } from "@/lib/supabase/server";
 import { listReviews } from "@/services/admin-reviews.service";
 
@@ -47,11 +51,19 @@ async function ReviewsLoader() {
 
   let initialData: Awaited<ReturnType<typeof listReviews>> | null = null;
   let errorMessage: string | null = null;
+  const googleSyncConfigured = isGooglePlacesConfigured();
+  let googlePlaceSummary: {
+    displayName: string | null;
+    rating: number | null;
+    userRatingCount: number | null;
+    googleMapsUri: string | null;
+  } | null = null;
+  let googlePlaceError: string | null = null;
 
   try {
     initialData = await listReviews(supabase, {
       page: 1,
-      pageSize: 15,
+      pageSize: 10,
       sortBy: "display_order",
       sortOrder: "asc",
     });
@@ -60,6 +72,23 @@ async function ReviewsLoader() {
       error instanceof Error && error.message
         ? error.message
         : "Unable to load reviews from the database.";
+  }
+
+  if (googleSyncConfigured) {
+    try {
+      const details = await fetchGooglePlaceDetails();
+      googlePlaceSummary = {
+        displayName: details.displayName,
+        rating: details.rating,
+        userRatingCount: details.userRatingCount,
+        googleMapsUri: details.googleMapsUri,
+      };
+    } catch (error) {
+      googlePlaceError =
+        error instanceof Error
+          ? error.message
+          : "Unable to reach Google Places API.";
+    }
   }
 
   if (errorMessage || !initialData) {
@@ -81,7 +110,14 @@ async function ReviewsLoader() {
     );
   }
 
-  return <AdminReviewsView initialData={initialData} />;
+  return (
+    <AdminReviewsView
+      initialData={initialData}
+      googleSyncConfigured={googleSyncConfigured}
+      initialGooglePlaceSummary={googlePlaceSummary}
+      initialGooglePlaceError={googlePlaceError}
+    />
+  );
 }
 
 export default function AdminReviewsPage() {

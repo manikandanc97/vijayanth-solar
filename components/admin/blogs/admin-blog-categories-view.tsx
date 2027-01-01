@@ -23,6 +23,14 @@ import { EmptyState } from "@/components/admin/empty-state";
 import { FormField } from "@/components/admin/form-field";
 import { useAdminToast } from "@/components/admin/toast";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { BlogCategoryWithCount } from "@/services/admin-blogs.service";
 
 export interface AdminBlogCategoriesViewProps {
@@ -655,18 +663,26 @@ export function AdminBlogCategoriesView({
                       label="Reassign Articles To"
                       required
                     >
-                      <select
-                        id="reassign-category"
+                      <Select
                         value={reassignToId}
-                        onChange={(e) => setReassignToId(e.target.value)}
-                        className={INPUT_BASE}
+                        onValueChange={setReassignToId}
                       >
-                        {reassignOptions.map((cat) => (
-                          <option key={cat.id} value={cat.id}>
-                            {cat.name}
-                          </option>
-                        ))}
-                      </select>
+                        <SelectTrigger
+                          id="reassign-category"
+                          className="h-11 text-supporting"
+                        >
+                          <SelectValue placeholder="Select category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            {reassignOptions.map((cat) => (
+                              <SelectItem key={cat.id} value={cat.id}>
+                                {cat.name}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
                     </FormField>
                   </>
                 ) : (

@@ -17,6 +17,12 @@ export {
 } from "./admin-stat-card";
 export { AdminTopbar, type AdminTopbarProps } from "./admin-topbar";
 export { ConfirmDialog, type ConfirmDialogProps } from "./confirm-dialog";
+export {
+  EditModeActions,
+  EditModeFieldset,
+  type EditModeActionsProps,
+  type EditModeFieldsetProps,
+} from "./edit-mode-controls";
 export { EmptyState, type EmptyStateProps } from "./empty-state";
 export { ErrorState, type ErrorStateProps } from "./error-state";
 export { FormField, type FormFieldProps } from "./form-field";

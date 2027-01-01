@@ -656,15 +656,7 @@ export function AdminBusinessDetailView({
       ]}
       title={business.title}
       description={`Edit structured content, media, features, and SEO for /businesses/${slug}.`}
-      headerActions={
-        business.is_placeholder ? (
-          <span className="rounded-full bg-warning-surface px-3 py-1 text-xs font-medium text-warning">
-            Provisional / Draft
-          </span>
-        ) : (
-          <StatusBadge status={business.status} />
-        )
-      }
+      headerActions={<StatusBadge status={business.status} />}
       navAriaLabel={`${business.title} sections`}
       navItems={navItems}
       activeKey={activeKey}

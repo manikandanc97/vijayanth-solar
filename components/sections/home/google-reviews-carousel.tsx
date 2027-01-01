@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Quote, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, Quote, Star } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { GoogleIcon } from "@/components/icons/google-icon";
 import { cn } from "@/lib/utils/cn";
@@ -69,7 +69,7 @@ export function GoogleReviewsCarousel({
       onPointerUp={handlePointerUp}
       className="flex h-full touch-pan-y flex-col justify-between gap-6 rounded-card bg-forest p-6 text-cream lg:p-8"
     >
-      {/* Top Bar: Coral Quote Mark + Placeholder Stars + Google Badge */}
+      {/* Top Bar: Coral Quote Mark + Review Stars + Google Badge */}
       <div className="flex items-center justify-between gap-4">
         <Quote
           aria-hidden="true"
@@ -80,19 +80,35 @@ export function GoogleReviewsCarousel({
           <div
             role="img"
             className="inline-flex items-center gap-1 text-coral"
-            aria-label={ratingPlaceholderLabel}
+            aria-label={
+              activeReview.rating
+                ? `Rated ${activeReview.rating} out of 5 stars`
+                : ratingPlaceholderLabel
+            }
           >
-            {STAR_INDICES.map((star) => (
-              <Star
-                key={star}
-                aria-hidden="true"
-                strokeWidth={1.7}
-                className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4"
-              />
-            ))}
-            <span className="ml-1 hidden text-supporting text-text-inverse-muted sm:inline">
-              {ratingPlaceholderLabel}
-            </span>
+            {STAR_INDICES.map((star) => {
+              const isFilled =
+                activeReview.rating !== null &&
+                activeReview.rating !== undefined
+                  ? star <= activeReview.rating
+                  : false;
+              return (
+                <Star
+                  key={star}
+                  aria-hidden="true"
+                  strokeWidth={1.7}
+                  className={cn(
+                    "h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4",
+                    isFilled ? "fill-coral text-coral" : "text-coral",
+                  )}
+                />
+              );
+            })}
+            {!activeReview.rating && ratingPlaceholderLabel && (
+              <span className="ml-1 hidden text-supporting text-text-inverse-muted sm:inline">
+                {ratingPlaceholderLabel}
+              </span>
+            )}
           </div>
           <span
             aria-hidden="true"
@@ -130,6 +146,18 @@ export function GoogleReviewsCarousel({
               </span>
             </div>
           </div>
+
+          {activeReview.sourceUrl && (
+            <a
+              href={activeReview.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-touch shrink-0 items-center gap-1.5 rounded-button border border-border-dark px-3 text-xs font-medium text-cream transition-colors hover:bg-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream"
+            >
+              <span>View on Google</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          )}
         </div>
       </div>
 

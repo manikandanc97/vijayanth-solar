@@ -51,11 +51,6 @@ export function AdminBusinessesListView({
                   <BusinessIcon slug={biz.slug} />
                 </div>
                 <div className="flex flex-wrap items-center justify-end gap-2">
-                  {biz.is_placeholder ? (
-                    <span className="rounded-full bg-warning-surface px-2.5 py-0.5 text-xs font-medium text-warning">
-                      Provisional
-                    </span>
-                  ) : null}
                   <StatusBadge status={biz.status} />
                 </div>
               </div>

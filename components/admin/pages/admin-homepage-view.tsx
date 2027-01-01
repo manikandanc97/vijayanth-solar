@@ -9,19 +9,18 @@ import {
   Gauge,
   Globe,
   HelpCircle,
-  Loader2,
   MessageSquareQuote,
   PhoneCall,
-  RotateCcw,
-  Save,
   ShieldCheck,
   Sparkles,
   Star,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AdminPageHeader,
   ConfirmDialog,
+  EditModeActions,
+  EditModeFieldset,
   StatusBadge,
   useAdminToast,
 } from "@/components/admin";
@@ -49,7 +48,6 @@ import {
   type PageSeoDraft,
   type SectionDraft,
 } from "@/components/admin/pages/section-editors";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
 import type {
   PageEditorData,
@@ -164,11 +162,7 @@ export function AdminHomepageView({
 }) {
   const { toast } = useAdminToast();
 
-  const visibleSections = useMemo(
-    () =>
-      initialData.sections.filter((s) => s.section_key !== "contact_section"),
-    [initialData.sections],
-  );
+  const visibleSections = initialData.sections;
   const [page, setPage] = useState<PageRow>(initialData.page);
   const [sections, setSections] = useState<PageSectionRow[]>(visibleSections);
   const [activeKey, setActiveKey] = useState<string>(
@@ -186,10 +180,20 @@ export function AdminHomepageView({
     buildPageSeoDraft(initialData.page),
   );
 
+  const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [pendingSwitchKey, setPendingSwitchKey] = useState<string | null>(null);
+  const prevActiveKeyRef = useRef(activeKey);
+  const wasSavingRef = useRef(false);
+
+  useEffect(() => {
+    if (prevActiveKeyRef.current !== activeKey) {
+      prevActiveKeyRef.current = activeKey;
+      setIsEditing(false);
+    }
+  }, [activeKey]);
 
   const navItems: EditorNavItem[] = useMemo(() => {
     const items: EditorNavItem[] = sections.map((section) => {
@@ -235,6 +239,13 @@ export function AdminHomepageView({
   };
 
   const activeDirty = isSectionDirty(activeKey);
+
+  useEffect(() => {
+    if (wasSavingRef.current && !isSaving && !activeDirty && !saveError) {
+      setIsEditing(false);
+    }
+    wasSavingRef.current = isSaving;
+  }, [isSaving, activeDirty, saveError]);
 
   const requestSwitch = (nextKey: string) => {
     if (nextKey === activeKey) return;
@@ -420,13 +431,7 @@ export function AdminHomepageView({
         description="Edit homepage copy, images, links, visibility, and SEO metadata. Public rendering remains static until the final cutover step."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            {page.is_placeholder ? (
-              <span className="rounded-full bg-warning-surface px-3 py-1 text-xs font-medium text-warning">
-                Provisional / Draft
-              </span>
-            ) : (
-              <StatusBadge status={page.status} />
-            )}
+            <StatusBadge status={page.status} />
           </div>
         }
       />
@@ -435,15 +440,15 @@ export function AdminHomepageView({
         {/* Left column: Fixed/sticky section navigation */}
         <aside
           aria-label="Homepage sections"
-          className="lg:col-span-3 lg:self-start"
+          className="lg:sticky lg:top-22 lg:col-span-3 lg:self-start"
         >
-          <div className="rounded-card border border-subtle bg-surface-white p-2 lg:sticky lg:top-22">
-            <p className="px-3 pt-2 pb-2 text-xs font-semibold tracking-wider text-text-secondary uppercase">
+          <div className="flex flex-col rounded-card border border-subtle bg-surface-white p-3 lg:max-h-admin-section-nav lg:pr-1.5">
+            <p className="shrink-0 px-3 pt-1 pb-2 text-xs font-semibold tracking-wider text-text-secondary uppercase">
               Sections ({navItems.length})
             </p>
             <nav
               aria-label="Homepage section switcher"
-              className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-x-visible lg:pb-0"
+              className="admin-light-scroll flex gap-1.5 overflow-x-auto pb-1 lg:min-h-0 lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pr-2 lg:pb-1"
             >
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -544,37 +549,20 @@ export function AdminHomepageView({
               </p>
             </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={!activeDirty || isSaving}
-                leadingIcon={<RotateCcw className="h-4 w-4" />}
-                onClick={handleDiscard}
-              >
-                Discard
-              </Button>
-              <Button
-                type="button"
-                variant="coral"
-                size="sm"
-                disabled={!activeDirty || isSaving}
-                aria-busy={isSaving || undefined}
-                leadingIcon={
-                  isSaving ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Save className="h-4 w-4" />
-                  )
-                }
-                onClick={() => {
-                  void handleSave();
-                }}
-              >
-                {isSaving ? "Saving..." : "Save Changes"}
-              </Button>
-            </div>
+            <EditModeActions
+              isEditing={isEditing}
+              isDirty={activeDirty}
+              isSaving={isSaving}
+              saveLabel="Save Changes"
+              onEdit={() => setIsEditing(true)}
+              onCancel={() => {
+                handleDiscard();
+                setIsEditing(false);
+              }}
+              onSave={() => {
+                void handleSave();
+              }}
+            />
           </div>
 
           {saveError ? (
@@ -590,204 +578,208 @@ export function AdminHomepageView({
             </div>
           ) : null}
 
-          {/* Section-specific forms */}
-          {activeKey === "seo" ? (
-            <PageSeoEditor
-              draft={seoDraft}
-              mediaAssets={initialData.mediaAssets}
-              errors={fieldErrors}
-              onUpdate={(patch) => {
-                setSeoDraft((prev) => ({ ...prev, ...patch }));
-                if (saveError) setSaveError(null);
-              }}
-            />
-          ) : activeSection && activeDraft ? (
-            <div className="space-y-5">
-              <CommonHeadingFields
-                idPrefix={activeSection.section_key}
-                draft={activeDraft}
+          <EditModeFieldset isEditing={isEditing}>
+            {/* Section-specific forms */}
+            {activeKey === "seo" ? (
+              <PageSeoEditor
+                draft={seoDraft}
+                mediaAssets={initialData.mediaAssets}
                 errors={fieldErrors}
-                showAccent={activeSection.section_key !== "hero"}
-                onUpdate={updateActiveSectionDraft}
+                onUpdate={(patch) => {
+                  setSeoDraft((prev) => ({ ...prev, ...patch }));
+                  if (saveError) setSaveError(null);
+                }}
               />
-
-              {activeSection.section_key === "hero" ? (
-                <>
-                  <CtaFieldsSection
-                    idPrefix="hero"
-                    draft={activeDraft}
-                    errors={fieldErrors}
-                    showSecondary
-                    onUpdate={updateActiveSectionDraft}
-                  />
-                  <SingleImageSection
-                    idPrefix="hero"
-                    label="Hero Banner Image"
-                    draft={activeDraft}
-                    mediaAssets={initialData.mediaAssets}
-                    errors={fieldErrors}
-                    onUpdate={updateActiveSectionDraft}
-                  />
-                </>
-              ) : null}
-
-              {activeSection.section_key === "about_preview" ? (
-                <>
-                  <CtaFieldsSection
-                    idPrefix="about-preview"
-                    draft={activeDraft}
-                    errors={fieldErrors}
-                    showSecondary
-                    onUpdate={updateActiveSectionDraft}
-                  />
-                  <AboutPreviewStructuredEditor
-                    draft={activeDraft}
-                    mediaAssets={initialData.mediaAssets}
-                    errors={fieldErrors}
-                    onUpdate={updateActiveSectionDraft}
-                  />
-                </>
-              ) : null}
-
-              {activeSection.section_key === "businesses_intro" ? (
-                <RelatedBusinessesCard items={initialData.related.businesses} />
-              ) : null}
-
-              {activeSection.section_key === "featured_projects" ? (
-                <>
-                  <CtaFieldsSection
-                    idPrefix="featured-projects"
-                    draft={activeDraft}
-                    errors={fieldErrors}
-                    onUpdate={updateActiveSectionDraft}
-                  />
-                  <SingleImageSection
-                    idPrefix="featured-projects"
-                    label="Section Background Image"
-                    draft={activeDraft}
-                    mediaAssets={initialData.mediaAssets}
-                    errors={fieldErrors}
-                    onUpdate={updateActiveSectionDraft}
-                  />
-                  <RelatedProjectsCard items={initialData.related.projects} />
-                </>
-              ) : null}
-
-              {activeSection.section_key === "energy_footprint" ? (
-                <>
-                  <DerivedCapacitySummaryCard
-                    capacity={initialData.related.capacity}
-                  />
-                  <EnergyFootprintStructuredEditor
-                    draft={activeDraft}
-                    errors={fieldErrors}
-                    onUpdate={updateActiveSectionDraft}
-                  />
-                  <CtaFieldsSection
-                    idPrefix="energy-footprint"
-                    draft={activeDraft}
-                    errors={fieldErrors}
-                    onUpdate={updateActiveSectionDraft}
-                  />
-                </>
-              ) : null}
-
-              {activeSection.section_key === "why_choose_us" ? (
-                <>
-                  <SingleImageSection
-                    idPrefix="why-choose-us"
-                    label="Editorial Photograph"
-                    draft={activeDraft}
-                    mediaAssets={initialData.mediaAssets}
-                    errors={fieldErrors}
-                    onUpdate={updateActiveSectionDraft}
-                  />
-                  <WhyChooseUsStructuredEditor
-                    draft={activeDraft}
-                    errors={fieldErrors}
-                    onUpdate={updateActiveSectionDraft}
-                  />
-                  <CtaFieldsSection
-                    idPrefix="why-choose-us"
-                    draft={activeDraft}
-                    errors={fieldErrors}
-                    onUpdate={updateActiveSectionDraft}
-                  />
-                </>
-              ) : null}
-
-              {activeSection.section_key === "contact_section" ? (
-                <ContactStructuredEditor
+            ) : activeSection && activeDraft ? (
+              <div className="space-y-5">
+                <CommonHeadingFields
+                  idPrefix={activeSection.section_key}
                   draft={activeDraft}
                   errors={fieldErrors}
+                  showAccent={activeSection.section_key !== "hero"}
                   onUpdate={updateActiveSectionDraft}
                 />
-              ) : null}
 
-              {activeSection.section_key === "google_reviews" ? (
-                <>
-                  <GoogleReviewsStructuredEditor
-                    draft={activeDraft}
-                    errors={fieldErrors}
-                    onUpdate={updateActiveSectionDraft}
-                  />
-                  <CtaFieldsSection
-                    idPrefix="google-reviews"
-                    draft={activeDraft}
-                    errors={fieldErrors}
-                    onUpdate={updateActiveSectionDraft}
-                  />
-                  <RelatedReviewsCard items={initialData.related.reviews} />
-                </>
-              ) : null}
+                {activeSection.section_key === "hero" ? (
+                  <>
+                    <CtaFieldsSection
+                      idPrefix="hero"
+                      draft={activeDraft}
+                      errors={fieldErrors}
+                      showSecondary
+                      onUpdate={updateActiveSectionDraft}
+                    />
+                    <SingleImageSection
+                      idPrefix="hero"
+                      label="Hero Banner Image"
+                      draft={activeDraft}
+                      mediaAssets={initialData.mediaAssets}
+                      errors={fieldErrors}
+                      onUpdate={updateActiveSectionDraft}
+                    />
+                  </>
+                ) : null}
 
-              {activeSection.section_key === "blogs_insights" ? (
-                <>
-                  <BlogsInsightsStructuredEditor
-                    draft={activeDraft}
-                    errors={fieldErrors}
-                    onUpdate={updateActiveSectionDraft}
-                  />
-                  <CtaFieldsSection
-                    idPrefix="blogs-insights"
-                    draft={activeDraft}
-                    errors={fieldErrors}
-                    onUpdate={updateActiveSectionDraft}
-                  />
-                  <RelatedBlogsCard items={initialData.related.blogs} />
-                </>
-              ) : null}
+                {activeSection.section_key === "about_preview" ? (
+                  <>
+                    <CtaFieldsSection
+                      idPrefix="about-preview"
+                      draft={activeDraft}
+                      errors={fieldErrors}
+                      showSecondary
+                      onUpdate={updateActiveSectionDraft}
+                    />
+                    <AboutPreviewStructuredEditor
+                      draft={activeDraft}
+                      mediaAssets={initialData.mediaAssets}
+                      errors={fieldErrors}
+                      onUpdate={updateActiveSectionDraft}
+                    />
+                  </>
+                ) : null}
 
-              {activeSection.section_key === "faq_header" ? (
-                <>
-                  <CtaFieldsSection
-                    idPrefix="faq-header"
+                {activeSection.section_key === "businesses_intro" ? (
+                  <RelatedBusinessesCard
+                    items={initialData.related.businesses}
+                  />
+                ) : null}
+
+                {activeSection.section_key === "featured_projects" ? (
+                  <>
+                    <CtaFieldsSection
+                      idPrefix="featured-projects"
+                      draft={activeDraft}
+                      errors={fieldErrors}
+                      onUpdate={updateActiveSectionDraft}
+                    />
+                    <SingleImageSection
+                      idPrefix="featured-projects"
+                      label="Section Background Image"
+                      draft={activeDraft}
+                      mediaAssets={initialData.mediaAssets}
+                      errors={fieldErrors}
+                      onUpdate={updateActiveSectionDraft}
+                    />
+                    <RelatedProjectsCard items={initialData.related.projects} />
+                  </>
+                ) : null}
+
+                {activeSection.section_key === "energy_footprint" ? (
+                  <>
+                    <DerivedCapacitySummaryCard
+                      capacity={initialData.related.capacity}
+                    />
+                    <EnergyFootprintStructuredEditor
+                      draft={activeDraft}
+                      errors={fieldErrors}
+                      onUpdate={updateActiveSectionDraft}
+                    />
+                    <CtaFieldsSection
+                      idPrefix="energy-footprint"
+                      draft={activeDraft}
+                      errors={fieldErrors}
+                      onUpdate={updateActiveSectionDraft}
+                    />
+                  </>
+                ) : null}
+
+                {activeSection.section_key === "why_choose_us" ? (
+                  <>
+                    <SingleImageSection
+                      idPrefix="why-choose-us"
+                      label="Editorial Photograph"
+                      draft={activeDraft}
+                      mediaAssets={initialData.mediaAssets}
+                      errors={fieldErrors}
+                      onUpdate={updateActiveSectionDraft}
+                    />
+                    <WhyChooseUsStructuredEditor
+                      draft={activeDraft}
+                      errors={fieldErrors}
+                      onUpdate={updateActiveSectionDraft}
+                    />
+                    <CtaFieldsSection
+                      idPrefix="why-choose-us"
+                      draft={activeDraft}
+                      errors={fieldErrors}
+                      onUpdate={updateActiveSectionDraft}
+                    />
+                  </>
+                ) : null}
+
+                {activeSection.section_key === "contact_section" ? (
+                  <ContactStructuredEditor
                     draft={activeDraft}
                     errors={fieldErrors}
                     onUpdate={updateActiveSectionDraft}
                   />
-                  <RelatedFaqsCard items={initialData.related.faqs} />
-                </>
-              ) : null}
+                ) : null}
 
-              <StatusAndVisibilityControls
-                idPrefix={activeSection.section_key}
-                isVisible={activeDraft.is_visible}
-                status={activeDraft.status}
-                isPlaceholder={activeDraft.is_placeholder}
-                errors={fieldErrors}
-                onChangeVisibility={(is_visible) =>
-                  updateActiveSectionDraft({ is_visible })
-                }
-                onChangeStatus={(status) =>
-                  updateActiveSectionDraft({ status })
-                }
-                onChangePlaceholder={(is_placeholder) =>
-                  updateActiveSectionDraft({ is_placeholder })
-                }
-              />
-            </div>
-          ) : null}
+                {activeSection.section_key === "google_reviews" ? (
+                  <>
+                    <GoogleReviewsStructuredEditor
+                      draft={activeDraft}
+                      errors={fieldErrors}
+                      onUpdate={updateActiveSectionDraft}
+                    />
+                    <CtaFieldsSection
+                      idPrefix="google-reviews"
+                      draft={activeDraft}
+                      errors={fieldErrors}
+                      onUpdate={updateActiveSectionDraft}
+                    />
+                    <RelatedReviewsCard items={initialData.related.reviews} />
+                  </>
+                ) : null}
+
+                {activeSection.section_key === "blogs_insights" ? (
+                  <>
+                    <BlogsInsightsStructuredEditor
+                      draft={activeDraft}
+                      errors={fieldErrors}
+                      onUpdate={updateActiveSectionDraft}
+                    />
+                    <CtaFieldsSection
+                      idPrefix="blogs-insights"
+                      draft={activeDraft}
+                      errors={fieldErrors}
+                      onUpdate={updateActiveSectionDraft}
+                    />
+                    <RelatedBlogsCard items={initialData.related.blogs} />
+                  </>
+                ) : null}
+
+                {activeSection.section_key === "faq_header" ? (
+                  <>
+                    <CtaFieldsSection
+                      idPrefix="faq-header"
+                      draft={activeDraft}
+                      errors={fieldErrors}
+                      onUpdate={updateActiveSectionDraft}
+                    />
+                    <RelatedFaqsCard items={initialData.related.faqs} />
+                  </>
+                ) : null}
+
+                <StatusAndVisibilityControls
+                  idPrefix={activeSection.section_key}
+                  isVisible={activeDraft.is_visible}
+                  status={activeDraft.status}
+                  isPlaceholder={activeDraft.is_placeholder}
+                  errors={fieldErrors}
+                  onChangeVisibility={(is_visible) =>
+                    updateActiveSectionDraft({ is_visible })
+                  }
+                  onChangeStatus={(status) =>
+                    updateActiveSectionDraft({ status })
+                  }
+                  onChangePlaceholder={(is_placeholder) =>
+                    updateActiveSectionDraft({ is_placeholder })
+                  }
+                />
+              </div>
+            ) : null}
+          </EditModeFieldset>
         </div>
       </div>
 

@@ -10,7 +10,6 @@ import {
   LayoutGrid,
   Link2,
   List,
-  RefreshCw,
   Save,
   Trash2,
   UploadCloud,
@@ -115,7 +114,7 @@ export function AdminMediaView({ initialData }: AdminMediaViewProps) {
       try {
         const params = new URLSearchParams({
           page: String(nextPage),
-          pageSize: "24",
+          pageSize: "10",
           mimeType: nextMime,
           usage: nextUsage,
           illustrative: nextIllustrative,
@@ -386,29 +385,15 @@ export function AdminMediaView({ initialData }: AdminMediaViewProps) {
         title="Media Library"
         description="Upload, organize, inspect usage references, and replace approved public raster images."
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              loading={isLoading}
-              leadingIcon={<RefreshCw className="h-4 w-4" />}
-              onClick={() => {
-                void fetchMedia();
-              }}
-            >
-              Refresh
-            </Button>
-            <Button
-              type="button"
-              variant="coral"
-              size="sm"
-              leadingIcon={<UploadCloud className="h-4 w-4" />}
-              onClick={() => setShowUploadPanel((prev) => !prev)}
-            >
-              {showUploadPanel ? "Hide Uploader" : "Upload Images"}
-            </Button>
-          </div>
+          <Button
+            type="button"
+            variant="coral"
+            size="sm"
+            leadingIcon={<UploadCloud className="h-4 w-4" />}
+            onClick={() => setShowUploadPanel((prev) => !prev)}
+          >
+            {showUploadPanel ? "Hide Uploader" : "Upload Images"}
+          </Button>
         }
       />
 

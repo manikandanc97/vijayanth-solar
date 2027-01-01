@@ -23,6 +23,14 @@ import {
 import { EditorFormField } from "@/components/admin/pages/section-editors";
 import { MediaAssetPicker } from "@/components/admin/settings/media-asset-picker";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type {
   BusinessFeatureGroup,
   FixedBusinessSlug,
@@ -570,21 +578,29 @@ export function BusinessFeatureGroupEditor({
                 >
                   Status
                 </label>
-                <select
-                  id={`feat-${group}-status`}
+                <Select
                   value={form.status}
-                  onChange={(e) =>
+                  onValueChange={(value) =>
                     setForm({
                       ...form,
-                      status: e.target.value as BusinessFeatureRow["status"],
+                      status: value as BusinessFeatureRow["status"],
                     })
                   }
-                  className="min-h-11 rounded-input border border-subtle bg-surface-white px-3.5 py-2.5 text-supporting text-forest focus:border-forest focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                 >
-                  <option value="draft">Draft</option>
-                  <option value="published">Published</option>
-                  <option value="archived">Archived</option>
-                </select>
+                  <SelectTrigger
+                    id={`feat-${group}-status`}
+                    className="h-11 text-supporting"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="draft">Draft</SelectItem>
+                      <SelectItem value="published">Published</SelectItem>
+                      <SelectItem value="archived">Archived</SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
               </div>
               <div className="flex items-end">
                 <label className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-input border border-subtle bg-cream/40 px-3.5 py-2.5 text-supporting text-forest">
@@ -642,6 +658,7 @@ export function BusinessFeatureGroupEditor({
         confirmLabel="Delete Item"
         cancelLabel="Cancel"
         variant="danger"
+        loading={busyId !== null && busyId === deleteTarget?.id}
         onConfirm={() => void handleDelete()}
       />
     </FormSection>

@@ -9,7 +9,6 @@ export type AdminNavIconName =
   | "blogs"
   | "faqs"
   | "reviews"
-  | "enquiries"
   | "media";
 
 export interface AdminNavItem {
@@ -112,15 +111,6 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     enabled: true,
     group: "content",
     description: "Customer testimonials and ratings",
-  },
-  {
-    id: "enquiries",
-    label: "Enquiries",
-    href: "/admin/enquiries",
-    icon: "enquiries",
-    enabled: true,
-    group: "operations",
-    description: "Incoming contact and quote requests",
   },
   {
     id: "media",

@@ -412,15 +412,7 @@ export function AdminAboutView({
       ]}
       title="About Us Content"
       description="Manage company introduction, vision & mission, portfolio overview, values, approach, sustainability, and SEO."
-      headerActions={
-        page.is_placeholder ? (
-          <span className="rounded-full bg-warning-surface px-3 py-1 text-xs font-medium text-warning">
-            Provisional / Draft
-          </span>
-        ) : (
-          <StatusBadge status={page.status} />
-        )
-      }
+      headerActions={<StatusBadge status={page.status} />}
       navAriaLabel="About Us sections"
       navItems={navItems}
       activeKey={activeKey}

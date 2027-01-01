@@ -5,10 +5,7 @@ import {
   Archive,
   CheckCircle2,
   ExternalLink,
-  Eye,
-  EyeOff,
   FileEdit,
-  Info,
   Pencil,
   Plus,
   RefreshCw,
@@ -20,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { GoogleIcon } from "@/components/icons/google-icon";
 import {
   AdminDataTable,
   type AdminDataTableColumn,
@@ -35,13 +33,32 @@ import { StatusBadge } from "@/components/admin/status-badge";
 import { TableToolbar } from "@/components/admin/table-toolbar";
 import { useAdminToast } from "@/components/admin/toast";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type {
+  GoogleReviewsSyncResult,
   ReviewListResult,
   ReviewRow,
 } from "@/services/admin-reviews.service";
 
+export interface GooglePlaceSummaryView {
+  displayName: string | null;
+  rating: number | null;
+  userRatingCount: number | null;
+  googleMapsUri: string | null;
+}
+
 export interface AdminReviewsViewProps {
   initialData: ReviewListResult;
+  googleSyncConfigured: boolean;
+  initialGooglePlaceSummary: GooglePlaceSummaryView | null;
+  initialGooglePlaceError: string | null;
 }
 
 const INPUT_BASE =
@@ -75,9 +92,20 @@ const EMPTY_FORM: ReviewFormState = {
   status: "draft",
 };
 
-export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
+export function AdminReviewsView({
+  initialData,
+  googleSyncConfigured,
+  initialGooglePlaceSummary,
+  initialGooglePlaceError,
+}: AdminReviewsViewProps) {
   const { toast } = useAdminToast();
   const [data, setData] = useState<ReviewListResult>(initialData);
+  const [googleSummary, setGoogleSummary] =
+    useState<GooglePlaceSummaryView | null>(initialGooglePlaceSummary);
+  const [googleError, setGoogleError] = useState<string | null>(
+    initialGooglePlaceError,
+  );
+  const [isSyncingGoogle, setIsSyncingGoogle] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -85,7 +113,6 @@ export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [verifiedFilter, setVerifiedFilter] = useState<string>("");
-  const [placeholderFilter, setPlaceholderFilter] = useState<string>("");
   const [page, setPage] = useState(initialData.pagination.page);
 
   const [editorOpen, setEditorOpen] = useState(false);
@@ -111,13 +138,12 @@ export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
     try {
       const params = new URLSearchParams();
       params.set("page", String(page));
-      params.set("pageSize", "15");
+      params.set("pageSize", "10");
       params.set("sortBy", "display_order");
       params.set("sortOrder", "asc");
       if (debouncedSearch) params.set("search", debouncedSearch);
       if (statusFilter) params.set("status", statusFilter);
       if (verifiedFilter) params.set("is_verified", verifiedFilter);
-      if (placeholderFilter) params.set("is_placeholder", placeholderFilter);
 
       const response = await fetch(`/api/admin/reviews?${params.toString()}`, {
         method: "GET",
@@ -141,7 +167,7 @@ export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
     } finally {
       setLoading(false);
     }
-  }, [page, debouncedSearch, statusFilter, verifiedFilter, placeholderFilter]);
+  }, [page, debouncedSearch, statusFilter, verifiedFilter]);
 
   const isInitialMount = useRef(true);
 
@@ -158,13 +184,12 @@ export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
       try {
         const params = new URLSearchParams();
         params.set("page", String(page));
-        params.set("pageSize", "15");
+        params.set("pageSize", "10");
         params.set("sortBy", "display_order");
         params.set("sortOrder", "asc");
         if (debouncedSearch) params.set("search", debouncedSearch);
         if (statusFilter) params.set("status", statusFilter);
         if (verifiedFilter) params.set("is_verified", verifiedFilter);
-        if (placeholderFilter) params.set("is_placeholder", placeholderFilter);
 
         const response = await fetch(
           `/api/admin/reviews?${params.toString()}`,
@@ -201,7 +226,7 @@ export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [page, debouncedSearch, statusFilter, verifiedFilter, placeholderFilter]);
+  }, [page, debouncedSearch, statusFilter, verifiedFilter]);
 
   function openCreateDialog() {
     const nextOrder =
@@ -253,11 +278,6 @@ export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
       return;
     }
 
-    if (form.is_placeholder && form.is_verified) {
-      setFormError("Placeholder reviews cannot be marked as verified.");
-      return;
-    }
-
     if (form.is_verified && !form.source_url.trim()) {
       setFormError(
         "A valid source URL is required before marking a review as verified.",
@@ -267,10 +287,10 @@ export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
 
     if (
       form.status === "published" &&
-      (form.is_placeholder || !form.is_verified || !form.source_url.trim())
+      (!form.is_verified || !form.source_url.trim())
     ) {
       setFormError(
-        "Only verified non-placeholder reviews with a valid source URL can be published.",
+        "Only verified reviews with a valid source URL can be published.",
       );
       return;
     }
@@ -284,7 +304,7 @@ export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
       reviewed_at: form.reviewed_at.trim() || null,
       display_order: parsedOrder,
       is_verified: form.is_verified,
-      is_placeholder: form.is_placeholder,
+      is_placeholder: false,
       is_visible: form.is_visible,
       status: form.status,
     };
@@ -330,9 +350,59 @@ export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
     }
   }
 
+  async function handleSyncGoogle() {
+    setIsSyncingGoogle(true);
+    setGoogleError(null);
+    try {
+      const response = await fetch("/api/admin/reviews/sync-google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+      const result = (await response.json().catch(() => null)) as
+        | { ok: true; data: GoogleReviewsSyncResult }
+        | { ok: false; error?: { message?: string } }
+        | null;
+
+      if (!response.ok || !result || !result.ok) {
+        throw new Error(
+          (result && !result.ok && result.error?.message) ||
+            "Unable to sync reviews from Google.",
+        );
+      }
+
+      const syncData = result.data;
+      setGoogleSummary((prev) => ({
+        displayName: prev?.displayName ?? null,
+        rating: syncData.placeRating,
+        userRatingCount: syncData.placeReviewCount,
+        googleMapsUri: syncData.googleMapsUrl,
+      }));
+
+      toast({
+        variant: "success",
+        title: "Google reviews synced",
+        description: `Fetched ${syncData.fetched}: ${syncData.inserted} added, ${syncData.updated} updated, ${syncData.skipped} unchanged.`,
+      });
+      await fetchReviews();
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Unable to sync reviews from Google.";
+      setGoogleError(message);
+      toast({
+        variant: "error",
+        title: "Google sync failed",
+        description: message,
+      });
+    } finally {
+      setIsSyncingGoogle(false);
+    }
+  }
+
   async function handleQuickStatus(
     review: ReviewRow,
-    nextStatus: "draft" | "archived",
+    nextStatus: "draft" | "published" | "archived",
   ) {
     try {
       const response = await fetch(`/api/admin/reviews/${review.id}`, {
@@ -354,11 +424,17 @@ export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
       toast({
         variant: "success",
         title:
-          nextStatus === "archived" ? "Review archived" : "Review restored",
+          nextStatus === "published"
+            ? "Review published"
+            : nextStatus === "archived"
+              ? "Review archived"
+              : "Review restored",
         description:
-          nextStatus === "archived"
-            ? "The review has been moved to archived."
-            : "The review has been restored to draft.",
+          nextStatus === "published"
+            ? "This verified review is now live on the website."
+            : nextStatus === "archived"
+              ? "The review has been moved to archived."
+              : "The review has been restored to draft.",
       });
       await fetchReviews();
     } catch (err) {
@@ -479,24 +555,6 @@ export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
               Unverified
             </span>
           )}
-          {row.is_placeholder && (
-            <span className="inline-flex items-center rounded-full bg-warning-surface px-2 py-0.5 text-xs font-medium text-warning">
-              Placeholder
-            </span>
-          )}
-          <span
-            className="inline-flex items-center gap-1 text-xs text-text-secondary"
-            title={row.is_visible ? "Visible when published" : "Hidden"}
-          >
-            {row.is_visible ? (
-              <Eye className="h-3.5 w-3.5 text-success" aria-hidden="true" />
-            ) : (
-              <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-            <span className="sr-only">
-              {row.is_visible ? "Visible" : "Hidden"}
-            </span>
-          </span>
         </div>
       ),
     },
@@ -513,9 +571,23 @@ export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
     {
       id: "actions",
       header: "Actions",
-      className: "w-44 text-right whitespace-nowrap",
+      className: "w-56 text-right whitespace-nowrap",
       cell: (row) => (
         <div className="flex items-center justify-end gap-1.5">
+          {row.status === "draft" &&
+            row.is_verified &&
+            !row.is_placeholder &&
+            Boolean(row.source_url) && (
+              <button
+                type="button"
+                aria-label={`Publish review from ${row.reviewer_name}`}
+                onClick={() => void handleQuickStatus(row, "published")}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-button border border-subtle bg-success-surface text-success transition-colors hover:opacity-90"
+                title="Publish verified review"
+              >
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
           <Button
             type="button"
             variant="outline"
@@ -572,16 +644,12 @@ export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
               type="button"
               variant="outline"
               size="sm"
-              leadingIcon={
-                <RefreshCw
-                  className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"}
-                  aria-hidden="true"
-                />
-              }
-              onClick={() => void fetchReviews()}
-              disabled={loading}
+              loading={isSyncingGoogle}
+              disabled={!googleSyncConfigured || isSyncingGoogle}
+              leadingIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
+              onClick={() => void handleSyncGoogle()}
             >
-              Refresh
+              Sync from Google
             </Button>
             <Button
               type="button"
@@ -618,29 +686,91 @@ export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
           label="Draft"
           value={data.counts.draft}
           icon={<FileEdit className="h-5 w-5" aria-hidden="true" />}
-          description={`${data.counts.placeholder} placeholder · ${data.counts.archived} archived`}
+          description={`${data.counts.archived} archived`}
         />
       </div>
 
       <div
         role="note"
-        className="flex items-start gap-3 rounded-card border border-subtle bg-cream px-4 py-3 text-supporting text-text-secondary"
+        className="flex flex-col gap-3 rounded-card border border-subtle bg-cream px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
       >
-        <Info
-          className="mt-0.5 h-4 w-4 shrink-0 text-forest"
-          aria-hidden="true"
-        />
-        <div className="space-y-1 text-xs">
-          <p className="font-medium text-forest">
-            Managed testimonials vs. Google Business Profile rating
-          </p>
-          <p>
-            Counts above reflect only curated records stored in Supabase. Live
-            Google Business Profile aggregate ratings are not synced in this
-            step. Note: the current <code>reviews</code> table does not include
-            a reviewer image/avatar column.
-          </p>
+        <div className="flex items-start gap-3">
+          <span
+            aria-hidden="true"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-subtle bg-surface-white"
+          >
+            <GoogleIcon className="h-5 w-5" />
+          </span>
+          <div className="space-y-1 text-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-medium text-forest">
+                Google Business Profile Sync
+              </p>
+              {googleSyncConfigured ? (
+                <span className="inline-flex items-center rounded-full bg-success-surface px-2 py-0.5 font-medium text-success">
+                  Connected
+                </span>
+              ) : (
+                <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 font-medium text-text-secondary">
+                  Setup required
+                </span>
+              )}
+            </div>
+            {googleSyncConfigured ? (
+              <div className="space-y-1 text-text-secondary">
+                {googleSummary &&
+                googleSummary.rating !== null &&
+                googleSummary.userRatingCount !== null ? (
+                  <p>
+                    {googleSummary.displayName ? (
+                      <span className="font-medium text-forest">
+                        {googleSummary.displayName}:{" "}
+                      </span>
+                    ) : null}
+                    <span className="font-semibold text-forest tabular-nums">
+                      {googleSummary.rating.toFixed(1)} / 5
+                    </span>{" "}
+                    from{" "}
+                    <span className="font-semibold text-forest tabular-nums">
+                      {googleSummary.userRatingCount}
+                    </span>{" "}
+                    Google reviews. Synced items land as Draft so you choose
+                    which verified reviews go live.
+                  </p>
+                ) : (
+                  <p>
+                    Click &ldquo;Sync from Google&rdquo; to import verified
+                    reviews via Google Places API. New reviews default to Draft
+                    so you control publication.
+                  </p>
+                )}
+                {googleError && (
+                  <p className="font-medium text-error">{googleError}</p>
+                )}
+              </div>
+            ) : (
+              <p className="text-text-secondary">
+                Add server-only <code>GOOGLE_PLACES_API_KEY</code> and{" "}
+                <code>GOOGLE_PLACE_ID</code> to your <code>.env.local</code>{" "}
+                (and production environment variables) to enable live Google
+                rating summary and one-click review sync. Until then, you can
+                add verified Google review links manually below.
+              </p>
+            )}
+          </div>
         </div>
+
+        {googleSummary?.googleMapsUri && (
+          <a
+            href={googleSummary.googleMapsUri}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-touch shrink-0 items-center gap-1.5 rounded-button border border-subtle bg-surface-white px-3.5 text-xs font-medium text-forest transition-colors hover:bg-muted"
+          >
+            <span>Open on Google</span>
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        )}
       </div>
 
       <TableToolbar
@@ -654,46 +784,49 @@ export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
         }
         filters={
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              aria-label="Filter by publication status"
-              value={statusFilter}
-              onChange={(event) => {
-                setStatusFilter(event.target.value);
+            <Select
+              value={statusFilter || "all"}
+              onValueChange={(value) => {
+                setStatusFilter(value === "all" ? "" : value);
                 setPage(1);
               }}
-              className="min-h-touch rounded-input border border-subtle bg-surface-white px-3 py-2 text-supporting text-text-primary focus:border-forest focus:outline-2 focus:outline-offset-0 focus:outline-focus-ring"
             >
-              <option value="">All statuses</option>
-              <option value="draft">Draft</option>
-              <option value="published">Published</option>
-              <option value="archived">Archived</option>
-            </select>
-            <select
-              aria-label="Filter by verification status"
-              value={verifiedFilter}
-              onChange={(event) => {
-                setVerifiedFilter(event.target.value);
+              <SelectTrigger
+                aria-label="Filter by publication status"
+                className="h-11 w-36 text-supporting"
+              >
+                <SelectValue placeholder="All statuses" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="all">All statuses</SelectItem>
+                  <SelectItem value="draft">Draft</SelectItem>
+                  <SelectItem value="published">Published</SelectItem>
+                  <SelectItem value="archived">Archived</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+            <Select
+              value={verifiedFilter || "all"}
+              onValueChange={(value) => {
+                setVerifiedFilter(value === "all" ? "" : value);
                 setPage(1);
               }}
-              className="min-h-touch rounded-input border border-subtle bg-surface-white px-3 py-2 text-supporting text-text-primary focus:border-forest focus:outline-2 focus:outline-offset-0 focus:outline-focus-ring"
             >
-              <option value="">All verification</option>
-              <option value="true">Verified only</option>
-              <option value="false">Unverified only</option>
-            </select>
-            <select
-              aria-label="Filter by placeholder status"
-              value={placeholderFilter}
-              onChange={(event) => {
-                setPlaceholderFilter(event.target.value);
-                setPage(1);
-              }}
-              className="min-h-touch rounded-input border border-subtle bg-surface-white px-3 py-2 text-supporting text-text-primary focus:border-forest focus:outline-2 focus:outline-offset-0 focus:outline-focus-ring"
-            >
-              <option value="">All types</option>
-              <option value="true">Placeholders only</option>
-              <option value="false">Non-placeholder</option>
-            </select>
+              <SelectTrigger
+                aria-label="Filter by verification status"
+                className="h-11 w-40 text-supporting"
+              >
+                <SelectValue placeholder="All verification" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="all">All verification</SelectItem>
+                  <SelectItem value="true">Verified only</SelectItem>
+                  <SelectItem value="false">Unverified only</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
           </div>
         }
         resultCount={`${data.pagination.total} result${data.pagination.total === 1 ? "" : "s"}`}
@@ -791,24 +924,32 @@ export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
                   label="Rating (1–5)"
                   hint="Leave blank if unrated."
                 >
-                  <select
-                    id="review-rating"
-                    value={form.rating}
-                    onChange={(event) =>
+                  <Select
+                    value={form.rating || "none"}
+                    onValueChange={(value) =>
                       setForm((prev) => ({
                         ...prev,
-                        rating: event.target.value,
+                        rating: value === "none" ? "" : value,
                       }))
                     }
-                    className={INPUT_BASE}
                   >
-                    <option value="">Not specified</option>
-                    <option value="5">5 stars</option>
-                    <option value="4">4 stars</option>
-                    <option value="3">3 stars</option>
-                    <option value="2">2 stars</option>
-                    <option value="1">1 star</option>
-                  </select>
+                    <SelectTrigger
+                      id="review-rating"
+                      className="h-11 text-supporting"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="none">Not specified</SelectItem>
+                        <SelectItem value="5">5 stars</SelectItem>
+                        <SelectItem value="4">4 stars</SelectItem>
+                        <SelectItem value="3">3 stars</SelectItem>
+                        <SelectItem value="2">2 stars</SelectItem>
+                        <SelectItem value="1">1 star</SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
                 </FormField>
               </div>
 
@@ -897,22 +1038,29 @@ export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
                   label="Publication status"
                   required
                 >
-                  <select
-                    id="review-status"
+                  <Select
                     value={form.status}
-                    onChange={(event) =>
+                    onValueChange={(value) =>
                       setForm((prev) => ({
                         ...prev,
-                        status: event.target.value as
-                          "draft" | "published" | "archived",
+                        status: value as "draft" | "published" | "archived",
                       }))
                     }
-                    className={INPUT_BASE}
                   >
-                    <option value="draft">Draft</option>
-                    <option value="published">Published</option>
-                    <option value="archived">Archived</option>
-                  </select>
+                    <SelectTrigger
+                      id="review-status"
+                      className="h-11 text-supporting"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="draft">Draft</SelectItem>
+                        <SelectItem value="published">Published</SelectItem>
+                        <SelectItem value="archived">Archived</SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
                 </FormField>
 
                 <FormField id="review-order" label="Display order">
@@ -961,22 +1109,6 @@ export function AdminReviewsView({ initialData }: AdminReviewsViewProps) {
                     className="h-4 w-4 rounded border-subtle accent-forest"
                   />
                   <span>Visible when published</span>
-                </label>
-                <label className="flex cursor-pointer items-center gap-2.5 text-supporting text-forest">
-                  <input
-                    type="checkbox"
-                    checked={form.is_placeholder}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        is_placeholder: event.target.checked,
-                      }))
-                    }
-                    className="h-4 w-4 rounded border-subtle accent-forest"
-                  />
-                  <span>
-                    Flag as placeholder (blocks verification & publishing)
-                  </span>
                 </label>
               </div>
 

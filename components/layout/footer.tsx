@@ -115,6 +115,20 @@ export async function Footer() {
   };
   const footerLogoSrc = settings?.logoDark?.url || "/logos/Vijayan D B.png";
   const footerLogoAlt = settings?.logoDark?.alt || `${company.name} logo`;
+  const watermarkText = (company.name || "COSMIC POWERS").toUpperCase();
+  const hasDistinctFooterNav =
+    navigation.footer.length > 0 &&
+    navigation.footer.some(
+      (item) => !navigation.header.some((h) => h.id === item.id),
+    );
+  const footerLegalItems = hasDistinctFooterNav
+    ? navigation.footer.map((item) => ({
+        id: item.id,
+        label: item.label,
+        href: item.href,
+        isPendingRoute: item.isPendingRoute,
+      }))
+    : null;
 
   const directWhatsApp = buildWhatsAppDirectLink(contact.whatsappNumber);
   const phoneHref = contact.phone
@@ -384,7 +398,7 @@ export async function Footer() {
 
           {/* Oversized Outlined Decorative Brand Typography */}
           <div data-footer-watermark="">
-            <FooterWatermark text="COSMIC POWERS" />
+            <FooterWatermark text={watermarkText} />
           </div>
 
           {/* Footer Bottom Bar */}
@@ -406,16 +420,37 @@ export async function Footer() {
 
               <div className="order-1 flex items-center justify-between gap-4 lg:order-2 lg:justify-end lg:gap-6">
                 <div className="flex items-center gap-4 lg:gap-6">
-                  {LEGAL_LABELS.map((label) => (
-                    <span
-                      key={label}
-                      aria-disabled="true"
-                      title={`${label} page coming soon`}
-                      className="inline-flex min-h-touch items-center text-supporting text-text-inverse-muted opacity-75 lg:min-h-0"
-                    >
-                      {label}
-                    </span>
-                  ))}
+                  {footerLegalItems
+                    ? footerLegalItems.map((item) =>
+                        item.isPendingRoute ? (
+                          <span
+                            key={item.id}
+                            aria-disabled="true"
+                            title={`${item.label} page coming soon`}
+                            className="inline-flex min-h-touch items-center text-supporting text-text-inverse-muted opacity-75 lg:min-h-0"
+                          >
+                            {item.label}
+                          </span>
+                        ) : (
+                          <Link
+                            key={item.id}
+                            href={item.href}
+                            className="inline-flex min-h-touch items-center text-supporting text-text-inverse-muted transition-colors duration-200 hover:text-coral focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring lg:min-h-0"
+                          >
+                            {item.label}
+                          </Link>
+                        ),
+                      )
+                    : LEGAL_LABELS.map((label) => (
+                        <span
+                          key={label}
+                          aria-disabled="true"
+                          title={`${label} page coming soon`}
+                          className="inline-flex min-h-touch items-center text-supporting text-text-inverse-muted opacity-75 lg:min-h-0"
+                        >
+                          {label}
+                        </span>
+                      ))}
                 </div>
 
                 <BackToTopButton />

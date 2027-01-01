@@ -5,6 +5,7 @@ import { AlertCircle, Eye, EyeOff, Lock, LogIn, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils/cn";
@@ -84,23 +85,25 @@ export function AdminLoginForm({
       className="flex flex-col gap-5"
     >
       {formError ? (
-        <div
-          role="alert"
+        <Alert
+          variant="destructive"
           aria-live="assertive"
-          className="text-body-sm flex items-start gap-2.5 rounded-input border border-error/30 bg-error/10 px-4 py-3 text-forest"
+          className="rounded-input px-4 py-3"
         >
           <AlertCircle
             className="mt-0.5 h-4.5 w-4.5 shrink-0 text-error"
             aria-hidden="true"
           />
-          <span>{formError}</span>
-        </div>
+          <AlertDescription className="mt-0 text-forest">
+            {formError}
+          </AlertDescription>
+        </Alert>
       ) : null}
 
       <div className="flex flex-col gap-2">
         <label
           htmlFor="admin-username"
-          className="text-body-sm font-medium text-forest"
+          className="text-supporting font-medium text-forest"
         >
           Username
         </label>
@@ -129,7 +132,7 @@ export function AdminLoginForm({
           <p
             id="admin-username-error"
             role="alert"
-            className="text-body-sm text-error"
+            className="text-supporting text-error"
           >
             {errors.username.message}
           </p>
@@ -139,7 +142,7 @@ export function AdminLoginForm({
       <div className="flex flex-col gap-2">
         <label
           htmlFor="admin-password"
-          className="text-body-sm font-medium text-forest"
+          className="text-supporting font-medium text-forest"
         >
           Password
         </label>
@@ -182,7 +185,7 @@ export function AdminLoginForm({
           <p
             id="admin-password-error"
             role="alert"
-            className="text-body-sm text-error"
+            className="text-supporting text-error"
           >
             {errors.password.message}
           </p>

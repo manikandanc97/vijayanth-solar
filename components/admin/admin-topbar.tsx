@@ -108,7 +108,7 @@ export function AdminTopbar({
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-10 items-center gap-2 rounded-button border border-subtle bg-surface-white px-3 text-supporting font-medium text-forest transition-colors duration-150 hover:border-forest/40 hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-3.5"
+          className="btn-sunex btn-sunex-outline inline-flex min-h-10 items-center gap-2 rounded-button border border-subtle bg-surface-white px-3 text-supporting font-medium text-forest hover:border-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-3.5"
         >
           <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="hidden sm:inline">View Website</span>
@@ -122,7 +122,7 @@ export function AdminTopbar({
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             aria-label="Admin account menu"
-            className="inline-flex min-h-10 items-center gap-2 rounded-button border border-subtle bg-cream/60 px-2.5 text-supporting font-medium text-forest transition-colors duration-150 hover:border-forest/40 hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-3"
+            className="btn-sunex btn-sunex-light inline-flex min-h-10 items-center gap-2 rounded-button border border-subtle bg-cream/60 px-2.5 text-supporting font-medium text-forest hover:border-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring sm:px-3"
           >
             <span
               aria-hidden="true"
@@ -135,7 +135,7 @@ export function AdminTopbar({
             </span>
             <ChevronDown
               className={cn(
-                "h-4 w-4 shrink-0 text-text-secondary transition-transform duration-150",
+                "h-4 w-4 shrink-0 text-current opacity-80 transition-transform duration-150",
                 menuOpen && "rotate-180",
               )}
               aria-hidden="true"

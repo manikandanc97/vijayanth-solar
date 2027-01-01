@@ -17,7 +17,6 @@ test.describe("Admin auth boundaries, security headers, and public enquiry API",
       "/admin/faqs",
       "/admin/reviews",
       "/admin/media",
-      "/admin/enquiries",
     ];
 
     for (const route of protectedPaths) {

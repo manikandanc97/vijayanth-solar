@@ -1,13 +1,14 @@
 "use client";
 
 import { AlertTriangle, Check, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -38,17 +39,13 @@ export function ConfirmDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent
+    <AlertDialog open={open} onOpenChange={handleOpenChange}>
+      <AlertDialogContent
         onEscapeKeyDown={(event) => {
           if (loading) event.preventDefault();
         }}
-        onPointerDownOutside={(event) => {
-          if (loading) event.preventDefault();
-        }}
-        className="max-w-md bg-surface-white"
       >
-        <div className="flex items-start gap-3.5 pr-8">
+        <div className="flex items-start gap-3.5">
           <span
             aria-hidden="true"
             className={
@@ -63,15 +60,15 @@ export function ConfirmDialog({
               <Check className="h-5 w-5" />
             )}
           </span>
-          <div className="min-w-0">
-            <DialogTitle className="text-feature-title font-display text-forest">
-              {title}
-            </DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
+          <div className="min-w-0 flex-1">
+            <AlertDialogTitle>{title}</AlertDialogTitle>
+            <AlertDialogDescription className="mt-1.5">
+              {description}
+            </AlertDialogDescription>
           </div>
         </div>
 
-        <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+        <AlertDialogFooter className="mt-1">
           <Button
             type="button"
             variant="outline"
@@ -84,7 +81,7 @@ export function ConfirmDialog({
           </Button>
           <Button
             type="button"
-            variant={variant === "danger" ? "coral-accessible" : "coral"}
+            variant={variant === "danger" ? "destructive" : "coral"}
             size="sm"
             loading={loading}
             leadingIcon={
@@ -100,8 +97,8 @@ export function ConfirmDialog({
           >
             {loading ? "Processing..." : confirmLabel}
           </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

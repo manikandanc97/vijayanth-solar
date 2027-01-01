@@ -9,7 +9,7 @@ export default async function AdminMediaPage() {
 
   const initialData = await listAdminMediaAssets(supabase, {
     page: 1,
-    pageSize: 24,
+    pageSize: 10,
     mimeType: "all",
     illustrative: "all",
     usage: "all",

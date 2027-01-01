@@ -1,21 +1,15 @@
 "use client";
 
-import {
-  AlertTriangle,
-  EyeOff,
-  Loader2,
-  RotateCcw,
-  Save,
-  type LucideIcon,
-} from "lucide-react";
-import type { ReactNode } from "react";
+import { AlertTriangle, EyeOff, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   AdminPageHeader,
   ConfirmDialog,
+  EditModeActions,
+  EditModeFieldset,
   StatusBadge,
 } from "@/components/admin";
 import { sectionNavDotClass } from "@/components/admin/pages/section-editors";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
 import type { PageRow } from "@/services/admin-pages.service";
 
@@ -83,6 +77,29 @@ export function SectionedEditorShell({
   hideActionBar = false,
   children,
 }: SectionedEditorShellProps) {
+  const [isEditing, setIsEditing] = useState(false);
+  const prevActiveKeyRef = useRef(activeKey);
+  const wasSavingRef = useRef(false);
+
+  useEffect(() => {
+    if (prevActiveKeyRef.current !== activeKey) {
+      prevActiveKeyRef.current = activeKey;
+      setIsEditing(false);
+    }
+  }, [activeKey]);
+
+  useEffect(() => {
+    if (wasSavingRef.current && !isSaving && !activeDirty && !saveError) {
+      setIsEditing(false);
+    }
+    wasSavingRef.current = isSaving;
+  }, [isSaving, activeDirty, saveError]);
+
+  const handleCancel = () => {
+    onDiscard();
+    setIsEditing(false);
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader
@@ -95,15 +112,15 @@ export function SectionedEditorShell({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <aside
           aria-label={navAriaLabel}
-          className="lg:col-span-3 lg:self-start"
+          className="lg:sticky lg:top-22 lg:col-span-3 lg:self-start"
         >
-          <div className="rounded-card border border-subtle bg-surface-white p-2 lg:sticky lg:top-22">
-            <p className="px-3 pt-2 pb-2 text-xs font-semibold tracking-wider text-text-secondary uppercase">
+          <div className="flex flex-col rounded-card border border-subtle bg-surface-white p-3 lg:max-h-admin-section-nav lg:pr-1.5">
+            <p className="shrink-0 px-3 pt-1 pb-2 text-xs font-semibold tracking-wider text-text-secondary uppercase">
               Sections ({navItems.length})
             </p>
             <nav
               aria-label={navAriaLabel}
-              className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-x-visible lg:pb-0"
+              className="admin-light-scroll flex gap-1.5 overflow-x-auto pb-1 lg:min-h-0 lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pr-2 lg:pb-1"
             >
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -196,35 +213,16 @@ export function SectionedEditorShell({
             </div>
 
             {!hideActionBar ? (
-              <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={!activeDirty || isSaving}
-                  leadingIcon={<RotateCcw className="h-4 w-4" />}
-                  onClick={onDiscard}
-                >
-                  Discard
-                </Button>
-                <Button
-                  type="button"
-                  variant="coral"
-                  size="sm"
-                  disabled={saveDisabled ?? (!activeDirty || isSaving)}
-                  aria-busy={isSaving || undefined}
-                  leadingIcon={
-                    isSaving ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Save className="h-4 w-4" />
-                    )
-                  }
-                  onClick={onSave}
-                >
-                  {isSaving ? "Saving..." : saveLabel}
-                </Button>
-              </div>
+              <EditModeActions
+                isEditing={isEditing}
+                isDirty={activeDirty}
+                isSaving={isSaving}
+                saveDisabled={saveDisabled}
+                saveLabel={saveLabel}
+                onEdit={() => setIsEditing(true)}
+                onCancel={handleCancel}
+                onSave={onSave}
+              />
             ) : null}
           </div>
 
@@ -241,7 +239,9 @@ export function SectionedEditorShell({
             </div>
           ) : null}
 
-          {children}
+          <EditModeFieldset isEditing={hideActionBar ? true : isEditing}>
+            {children}
+          </EditModeFieldset>
         </div>
       </div>
 

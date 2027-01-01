@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  AlertCircle,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -18,6 +17,14 @@ import {
   StatusBadge,
 } from "@/components/admin";
 import { MediaAssetPicker } from "@/components/admin/settings/media-asset-picker";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils/cn";
 import type {
   CapacitySummaryTotals,
@@ -225,10 +232,10 @@ export function StatusAndVisibilityControls({
   return (
     <FormSection
       title="Visibility & Publication Status"
-      description="Provisional or placeholder content remains restricted to Draft until verified by the client."
+      description="Choose whether this section is visible and set its publication status."
     >
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {showVisibility && onChangeVisibility ? (
+      {showVisibility && onChangeVisibility ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <ToggleRow
             id={`${idPrefix}-visible`}
             label={isVisible ? "Visible on page" : "Hidden on page"}
@@ -236,21 +243,8 @@ export function StatusAndVisibilityControls({
             checked={Boolean(isVisible)}
             onChange={onChangeVisibility}
           />
-        ) : null}
-
-        <ToggleRow
-          id={`${idPrefix}-placeholder`}
-          label="Provisional / Placeholder content"
-          description="Keep enabled while copy, imagery, or figures await verification."
-          checked={isPlaceholder}
-          onChange={(checked) => {
-            onChangePlaceholder(checked);
-            if (checked && status === "published") {
-              onChangeStatus("draft");
-            }
-          }}
-        />
-      </div>
+        </div>
+      ) : null}
 
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="flex flex-col gap-2">
@@ -260,20 +254,29 @@ export function StatusAndVisibilityControls({
           >
             Publication Status
           </label>
-          <select
-            id={`${idPrefix}-status`}
+          <Select
             value={status}
-            onChange={(e) =>
-              onChangeStatus(e.target.value as PageSectionRow["status"])
-            }
-            className="min-h-11 w-full rounded-input border border-subtle bg-surface-white px-3.5 py-2.5 text-supporting text-forest transition-colors duration-150 focus:border-forest focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            onValueChange={(value) => {
+              onChangeStatus(value as PageSectionRow["status"]);
+              if (value === "published" && isPlaceholder) {
+                onChangePlaceholder(false);
+              }
+            }}
           >
-            <option value="draft">Draft</option>
-            <option value="published" disabled={isPlaceholder}>
-              Published{isPlaceholder ? " (Verify placeholder first)" : ""}
-            </option>
-            <option value="archived">Archived</option>
-          </select>
+            <SelectTrigger
+              id={`${idPrefix}-status`}
+              className="h-11 text-supporting"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value="draft">Draft</SelectItem>
+                <SelectItem value="published">Published</SelectItem>
+                <SelectItem value="archived">Archived</SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
           {statusError ? (
             <p role="alert" className="text-xs font-medium text-error">
               {statusError}
@@ -283,17 +286,7 @@ export function StatusAndVisibilityControls({
 
         <div className="flex items-end">
           <div className="flex w-full items-center gap-2.5 rounded-input border border-subtle bg-cream/50 px-3.5 py-2.5 text-xs text-text-secondary">
-            {isPlaceholder ? (
-              <>
-                <AlertCircle
-                  className="h-4 w-4 shrink-0 text-warning"
-                  aria-hidden="true"
-                />
-                <span>
-                  Marked as provisional — cannot be published until verified.
-                </span>
-              </>
-            ) : status === "published" ? (
+            {status === "published" ? (
               <>
                 <CheckCircle2
                   className="h-4 w-4 shrink-0 text-success"
@@ -534,11 +527,6 @@ export function RelatedProjectsCard({
               </div>
             </div>
             <div className="flex items-center gap-2">
-              {project.is_placeholder ? (
-                <span className="rounded-full bg-warning-surface px-2 py-0.5 text-xs font-medium text-warning">
-                  Placeholder
-                </span>
-              ) : null}
               <StatusBadge status={project.status} />
             </div>
           </div>
@@ -724,11 +712,6 @@ export function RelatedFaqsCard({
               </p>
             </div>
             <div className="flex items-center gap-2">
-              {faq.is_placeholder ? (
-                <span className="rounded-full bg-warning-surface px-2 py-0.5 text-xs font-medium text-warning">
-                  Placeholder
-                </span>
-              ) : null}
               <StatusBadge status={faq.status} />
             </div>
           </div>
@@ -991,23 +974,31 @@ export function AboutPreviewStructuredEditor({
                   >
                     Icon
                   </label>
-                  <select
-                    id={`about-feat-icon-${idx}`}
+                  <Select
                     value={asString(feat.icon, "solar")}
-                    onChange={(e) => {
+                    onValueChange={(value) => {
                       const next = features.map((item, i) =>
-                        i === idx ? { ...item, icon: e.target.value } : item,
+                        i === idx ? { ...item, icon: value } : item,
                       );
                       updateContent({ features: next });
                     }}
-                    className="min-h-11 rounded-input border border-subtle bg-surface-white px-3.5 py-2.5 text-supporting text-forest focus:border-forest focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                   >
-                    {ICON_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger
+                      id={`about-feat-icon-${idx}`}
+                      className="h-11 text-supporting"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        {ICON_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="md:col-span-2">
                   <FormField
@@ -1254,23 +1245,31 @@ export function WhyChooseUsStructuredEditor({
                   >
                     Icon
                   </label>
-                  <select
-                    id={`why-feat-icon-${idx}`}
+                  <Select
                     value={asString(feat.icon, "solar")}
-                    onChange={(e) => {
+                    onValueChange={(value) => {
                       const next = features.map((item, i) =>
-                        i === idx ? { ...item, icon: e.target.value } : item,
+                        i === idx ? { ...item, icon: value } : item,
                       );
                       onUpdate({ content: { ...content, features: next } });
                     }}
-                    className="min-h-11 rounded-input border border-subtle bg-surface-white px-3.5 py-2.5 text-supporting text-forest focus:border-forest focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                   >
-                    {ICON_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger
+                      id={`why-feat-icon-${idx}`}
+                      className="h-11 text-supporting"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        {ICON_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="md:col-span-2">
                   <FormField
