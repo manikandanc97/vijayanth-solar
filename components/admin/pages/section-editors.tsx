@@ -747,7 +747,7 @@ export function AboutPreviewStructuredEditor({
   };
 
   return (
-    <>
+    <div className="space-y-5">
       <FormSection
         title="Circular Badge & Highlight Stat"
         description="Structured copy for the rotating scroll badge and business-area highlight."
@@ -1027,7 +1027,7 @@ export function AboutPreviewStructuredEditor({
           ))}
         </div>
       </FormSection>
-    </>
+    </div>
   );
 }
 
@@ -1172,7 +1172,7 @@ export function WhyChooseUsStructuredEditor({
     : [];
 
   return (
-    <>
+    <div className="space-y-5">
       <FormSection
         title="Statement Overlay Panel"
         description="Compact purpose badge displayed on the editorial photograph."
@@ -1298,7 +1298,7 @@ export function WhyChooseUsStructuredEditor({
           ))}
         </div>
       </FormSection>
-    </>
+    </div>
   );
 }
 
@@ -1687,7 +1687,7 @@ export function PageSeoEditor({
   onUpdate: (patch: Partial<PageSeoDraft>) => void;
 }) {
   return (
-    <>
+    <div className="space-y-5">
       <FormSection
         title={`${pageLabel} Metadata & SEO`}
         description="Controls HTML title, meta description, canonical path, and social sharing image for this page."
@@ -1766,7 +1766,7 @@ export function PageSeoEditor({
         onChangeStatus={(status) => onUpdate({ status })}
         onChangePlaceholder={(is_placeholder) => onUpdate({ is_placeholder })}
       />
-    </>
+    </div>
   );
 }
 

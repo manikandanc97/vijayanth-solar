@@ -98,6 +98,18 @@
   font-size: clamp(1.5rem, 8.2cqi, 5.75rem);
 }
 
+.footer-watermark-svg-text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  fill: color-mix(in srgb, var(--color-cream) 4%, transparent);
+  stroke: color-mix(in srgb, var(--color-cream) 16%, transparent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  user-select: none;
+  pointer-events: none;
+}
+
 /* Hero cinematic dark-green overlay matching approved Stitch gradient stops */
 .hero-overlay {
   background: linear-gradient(
