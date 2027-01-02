@@ -6,7 +6,7 @@ import { BlogArticleBody } from "@/components/sections/blogs/blog-article-body";
 import {
   getBlogArticleBySlug,
   getRelatedBlogArticles,
-} from "@/services/content.service";
+} from "@/services/content/blogs";
 
 interface BlogDetailPageProps {
   params: Promise<{ slug: string }>;

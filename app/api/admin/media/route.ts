@@ -7,10 +7,8 @@ import {
 } from "@/lib/api";
 import { MAX_PUBLIC_MEDIA_BYTES } from "@/lib/media/validate";
 import { mediaListQuerySchema } from "@/lib/validations/media";
-import {
-  listAdminMediaAssets,
-  uploadMediaAsset,
-} from "@/services/admin-media.service";
+import { listAdminMediaAssets } from "@/services/admin-media/queries";
+import { uploadMediaAsset } from "@/services/admin-media/mutations";
 
 export const GET = withAdminHandler(async (request, ctx) => {
   const query = parseQueryParams(request, mediaListQuerySchema);

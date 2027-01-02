@@ -11,7 +11,7 @@ import {
 import {
   deleteProjectImage,
   updateProjectImage,
-} from "@/services/admin-projects.service";
+} from "@/services/admin-projects/mutations";
 
 /**
  * PATCH /api/admin/projects/[id]/images/[imageId]

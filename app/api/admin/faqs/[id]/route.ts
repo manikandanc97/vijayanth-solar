@@ -5,11 +5,8 @@ import {
   withAdminHandler,
 } from "@/lib/api";
 import { faqRouteParamsSchema, faqUpdateSchema } from "@/lib/validations/faqs";
-import {
-  deleteFaq,
-  getFaqById,
-  updateFaq,
-} from "@/services/admin-faqs.service";
+import { deleteFaq, updateFaq } from "@/services/admin-faqs/mutations";
+import { getFaqById } from "@/services/admin-faqs/queries";
 
 /**
  * GET /api/admin/faqs/[id]

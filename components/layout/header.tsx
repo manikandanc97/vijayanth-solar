@@ -7,12 +7,12 @@ import { HeaderTopBar } from "@/components/layout/header-top-bar";
 import { MobileNavigation } from "@/components/layout/mobile-navigation";
 import { Button } from "@/components/ui/button";
 import { buildWhatsAppDirectLink } from "@/lib/utils/whatsapp";
+import { DEFAULT_HEADER_CTA } from "@/services/content/shared";
 import {
-  DEFAULT_HEADER_CTA,
   getPublicNavigation,
   getPublicSiteSettings,
   getSocialLinks,
-} from "@/services/content.service";
+} from "@/services/content/site";
 
 /**
  * Global header with a transparent desktop contact top bar above the floating navbar.

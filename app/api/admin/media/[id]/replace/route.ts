@@ -6,7 +6,7 @@ import {
 } from "@/lib/api";
 import { MAX_PUBLIC_MEDIA_BYTES } from "@/lib/media/validate";
 import { uuidSchema } from "@/lib/validations/api";
-import { replaceMediaAsset } from "@/services/admin-media.service";
+import { replaceMediaAsset } from "@/services/admin-media/mutations";
 import { z } from "zod";
 
 const idParamSchema = z.object({ id: uuidSchema });

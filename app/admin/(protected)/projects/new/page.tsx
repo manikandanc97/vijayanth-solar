@@ -8,7 +8,7 @@ import {
 import { AdminProjectForm } from "@/components/admin/projects/admin-project-form";
 import { requireAdminPage } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
-import { getProjectNewFormData } from "@/services/admin-projects.service";
+import { getProjectNewFormData } from "@/services/admin-projects/queries";
 
 export const metadata: Metadata = {
   title: "Add Project",

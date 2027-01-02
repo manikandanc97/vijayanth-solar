@@ -18,14 +18,16 @@ import {
   CommonHeadingFields,
   EditorFormField,
   getFirstError,
-  PageHeroEditor,
-  PageSeoEditor,
   StatusAndVisibilityControls,
   type FieldErrors,
   type PageHeroDraft,
   type PageSeoDraft,
   type SectionDraft,
-} from "@/components/admin/pages/section-editors";
+} from "@/components/admin/pages/section-editors/shared-fields";
+import {
+  PageHeroEditor,
+  PageSeoEditor,
+} from "@/components/admin/pages/section-editors/page-meta-editors";
 import type {
   PageEditorData,
   PageRow,

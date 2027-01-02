@@ -4,7 +4,7 @@ import {
   type PageHeroDraft,
   type PageSeoDraft,
   type SectionDraft,
-} from "@/components/admin/pages/section-editors";
+} from "@/components/admin/pages/section-editors/shared-fields";
 import type { Database } from "@/types/database";
 
 type PageRow = Database["public"]["Tables"]["pages"]["Row"];

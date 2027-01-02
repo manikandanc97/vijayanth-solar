@@ -1,6 +1,5 @@
 "use client";
 
-import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   ArrowDown,
   ArrowUp,
@@ -9,23 +8,22 @@ import {
   Plus,
   Star,
   Trash2,
-  X,
 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import {
   ConfirmDialog,
   EmptyState,
-  FormField,
   FormSection,
   useAdminToast,
 } from "@/components/admin";
-import { MediaAssetPicker } from "@/components/admin/settings/media-asset-picker";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import type { ProjectImageWithAsset } from "@/services/admin-projects.service";
+import type { ProjectImageWithAsset } from "@/services/admin-projects/shared";
 import type { MediaAssetOption } from "@/services/admin-settings.service";
+import {
+  AddGalleryImageDialog,
+  EditGalleryImageDialog,
+} from "./project-gallery-dialogs";
 
 export interface ProjectGalleryManagerProps {
   projectId: string;
@@ -449,183 +447,35 @@ export function ProjectGalleryManager({
         )}
       </div>
 
-      {/* Add Gallery Image Dialog */}
-      <DialogPrimitive.Root open={addOpen} onOpenChange={setAddOpen}>
-        <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-dark/60 backdrop-blur-xs" />
-          <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 flex max-h-mobile-menu w-full max-w-xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto rounded-card border border-subtle bg-surface-white shadow-floating focus:outline-none">
-            <div className="flex items-start justify-between gap-4 border-b border-subtle px-5 py-4">
-              <div className="space-y-1">
-                <DialogPrimitive.Title className="text-feature-title font-display text-forest">
-                  Add Gallery Image
-                </DialogPrimitive.Title>
-                <DialogPrimitive.Description className="text-supporting text-text-secondary">
-                  Select an approved public image to attach to this project.
-                </DialogPrimitive.Description>
-              </div>
-              <DialogPrimitive.Close
-                aria-label="Close dialog"
-                className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-button text-text-secondary hover:bg-cream hover:text-forest"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </DialogPrimitive.Close>
-            </div>
+      <AddGalleryImageDialog
+        open={addOpen}
+        onOpenChange={setAddOpen}
+        availableAssets={availableAssets}
+        mediaId={newMediaId}
+        setMediaId={setNewMediaId}
+        alt={newAlt}
+        setAlt={setNewAlt}
+        caption={newCaption}
+        setCaption={setNewCaption}
+        isCover={newIsCover}
+        setIsCover={setNewIsCover}
+        busy={busy}
+        onAdd={() => void handleAddImage()}
+      />
 
-            <div className="flex flex-col gap-4 p-5">
-              <MediaAssetPicker
-                id="gallery-new-media"
-                label="Gallery Image"
-                value={newMediaId}
-                assets={availableAssets}
-                previewAspect="og"
-                onChange={setNewMediaId}
-              />
+      <EditGalleryImageDialog
+        target={editTarget}
+        onClose={() => setEditTarget(null)}
+        alt={editAlt}
+        setAlt={setEditAlt}
+        caption={editCaption}
+        setCaption={setEditCaption}
+        isCover={editIsCover}
+        setIsCover={setEditIsCover}
+        busy={busy}
+        onSave={() => void handleSaveEdit()}
+      />
 
-              <FormField
-                id="gallery-new-alt"
-                label="Alt Text Override"
-                hint="Optional. Overrides the media asset default alt text for this project."
-              >
-                <Input
-                  id="gallery-new-alt"
-                  value={newAlt}
-                  onChange={(e) => setNewAlt(e.target.value)}
-                  maxLength={300}
-                  placeholder="Describe the project image for accessibility"
-                />
-              </FormField>
-
-              <FormField id="gallery-new-caption" label="Caption">
-                <Textarea
-                  id="gallery-new-caption"
-                  value={newCaption}
-                  onChange={(e) => setNewCaption(e.target.value)}
-                  maxLength={400}
-                  rows={2}
-                  placeholder="Optional caption"
-                />
-              </FormField>
-
-              <label className="flex items-center gap-2.5 text-supporting text-forest">
-                <input
-                  type="checkbox"
-                  checked={newIsCover}
-                  onChange={(e) => setNewIsCover(e.target.checked)}
-                  className="h-4 w-4 accent-forest"
-                />
-                Use as project cover image
-              </label>
-
-              <div className="flex justify-end gap-2 border-t border-subtle pt-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  leadingIcon={<X className="h-4 w-4" />}
-                  onClick={() => setAddOpen(false)}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="button"
-                  variant="coral"
-                  size="sm"
-                  loading={busy}
-                  leadingIcon={<Plus className="h-4 w-4" />}
-                  onClick={() => void handleAddImage()}
-                >
-                  Add to Gallery
-                </Button>
-              </div>
-            </div>
-          </DialogPrimitive.Content>
-        </DialogPrimitive.Portal>
-      </DialogPrimitive.Root>
-
-      {/* Edit Gallery Image Dialog */}
-      <DialogPrimitive.Root
-        open={Boolean(editTarget)}
-        onOpenChange={(open) => {
-          if (!open) setEditTarget(null);
-        }}
-      >
-        <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-dark/60 backdrop-blur-xs" />
-          <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 flex w-full max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col rounded-card border border-subtle bg-surface-white shadow-floating focus:outline-none">
-            <div className="flex items-start justify-between gap-4 border-b border-subtle px-5 py-4">
-              <div className="space-y-1">
-                <DialogPrimitive.Title className="text-feature-title font-display text-forest">
-                  Edit Gallery Image
-                </DialogPrimitive.Title>
-                <DialogPrimitive.Description className="text-supporting text-text-secondary">
-                  Update accessibility alt text, caption, or cover status.
-                </DialogPrimitive.Description>
-              </div>
-              <DialogPrimitive.Close
-                aria-label="Close dialog"
-                className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-button text-text-secondary hover:bg-cream hover:text-forest"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </DialogPrimitive.Close>
-            </div>
-
-            <div className="flex flex-col gap-4 p-5">
-              <FormField id="gallery-edit-alt" label="Alt Text Override">
-                <Input
-                  id="gallery-edit-alt"
-                  value={editAlt}
-                  onChange={(e) => setEditAlt(e.target.value)}
-                  maxLength={300}
-                />
-              </FormField>
-
-              <FormField id="gallery-edit-caption" label="Caption">
-                <Textarea
-                  id="gallery-edit-caption"
-                  value={editCaption}
-                  onChange={(e) => setEditCaption(e.target.value)}
-                  maxLength={400}
-                  rows={2}
-                />
-              </FormField>
-
-              <label className="flex items-center gap-2.5 text-supporting text-forest">
-                <input
-                  type="checkbox"
-                  checked={editIsCover}
-                  onChange={(e) => setEditIsCover(e.target.checked)}
-                  className="h-4 w-4 accent-forest"
-                />
-                Use as project cover image
-              </label>
-
-              <div className="flex justify-end gap-2 border-t border-subtle pt-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  leadingIcon={<X className="h-4 w-4" />}
-                  onClick={() => setEditTarget(null)}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="button"
-                  variant="coral"
-                  size="sm"
-                  loading={busy}
-                  leadingIcon={<Pencil className="h-4 w-4" />}
-                  onClick={() => void handleSaveEdit()}
-                >
-                  Save Changes
-                </Button>
-              </div>
-            </div>
-          </DialogPrimitive.Content>
-        </DialogPrimitive.Portal>
-      </DialogPrimitive.Root>
-
-      {/* Remove Gallery Image Confirm */}
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         onOpenChange={(open) => {

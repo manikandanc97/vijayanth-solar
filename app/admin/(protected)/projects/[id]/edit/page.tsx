@@ -11,7 +11,7 @@ import { ApiError } from "@/lib/api";
 import { requireAdminPage } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
 import { uuidSchema } from "@/lib/validations/api";
-import { getProjectEditorData } from "@/services/admin-projects.service";
+import { getProjectEditorData } from "@/services/admin-projects/queries";
 
 export const metadata: Metadata = {
   title: "Edit Project",

@@ -3,19 +3,20 @@
 import {
   Briefcase,
   FolderKanban,
-  GitBranch,
   Globe,
   HelpCircle,
   Layers,
-  ListChecks,
   Network,
   Sparkles,
-  Wind,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { FormSection, StatusBadge, useAdminToast } from "@/components/admin";
-import { StringListEditor } from "@/components/admin/pages/about-section-editors";
+import { StringListEditor } from "@/components/admin/pages/about-editors/string-list-editor";
 import { BusinessFeatureGroupEditor } from "@/components/admin/pages/business-feature-editor";
+import {
+  SectionedEditorShell,
+  type EditorNavItem,
+} from "@/components/admin/pages/editor-shell";
 import {
   buildHeroDraft,
   buildSectionDraft,
@@ -23,185 +24,39 @@ import {
   emptyToNull,
 } from "@/components/admin/pages/page-editor-utils";
 import {
-  SectionedEditorShell,
-  type EditorNavItem,
-} from "@/components/admin/pages/editor-shell";
-import {
   asString,
   CommonHeadingFields,
   CtaFieldsSection,
   EditorFormField,
   getFirstError,
-  PageHeroEditor,
-  PageSeoEditor,
-  RelatedFaqsCard,
-  RelatedProjectsCard,
-  SingleImageSection,
   StatusAndVisibilityControls,
   type FieldErrors,
   type PageHeroDraft,
   type PageSeoDraft,
   type SectionDraft,
-} from "@/components/admin/pages/section-editors";
-import { MediaAssetPicker } from "@/components/admin/settings/media-asset-picker";
-import type {
-  BusinessFeatureGroup,
-  FixedBusinessSlug,
-} from "@/lib/validations/businesses";
+} from "@/components/admin/pages/section-editors/shared-fields";
+import {
+  PageHeroEditor,
+  PageSeoEditor,
+} from "@/components/admin/pages/section-editors/page-meta-editors";
+import {
+  RelatedFaqsCard,
+  RelatedProjectsCard,
+} from "@/components/admin/pages/section-editors/related-cards";
+import { SingleImageSection } from "@/components/admin/pages/section-editors/home-structured-editors";
+import type { FixedBusinessSlug } from "@/lib/validations/businesses";
 import type {
   BusinessEditorData,
   BusinessFeatureRow,
   BusinessRow,
 } from "@/services/admin-businesses.service";
 import type { PageRow, PageSectionRow } from "@/services/admin-pages.service";
-
-interface BusinessDraft {
-  title: string;
-  short_title: string;
-  category_label: string;
-  summary: string;
-  description: string;
-  cta_label: string;
-  cta_href: string;
-  image_id: string | null;
-  is_visible: boolean;
-  status: BusinessRow["status"];
-  is_placeholder: boolean;
-}
-
-interface FeatureTabConfig {
-  id: string;
-  group: BusinessFeatureGroup;
-  label: string;
-  subtitle: string;
-  description: string;
-  icon: typeof Layers;
-  showTag?: boolean;
-  showLabel?: boolean;
-  showSubtitle?: boolean;
-  showHighlights?: boolean;
-  showImage?: boolean;
-  showIcon?: boolean;
-}
-
-const FEATURE_TABS_BY_SLUG: Record<FixedBusinessSlug, FeatureTabConfig[]> = {
-  "solar-plant": [
-    {
-      id: "feature:solution",
-      group: "solution",
-      label: "Solutions & Infrastructure",
-      subtitle: "Utility, commercial & industrial",
-      description:
-        "Manage Solar Plant infrastructure solution cards and key highlights.",
-      icon: Layers,
-      showTag: true,
-      showHighlights: true,
-      showImage: true,
-    },
-    {
-      id: "feature:process_step",
-      group: "process_step",
-      label: "Development Process",
-      subtitle: "Ordered execution stages",
-      description: "Manage the ordered solar plant development steps.",
-      icon: GitBranch,
-      showIcon: true,
-    },
-    {
-      id: "feature:benefit",
-      group: "benefit",
-      label: "Benefits",
-      subtitle: "Key solar advantages",
-      description: "Manage the Solar Plant benefits cards.",
-      icon: ListChecks,
-    },
-  ],
-  "wind-mill": [
-    {
-      id: "feature:diagram_stage",
-      group: "diagram_stage",
-      label: "Turbine Diagram Labels",
-      subtitle: "4-stage wind conversion flow",
-      description:
-        "Manage labels and descriptions for the wind turbine diagram stages.",
-      icon: Wind,
-    },
-    {
-      id: "feature:infrastructure",
-      group: "infrastructure",
-      label: "Infrastructure Pillars",
-      subtitle: "Resource, turbine & grid",
-      description: "Manage Wind Mill infrastructure pillar cards and imagery.",
-      icon: Layers,
-      showLabel: true,
-      showImage: true,
-    },
-    {
-      id: "feature:benefit",
-      group: "benefit",
-      label: "Advantages & Benefits",
-      subtitle: "Wind energy mix strengths",
-      description: "Manage the Wind Mill advantages cards.",
-      icon: ListChecks,
-    },
-  ],
-  "power-sales": [
-    {
-      id: "feature:flow_node",
-      group: "flow_node",
-      label: "Power Distribution Flow",
-      subtitle: "Generation, grid & consumers",
-      description:
-        "Manage labels for the conceptual renewable power distribution flow diagram.",
-      icon: Network,
-      showSubtitle: true,
-    },
-    {
-      id: "feature:sector",
-      group: "sector",
-      label: "Industries & Sectors",
-      subtitle: "Who we serve cards",
-      description:
-        "Manage commercial, industrial, and institutional sector cards.",
-      icon: Layers,
-      showLabel: true,
-      showImage: true,
-    },
-    {
-      id: "feature:benefit",
-      group: "benefit",
-      label: "Benefits",
-      subtitle: "Strategic clean power value",
-      description: "Manage the Power Sales benefits cards.",
-      icon: ListChecks,
-    },
-    {
-      id: "feature:process_step",
-      group: "process_step",
-      label: "Enquiry Process",
-      subtitle: "4-step onboarding flow",
-      description: "Manage the business enquiry process steps.",
-      icon: GitBranch,
-      showIcon: true,
-    },
-  ],
-};
-
-function buildBusinessDraft(biz: BusinessRow): BusinessDraft {
-  return {
-    title: biz.title,
-    short_title: biz.short_title,
-    category_label: biz.category_label,
-    summary: biz.summary,
-    description: biz.description,
-    cta_label: biz.cta_label ?? "",
-    cta_href: biz.cta_href ?? "",
-    image_id: biz.image_id,
-    is_visible: biz.is_visible,
-    status: biz.status,
-    is_placeholder: biz.is_placeholder,
-  };
-}
+import {
+  buildBusinessDraft,
+  FEATURE_TABS_BY_SLUG,
+  type BusinessDraft,
+} from "./business-detail-utils";
+import { BusinessMetadataPanel } from "./business-metadata-panel";
 
 export function AdminBusinessDetailView({
   initialData,
@@ -273,7 +128,7 @@ export function AdminBusinessDetailView({
   };
 
   const navItems: EditorNavItem[] = useMemo(() => {
-    const items: EditorNavItem[] = [
+    return [
       {
         id: "business",
         label: "Business Card & Summary",
@@ -355,7 +210,6 @@ export function AdminBusinessDetailView({
           JSON.stringify(seoDraft) !== JSON.stringify(buildSeoDraft(page)),
       },
     ];
-    return items;
   }, [
     business,
     businessDraft,
@@ -631,139 +485,12 @@ export function AdminBusinessDetailView({
       }}
     >
       {activeKey === "business" ? (
-        <div className="space-y-5">
-          <FormSection
-            title="Business Card & Listing Metadata"
-            description="Single source of truth for the business card shown on the homepage and businesses listing."
-          >
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <EditorFormField
-                id="biz-title"
-                label="Business Title"
-                value={businessDraft.title}
-                maxLength={120}
-                error={getFirstError(fieldErrors, "title")}
-                onChange={(e) =>
-                  setBusinessDraft({ ...businessDraft, title: e.target.value })
-                }
-              />
-              <EditorFormField
-                id="biz-short-title"
-                label="Short Title"
-                value={businessDraft.short_title}
-                maxLength={40}
-                error={getFirstError(fieldErrors, "short_title")}
-                onChange={(e) =>
-                  setBusinessDraft({
-                    ...businessDraft,
-                    short_title: e.target.value,
-                  })
-                }
-              />
-              <EditorFormField
-                id="biz-category-label"
-                label="Category Label"
-                value={businessDraft.category_label}
-                maxLength={80}
-                onChange={(e) =>
-                  setBusinessDraft({
-                    ...businessDraft,
-                    category_label: e.target.value,
-                  })
-                }
-              />
-              <EditorFormField
-                id="biz-cta-label"
-                label="Card CTA Label"
-                value={businessDraft.cta_label}
-                maxLength={100}
-                onChange={(e) =>
-                  setBusinessDraft({
-                    ...businessDraft,
-                    cta_label: e.target.value,
-                  })
-                }
-              />
-              <div className="md:col-span-2">
-                <EditorFormField
-                  id="biz-cta-href"
-                  label="Card CTA Link"
-                  value={businessDraft.cta_href}
-                  maxLength={400}
-                  error={getFirstError(fieldErrors, "cta_href")}
-                  onChange={(e) =>
-                    setBusinessDraft({
-                      ...businessDraft,
-                      cta_href: e.target.value,
-                    })
-                  }
-                />
-              </div>
-              <div className="md:col-span-2">
-                <EditorFormField
-                  as="textarea"
-                  id="biz-summary"
-                  label="Summary Copy"
-                  rows={2}
-                  value={businessDraft.summary}
-                  maxLength={600}
-                  onChange={(e) =>
-                    setBusinessDraft({
-                      ...businessDraft,
-                      summary: e.target.value,
-                    })
-                  }
-                />
-              </div>
-              <div className="md:col-span-2">
-                <EditorFormField
-                  as="textarea"
-                  id="biz-description"
-                  label="Description"
-                  rows={3}
-                  value={businessDraft.description}
-                  maxLength={1500}
-                  onChange={(e) =>
-                    setBusinessDraft({
-                      ...businessDraft,
-                      description: e.target.value,
-                    })
-                  }
-                />
-              </div>
-            </div>
-
-            <div className="mt-5">
-              <MediaAssetPicker
-                id="biz-image"
-                label="Business Card Image"
-                previewAspect="og"
-                value={businessDraft.image_id}
-                assets={initialData.mediaAssets}
-                onChange={(id) =>
-                  setBusinessDraft({ ...businessDraft, image_id: id })
-                }
-              />
-            </div>
-          </FormSection>
-
-          <StatusAndVisibilityControls
-            idPrefix="biz"
-            isVisible={businessDraft.is_visible}
-            status={businessDraft.status}
-            isPlaceholder={businessDraft.is_placeholder}
-            errors={fieldErrors}
-            onChangeVisibility={(is_visible) =>
-              setBusinessDraft({ ...businessDraft, is_visible })
-            }
-            onChangeStatus={(status) =>
-              setBusinessDraft({ ...businessDraft, status })
-            }
-            onChangePlaceholder={(is_placeholder) =>
-              setBusinessDraft({ ...businessDraft, is_placeholder })
-            }
-          />
-        </div>
+        <BusinessMetadataPanel
+          businessDraft={businessDraft}
+          setBusinessDraft={setBusinessDraft}
+          mediaAssets={initialData.mediaAssets}
+          fieldErrors={fieldErrors}
+        />
       ) : activeKey === "hero" ? (
         <PageHeroEditor
           idPrefix={slug}

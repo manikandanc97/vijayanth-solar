@@ -13,7 +13,7 @@ import {
 import {
   deleteBlogCategory,
   updateBlogCategory,
-} from "@/services/admin-blogs.service";
+} from "@/services/admin-blogs/categories";
 
 /**
  * PATCH /api/admin/blog-categories/[id]

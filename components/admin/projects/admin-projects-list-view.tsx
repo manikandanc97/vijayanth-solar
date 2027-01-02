@@ -1,20 +1,8 @@
 "use client";
 
-import {
-  Archive,
-  ArchiveRestore,
-  FolderKanban,
-  Image as ImageIcon,
-  Pencil,
-  Plus,
-  RotateCcw,
-  Star,
-  Trash2,
-  Zap,
-} from "lucide-react";
-import Image from "next/image";
+import { FolderKanban, Pencil, Plus, RotateCcw, Star, Zap } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AdminDataTable,
   AdminPageHeader,
@@ -24,10 +12,8 @@ import {
   ErrorState,
   Pagination,
   SearchInput,
-  StatusBadge,
   TableToolbar,
   useAdminToast,
-  type AdminDataTableColumn,
 } from "@/components/admin";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,35 +24,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cn } from "@/lib/utils/cn";
 import type {
   ProjectListItem,
   ProjectListResult,
-} from "@/services/admin-projects.service";
+} from "@/services/admin-projects/shared";
+import {
+  createProjectListColumns,
+  formatCapacityKw,
+} from "./project-list-columns";
 
 export interface AdminProjectsListViewProps {
   initialData: ProjectListResult;
-}
-
-const capacityFormatter = new Intl.NumberFormat("en-IN", {
-  maximumFractionDigits: 2,
-});
-
-function formatCapacityKw(kw: number): string {
-  if (kw >= 1000) {
-    return `${capacityFormatter.format(kw / 1000)} MW`;
-  }
-  return `${capacityFormatter.format(kw)} kW`;
-}
-
-function formatProjectCapacity(project: ProjectListItem): string {
-  if (
-    typeof project.capacity_value !== "number" ||
-    !Number.isFinite(project.capacity_value)
-  ) {
-    return "—";
-  }
-  return `${capacityFormatter.format(project.capacity_value)} ${project.capacity_unit}`;
 }
 
 export function AdminProjectsListView({
@@ -154,7 +122,6 @@ export function AdminProjectsListView({
     ],
   );
 
-  // Skip initial fetch on mount since SSR provided `initialData`.
   const didMountRef = useRef(false);
   useEffect(() => {
     if (!didMountRef.current) {
@@ -245,157 +212,14 @@ export function AdminProjectsListView({
     }
   };
 
-  const columns: readonly AdminDataTableColumn<ProjectListItem>[] = [
-    {
-      id: "project",
-      header: "Project",
-      cell: (row) => (
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-input border border-subtle bg-cream">
-            {row.cover_image_url ? (
-              <Image
-                src={row.cover_image_url}
-                alt={row.cover_image_alt || row.title}
-                fill
-                sizes="64px"
-                className="object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-text-secondary">
-                <ImageIcon className="h-4 w-4" aria-hidden="true" />
-              </div>
-            )}
-          </div>
-          <div className="min-w-0 space-y-0.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Link
-                href={`/admin/projects/${row.id}/edit`}
-                className="max-w-xs truncate font-medium text-forest hover:underline"
-              >
-                {row.title}
-              </Link>
-            </div>
-            <p className="max-w-xs truncate font-mono text-xs text-text-secondary">
-              /{row.slug}
-            </p>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: "category",
-      header: "Category",
-      cell: (row) => (
-        <div className="space-y-0.5">
-          <p className="text-supporting font-medium text-forest">
-            {row.business_title || row.category_label}
-          </p>
-          <p className="text-xs text-text-secondary">{row.category_label}</p>
-        </div>
-      ),
-    },
-    {
-      id: "location",
-      header: "Location",
-      className: "text-supporting text-text-secondary",
-      cell: (row) => row.location || "—",
-    },
-    {
-      id: "capacity",
-      header: "Capacity",
-      cell: (row) => (
-        <div className="space-y-0.5 whitespace-nowrap">
-          <p className="text-supporting font-medium text-forest tabular-nums">
-            {formatProjectCapacity(row)}
-          </p>
-          <span
-            className={cn(
-              "inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize",
-              row.capacity_type === "installed"
-                ? "bg-success-surface text-success"
-                : "bg-info-surface text-info",
-            )}
-          >
-            {row.capacity_type}
-          </span>
-        </div>
-      ),
-    },
-    {
-      id: "status",
-      header: "Status",
-      cell: (row) => (
-        <div className="flex flex-col items-start gap-1">
-          <StatusBadge status={row.status} />
-          <span className="inline-flex rounded-button bg-cream px-2 py-0.5 text-xs font-medium text-text-secondary capitalize">
-            {row.project_status}
-          </span>
-        </div>
-      ),
-    },
-    {
-      id: "featured",
-      header: "Featured",
-      cell: (row) =>
-        row.is_featured ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-cream px-2.5 py-1 text-xs font-medium text-forest">
-            <Star
-              className="h-3.5 w-3.5 fill-coral text-coral-accessible"
-              aria-hidden="true"
-            />
-            Featured
-          </span>
-        ) : (
-          <span className="text-xs text-text-secondary">Standard</span>
-        ),
-    },
-    {
-      id: "actions",
-      header: "Actions",
-      align: "right",
-      cell: (row) => (
-        <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
-          <Button asChild variant="outline" size="sm">
-            <Link href={`/admin/projects/${row.id}/edit`}>
-              <Pencil className="h-4 w-4" aria-hidden="true" />
-              Edit
-            </Link>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            aria-label={
-              row.status === "archived"
-                ? `Restore ${row.title} to draft`
-                : `Archive ${row.title}`
-            }
-            leadingIcon={
-              row.status === "archived" ? (
-                <ArchiveRestore className="h-4 w-4" />
-              ) : (
-                <Archive className="h-4 w-4" />
-              )
-            }
-            onClick={() => setArchiveTarget(row)}
-          >
-            {row.status === "archived" ? "Restore" : "Archive"}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            aria-label={`Delete ${row.title}`}
-            className="text-error hover:bg-error-surface hover:text-error"
-            leadingIcon={<Trash2 className="h-4 w-4" />}
-            onClick={() => setDeleteTarget(row)}
-          >
-            Delete
-          </Button>
-        </div>
-      ),
-    },
-  ];
+  const columns = useMemo(
+    () =>
+      createProjectListColumns({
+        onArchive: (row) => setArchiveTarget(row),
+        onDelete: (row) => setDeleteTarget(row),
+      }),
+    [],
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -416,7 +240,6 @@ export function AdminProjectsListView({
         }
       />
 
-      {/* Counts & Derived Capacity Overview */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <AdminStatCard
           label="Total Projects"
@@ -448,7 +271,6 @@ export function AdminProjectsListView({
         />
       </div>
 
-      {/* Filters Toolbar */}
       <TableToolbar
         search={
           <SearchInput
@@ -546,7 +368,6 @@ export function AdminProjectsListView({
         resultCount={`${data.pagination.total} matching`}
       />
 
-      {/* Data Table / Error / Empty */}
       {error ? (
         <ErrorState
           title="Could not load projects"
@@ -598,7 +419,6 @@ export function AdminProjectsListView({
         />
       )}
 
-      {/* Pagination */}
       {!error && data.pagination.totalPages > 1 ? (
         <Pagination
           page={data.pagination.page}
@@ -610,7 +430,6 @@ export function AdminProjectsListView({
         />
       ) : null}
 
-      {/* Archive / Restore Dialog */}
       <ConfirmDialog
         open={Boolean(archiveTarget)}
         onOpenChange={(open) => {
@@ -633,7 +452,6 @@ export function AdminProjectsListView({
         onConfirm={() => void handleToggleArchive()}
       />
 
-      {/* Delete Dialog */}
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         onOpenChange={(open) => {

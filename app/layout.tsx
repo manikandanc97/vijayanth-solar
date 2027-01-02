@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Manrope } from "next/font/google";
 import { siteConfig } from "@/config/site";
-import { getPublicSiteSettings } from "@/services/content.service";
+import { getPublicSiteSettings } from "@/services/content/site";
 import "./globals.css";
 
 const manrope = Manrope({

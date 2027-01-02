@@ -1,5 +1,5 @@
 import { apiSuccess, parseRouteParams, withAdminHandler } from "@/lib/api";
-import { pageRouteParamsSchema } from "@/lib/validations/pages";
+import { pageRouteParamsSchema } from "@/lib/validations/pages/shared";
 import { getPageSections } from "@/services/admin-pages.service";
 
 /**

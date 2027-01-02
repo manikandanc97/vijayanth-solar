@@ -5,10 +5,8 @@ import { ContactFaqSection } from "@/components/sections/contact/contact-faq-sec
 import { ContactOverviewSection } from "@/components/sections/contact/contact-overview-section";
 import { EnquiryFocusSection } from "@/components/sections/contact/enquiry-focus-section";
 import { LocationMapSection } from "@/components/sections/contact/location-map-section";
-import {
-  getContactPageContent,
-  getPublicPageSeo,
-} from "@/services/content.service";
+import { getContactPageContent } from "@/services/content/pages";
+import { getPublicPageSeo } from "@/services/content/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPublicPageSeo("contact");

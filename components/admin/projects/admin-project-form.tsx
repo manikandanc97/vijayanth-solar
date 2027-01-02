@@ -39,18 +39,12 @@ import type {
   ProjectBusinessOption,
   ProjectImageWithAsset,
   ProjectRow,
-} from "@/services/admin-projects.service";
+} from "@/services/admin-projects/shared";
 import type { MediaAssetOption } from "@/services/admin-settings.service";
-
-const MediaAssetPicker = dynamic(
-  () =>
-    import("@/components/admin/settings/media-asset-picker").then(
-      (mod) => mod.MediaAssetPicker,
-    ),
-  {
-    loading: () => <LoadingSkeleton className="h-24 w-full rounded-card" />,
-  },
-);
+import {
+  ProjectCapacitySection,
+  ProjectCoverSection,
+} from "./project-capacity-cover-sections";
 
 const ProjectGalleryManager = dynamic(
   () =>
@@ -79,10 +73,6 @@ function slugify(value: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 120);
 }
-
-const numberFormatter = new Intl.NumberFormat("en-IN", {
-  maximumFractionDigits: 3,
-});
 
 export function AdminProjectForm({
   mode,
@@ -450,7 +440,6 @@ export function AdminProjectForm({
         className="flex flex-col gap-6"
       >
         <EditModeFieldset isEditing={isEditing} className="flex flex-col gap-6">
-          {/* Basic Details */}
           <FormSection
             title="Project Identity"
             description="Core display details shown on homepage cards and business pages."
@@ -572,7 +561,6 @@ export function AdminProjectForm({
             </FormField>
           </FormSection>
 
-          {/* Location & Status */}
           <FormSection
             title="Location, Status & Placement"
             description="Keep operational project status separate from CMS publication status."
@@ -722,115 +710,24 @@ export function AdminProjectForm({
             </div>
           </FormSection>
 
-          {/* Capacity */}
-          <FormSection
-            title="Capacity"
-            description="Installed and planned capacities are stored separately and automatically normalized to kW in PostgreSQL."
-          >
-            <FormField
-              id="project-capacity-type"
-              label="Capacity Classification"
-              required
-              error={fieldErrors.capacity_type?.[0]}
-            >
-              <Select
-                value={capacityType}
-                onValueChange={(value) =>
-                  setCapacityType(value as "installed" | "planned")
-                }
-              >
-                <SelectTrigger
-                  id="project-capacity-type"
-                  className="h-11 text-supporting"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="installed">Installed</SelectItem>
-                    <SelectItem value="planned">Planned / Ongoing</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </FormField>
+          <ProjectCapacitySection
+            capacityType={capacityType}
+            setCapacityType={setCapacityType}
+            capacityValue={capacityValue}
+            setCapacityValue={setCapacityValue}
+            capacityUnit={capacityUnit}
+            setCapacityUnit={setCapacityUnit}
+            normalizedKwPreview={normalizedKwPreview}
+            fieldErrors={fieldErrors}
+          />
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <FormField
-                id="project-capacity-value"
-                label="Capacity Value"
-                error={fieldErrors.capacity_value?.[0]}
-                hint="Leave blank if unverified."
-              >
-                <Input
-                  id="project-capacity-value"
-                  type="number"
-                  step="0.001"
-                  min={0}
-                  value={capacityValue}
-                  onChange={(e) => setCapacityValue(e.target.value)}
-                  placeholder="e.g. 500"
-                />
-              </FormField>
+          <ProjectCoverSection
+            coverImageId={coverImageId}
+            setCoverImageId={setCoverImageId}
+            mediaAssets={mediaAssets}
+            fieldErrors={fieldErrors}
+          />
 
-              <FormField
-                id="project-capacity-unit"
-                label="Unit"
-                required
-                error={fieldErrors.capacity_unit?.[0]}
-              >
-                <Select
-                  value={capacityUnit}
-                  onValueChange={(value) =>
-                    setCapacityUnit(value as "kW" | "MW")
-                  }
-                >
-                  <SelectTrigger
-                    id="project-capacity-unit"
-                    className="h-11 text-supporting"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="kW">kW</SelectItem>
-                      <SelectItem value="MW">MW</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </FormField>
-            </div>
-
-            <div className="rounded-input border border-subtle bg-cream/40 px-4 py-3 text-supporting text-text-secondary sm:col-span-2">
-              Normalized capacity (database{" "}
-              <code className="font-mono text-xs text-forest">capacity_kw</code>
-              ):{" "}
-              <span className="font-semibold text-forest tabular-nums">
-                {normalizedKwPreview !== null
-                  ? `${numberFormatter.format(normalizedKwPreview)} kW`
-                  : "Not set (excluded from numeric totals)"}
-              </span>
-            </div>
-          </FormSection>
-
-          {/* Cover Image */}
-          <FormSection
-            title="Cover Image"
-            description="Select an approved public image for project cards and previews."
-          >
-            <div className="sm:col-span-2">
-              <MediaAssetPicker
-                id="project-cover-image"
-                label="Project Cover Image"
-                value={coverImageId}
-                assets={mediaAssets}
-                previewAspect="og"
-                error={fieldErrors.cover_image_id?.[0]}
-                onChange={setCoverImageId}
-              />
-            </div>
-          </FormSection>
-
-          {/* Schema Transparency Note */}
           <div className="rounded-card border border-subtle bg-surface-white px-5 py-3 text-xs text-text-secondary">
             Note: The deployed <code className="font-mono">projects</code> table
             currently stores <code className="font-mono">summary</code>,{" "}
@@ -839,7 +736,6 @@ export function AdminProjectForm({
             part of the current schema and are intentionally not simulated here.
           </div>
 
-          {/* Form Actions */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-subtle bg-surface-white px-5 py-4">
             <div className="flex flex-wrap items-center gap-2">
               {mode === "edit" && initialProject ? (
@@ -893,7 +789,6 @@ export function AdminProjectForm({
         </EditModeFieldset>
       </form>
 
-      {/* Gallery Management (Edit Mode) */}
       {mode === "edit" && initialProject ? (
         <ProjectGalleryManager
           projectId={initialProject.id}
@@ -907,7 +802,6 @@ export function AdminProjectForm({
         </div>
       )}
 
-      {/* Archive Confirm */}
       {initialProject ? (
         <ConfirmDialog
           open={archiveOpen}
@@ -920,7 +814,6 @@ export function AdminProjectForm({
         />
       ) : null}
 
-      {/* Delete Confirm */}
       {initialProject ? (
         <ConfirmDialog
           open={deleteOpen}

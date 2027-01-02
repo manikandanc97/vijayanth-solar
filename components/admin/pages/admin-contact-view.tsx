@@ -29,15 +29,17 @@ import {
 import {
   CommonHeadingFields,
   CtaFieldsSection,
-  PageHeroEditor,
-  PageSeoEditor,
-  RelatedFaqsCard,
   StatusAndVisibilityControls,
   type FieldErrors,
   type PageHeroDraft,
   type PageSeoDraft,
   type SectionDraft,
-} from "@/components/admin/pages/section-editors";
+} from "@/components/admin/pages/section-editors/shared-fields";
+import {
+  PageHeroEditor,
+  PageSeoEditor,
+} from "@/components/admin/pages/section-editors/page-meta-editors";
+import { RelatedFaqsCard } from "@/components/admin/pages/section-editors/related-cards";
 import type {
   PageEditorData,
   PageRow,

@@ -8,7 +8,8 @@ import {
   projectCreateSchema,
   projectListQuerySchema,
 } from "@/lib/validations/projects";
-import { createProject, listProjects } from "@/services/admin-projects.service";
+import { createProject } from "@/services/admin-projects/mutations";
+import { listProjects } from "@/services/admin-projects/queries";
 
 /**
  * GET /api/admin/projects

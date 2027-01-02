@@ -5,7 +5,7 @@ import {
   withAdminHandler,
 } from "@/lib/api";
 import { blogCreateSchema, blogListQuerySchema } from "@/lib/validations/blogs";
-import { createBlog, listBlogs } from "@/services/admin-blogs.service";
+import { createBlog, listBlogs } from "@/services/admin-blogs/articles";
 
 /**
  * GET /api/admin/blogs

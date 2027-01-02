@@ -11,16 +11,16 @@ import { HeroSection } from "@/components/sections/home/hero-section";
 import { WhyChooseUsSection } from "@/components/sections/home/why-choose-us-section";
 import {
   getAboutContent,
-  getBlogsInsightsContent,
   getBusinessesContent,
   getEnergyCapacityContent,
   getFaqSectionContent,
   getFeaturedProjectsContent,
   getGoogleReviewsContent,
   getHeroContent,
-  getPublicPageSeo,
   getWhyChooseUsContent,
-} from "@/services/content.service";
+} from "@/services/content/home-sections";
+import { getBlogsInsightsContent } from "@/services/content/blogs";
+import { getPublicPageSeo } from "@/services/content/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPublicPageSeo("home");

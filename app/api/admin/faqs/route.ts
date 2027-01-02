@@ -5,7 +5,8 @@ import {
   withAdminHandler,
 } from "@/lib/api";
 import { faqCreateSchema, faqListQuerySchema } from "@/lib/validations/faqs";
-import { createFaq, listFaqs } from "@/services/admin-faqs.service";
+import { createFaq } from "@/services/admin-faqs/mutations";
+import { listFaqs } from "@/services/admin-faqs/queries";
 
 /**
  * GET /api/admin/faqs

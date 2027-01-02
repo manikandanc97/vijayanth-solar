@@ -5,11 +5,8 @@ import { InnerPageHero } from "@/components/layout/inner-page-hero";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { BlogListingGrid } from "@/components/sections/blogs/blog-listing-grid";
-import {
-  getBlogArticles,
-  getBlogsPageContent,
-  getPublicPageSeo,
-} from "@/services/content.service";
+import { getBlogArticles, getBlogsPageContent } from "@/services/content/blogs";
+import { getPublicPageSeo } from "@/services/content/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPublicPageSeo("blogs");

@@ -12,7 +12,7 @@ import {
   deleteBlog,
   getBlogEditorData,
   updateBlog,
-} from "@/services/admin-blogs.service";
+} from "@/services/admin-blogs/articles";
 
 /**
  * GET /api/admin/blogs/[id]

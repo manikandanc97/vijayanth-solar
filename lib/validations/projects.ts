@@ -5,7 +5,7 @@ import {
   slugSchema,
   uuidSchema,
 } from "@/lib/validations/api";
-import { isSafePageHref } from "@/lib/validations/pages";
+import { isSafePageHref } from "@/lib/validations/pages/shared";
 
 export const PROJECT_STATUSES = ["completed", "ongoing"] as const;
 export const projectStatusSchema = z.enum(PROJECT_STATUSES);

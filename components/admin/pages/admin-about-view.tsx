@@ -22,10 +22,12 @@ import {
   AboutApproachStructuredEditor,
   AboutCoreValuesStructuredEditor,
   AboutPortfolioStructuredEditor,
-  AboutStoryStructuredEditor,
   AboutSustainabilityStructuredEditor,
+} from "@/components/admin/pages/about-editors/about-pillars-editors";
+import {
+  AboutStoryStructuredEditor,
   AboutVisionMissionStructuredEditor,
-} from "@/components/admin/pages/about-section-editors";
+} from "@/components/admin/pages/about-editors/about-narrative-editors";
 import {
   SectionedEditorShell,
   type EditorNavItem,
@@ -33,15 +35,17 @@ import {
 import {
   CommonHeadingFields,
   CtaFieldsSection,
-  PageHeroEditor,
-  PageSeoEditor,
-  SingleImageSection,
   StatusAndVisibilityControls,
   type FieldErrors,
   type PageHeroDraft,
   type PageSeoDraft,
   type SectionDraft,
-} from "@/components/admin/pages/section-editors";
+} from "@/components/admin/pages/section-editors/shared-fields";
+import {
+  PageHeroEditor,
+  PageSeoEditor,
+} from "@/components/admin/pages/section-editors/page-meta-editors";
+import { SingleImageSection } from "@/components/admin/pages/section-editors/home-structured-editors";
 import type {
   PageEditorData,
   PageRow,

@@ -9,11 +9,9 @@ import {
   SolarProcessSection,
   SolarSolutionsSection,
 } from "@/components/sections/businesses/solar-plant-sections";
-import {
-  getProjectsByCategory,
-  getPublicPageSeo,
-  getSolarPlantPageContent,
-} from "@/services/content.service";
+import { getProjectsByCategory } from "@/services/content/businesses-projects";
+import { getPublicPageSeo } from "@/services/content/site";
+import { getSolarPlantPageContent } from "@/services/content/pages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPublicPageSeo("solar-plant");

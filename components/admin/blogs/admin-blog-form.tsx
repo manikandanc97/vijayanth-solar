@@ -1,21 +1,6 @@
 "use client";
 
-import {
-  AlertTriangle,
-  Archive,
-  ArchiveRestore,
-  ArrowLeft,
-  CalendarClock,
-  CheckCircle2,
-  Clock,
-  ExternalLink,
-  FileText,
-  Info,
-  Save,
-  Send,
-  Sparkles,
-  Trash2,
-} from "lucide-react";
+import { AlertTriangle, ArrowLeft, CheckCircle2, Sparkles } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -40,7 +25,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cn } from "@/lib/utils/cn";
 import {
   calculateReadingTimeMinutes,
   countArticleWords,
@@ -49,10 +33,18 @@ import {
 import type {
   BlogCategoryWithCount,
   BlogRow,
-} from "@/services/admin-blogs.service";
+} from "@/services/admin-blogs/shared";
 import type { MediaAssetOption } from "@/services/admin-settings.service";
 import type { BlogContentBlock } from "@/types/content";
-import type { Database } from "@/types/database";
+import { BlogFormSidebar } from "./blog-form-sidebar";
+import {
+  BLOG_INPUT_BASE,
+  buildInitialBlogState,
+  slugifyTitle,
+  toDatetimeLocalValue,
+  type BlogContentStatus,
+  type BlogFormState,
+} from "./blog-form-utils";
 
 const MediaAssetPicker = dynamic(
   () =>
@@ -74,73 +66,12 @@ const BlogContentBlockEditor = dynamic(
   },
 );
 
-type ContentStatus = Database["public"]["Enums"]["content_status"];
-
 export interface AdminBlogFormProps {
   mode: "create" | "edit";
   initialBlog?: BlogRow;
   initialBlocks?: BlogContentBlock[];
   categories: readonly BlogCategoryWithCount[];
   mediaAssets: readonly MediaAssetOption[];
-}
-
-const INPUT_BASE =
-  "w-full rounded-input border border-subtle bg-surface-white px-3.5 py-2.5 text-supporting text-text-primary placeholder:text-text-secondary/60 transition-colors duration-150 focus:border-forest focus:outline-2 focus:outline-offset-0 focus:outline-focus-ring";
-
-function slugifyTitle(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
-function toDatetimeLocalValue(iso: string | null): string {
-  if (!iso) return "";
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${parsed.getFullYear()}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())}T${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`;
-}
-
-interface BlogFormState {
-  title: string;
-  slug: string;
-  category_id: string;
-  excerpt: string;
-  cover_image_id: string | null;
-  hero_image_id: string | null;
-  seo_title: string;
-  seo_description: string;
-  is_featured: boolean;
-  is_placeholder: boolean;
-  status: ContentStatus;
-  published_at: string;
-  content_blocks: BlogContentBlock[];
-}
-
-function buildInitialState(
-  initialBlog: BlogRow | undefined,
-  initialBlocks: BlogContentBlock[] | undefined,
-  categories: readonly BlogCategoryWithCount[],
-): BlogFormState {
-  return {
-    title: initialBlog?.title ?? "",
-    slug: initialBlog?.slug ?? "",
-    category_id: initialBlog?.category_id ?? categories[0]?.id ?? "",
-    excerpt: initialBlog?.excerpt ?? "",
-    cover_image_id: initialBlog?.cover_image_id ?? null,
-    hero_image_id: initialBlog?.hero_image_id ?? null,
-    seo_title: initialBlog?.seo_title ?? "",
-    seo_description: initialBlog?.seo_description ?? "",
-    is_featured: initialBlog?.is_featured ?? false,
-    is_placeholder: initialBlog?.is_placeholder ?? true,
-    status: initialBlog?.status ?? "draft",
-    published_at: toDatetimeLocalValue(initialBlog?.published_at ?? null),
-    content_blocks: initialBlocks ?? [],
-  };
 }
 
 export function AdminBlogForm({
@@ -154,10 +85,12 @@ export function AdminBlogForm({
   const { toast } = useAdminToast();
 
   const [savedSnapshot, setSavedSnapshot] = useState<string>(() =>
-    JSON.stringify(buildInitialState(initialBlog, initialBlocks, categories)),
+    JSON.stringify(
+      buildInitialBlogState(initialBlog, initialBlocks, categories),
+    ),
   );
   const [form, setForm] = useState<BlogFormState>(() =>
-    buildInitialState(initialBlog, initialBlocks, categories),
+    buildInitialBlogState(initialBlog, initialBlocks, categories),
   );
   const [slugTouched, setSlugTouched] = useState(mode === "edit");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -233,7 +166,7 @@ export function AdminBlogForm({
     });
   }
 
-  async function submitArticle(overrideStatus?: ContentStatus) {
+  async function submitArticle(overrideStatus?: BlogContentStatus) {
     setFormError(null);
     setFieldErrors({});
     const targetStatus = overrideStatus ?? form.status;
@@ -498,7 +431,6 @@ export function AdminBlogForm({
 
       <EditModeFieldset isEditing={isEditing}>
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-          {/* Main editor column */}
           <div className="flex min-w-0 flex-col gap-6 xl:col-span-2">
             <FormSection
               title="Article Details"
@@ -518,7 +450,7 @@ export function AdminBlogForm({
                   value={form.title}
                   placeholder="e.g. The Future of Solar Power in India"
                   onChange={(e) => handleTitleChange(e.target.value)}
-                  className={INPUT_BASE}
+                  className={BLOG_INPUT_BASE}
                 />
               </FormField>
 
@@ -541,7 +473,7 @@ export function AdminBlogForm({
                       setSlugTouched(true);
                       updateField("slug", e.target.value.toLowerCase());
                     }}
-                    className={INPUT_BASE}
+                    className={BLOG_INPUT_BASE}
                   />
                 </FormField>
 
@@ -608,7 +540,7 @@ export function AdminBlogForm({
                   value={form.excerpt}
                   placeholder="Write a concise 1–2 sentence overview of this article..."
                   onChange={(e) => updateField("excerpt", e.target.value)}
-                  className={INPUT_BASE}
+                  className={BLOG_INPUT_BASE}
                 />
                 <p className="mt-1 text-right text-xs text-text-secondary tabular-nums">
                   {form.excerpt.length}/600
@@ -707,7 +639,7 @@ export function AdminBlogForm({
                   value={form.seo_title}
                   placeholder={form.title || "Article SEO title"}
                   onChange={(e) => updateField("seo_title", e.target.value)}
-                  className={INPUT_BASE}
+                  className={BLOG_INPUT_BASE}
                 />
                 <p className="mt-1 text-right text-xs text-text-secondary tabular-nums">
                   {form.seo_title.length}/120
@@ -731,7 +663,7 @@ export function AdminBlogForm({
                   onChange={(e) =>
                     updateField("seo_description", e.target.value)
                   }
-                  className={INPUT_BASE}
+                  className={BLOG_INPUT_BASE}
                 />
                 <p className="mt-1 text-right text-xs text-text-secondary tabular-nums">
                   {form.seo_description.length}/320
@@ -740,262 +672,24 @@ export function AdminBlogForm({
             </FormSection>
           </div>
 
-          {/* Sticky sidebar controls */}
-          <aside className="flex flex-col gap-6 xl:sticky xl:top-20 xl:self-start">
-            <FormSection
-              columns={1}
-              title="Publication Controls"
-              description="Review content carefully before switching status to Published."
-              actions={<StatusBadge status={form.status} />}
-              className="shadow-card"
-            >
-              <div className="flex flex-col gap-4">
-                <FormField
-                  id="blog-status"
-                  label="Publication Status"
-                  error={fieldErrors.status}
-                >
-                  <Select
-                    value={form.status}
-                    onValueChange={(value) =>
-                      updateField("status", value as ContentStatus)
-                    }
-                  >
-                    <SelectTrigger
-                      id="blog-status"
-                      className="h-11 w-full bg-surface-white text-supporting"
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="draft">
-                          Draft (Internal Only)
-                        </SelectItem>
-                        <SelectItem value="published">
-                          Published (Live)
-                        </SelectItem>
-                        <SelectItem value="archived">
-                          Archived (Hidden)
-                        </SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </FormField>
-
-                <FormField
-                  id="blog-published-at"
-                  label="Publication Date"
-                  hint="Leave blank to auto-set when first published."
-                  error={fieldErrors.published_at}
-                >
-                  <div className="relative">
-                    <input
-                      id="blog-published-at"
-                      type="datetime-local"
-                      value={form.published_at}
-                      onChange={(e) =>
-                        updateField("published_at", e.target.value)
-                      }
-                      className={cn(INPUT_BASE, "h-11 tabular-nums")}
-                    />
-                  </div>
-                </FormField>
-              </div>
-
-              {/* Editorial toggles */}
-              <div className="flex flex-col gap-2.5">
-                <label
-                  className={cn(
-                    "flex cursor-pointer items-start gap-3 rounded-card border p-3.5 transition-colors duration-150",
-                    form.is_featured
-                      ? "border-forest/40 bg-success-surface/40"
-                      : "border-subtle bg-cream/40 hover:border-forest/30 hover:bg-cream/70",
-                  )}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-button transition-colors duration-150",
-                      form.is_featured
-                        ? "bg-forest text-cream"
-                        : "bg-muted text-forest",
-                    )}
-                  >
-                    <Sparkles className="h-4 w-4" />
-                  </span>
-                  <span className="min-w-0 flex-1 space-y-0.5">
-                    <span className="block text-supporting font-semibold text-forest">
-                      Featured article
-                    </span>
-                    <span className="block text-xs leading-relaxed text-text-secondary">
-                      Highlights this article in the homepage Blogs &amp;
-                      Insights feature slot.
-                    </span>
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={form.is_featured}
-                    onChange={(e) =>
-                      updateField("is_featured", e.target.checked)
-                    }
-                    className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-forest"
-                  />
-                </label>
-              </div>
-
-              {/* Auto-calculated reading metrics */}
-              <div className="space-y-2.5">
-                <div className="grid grid-cols-2 divide-x divide-subtle rounded-input border border-subtle bg-cream/50">
-                  <div className="flex items-center gap-2.5 px-3.5 py-3">
-                    <FileText
-                      aria-hidden="true"
-                      className="h-4 w-4 shrink-0 text-text-secondary"
-                    />
-                    <div className="min-w-0">
-                      <p className="text-xs text-text-secondary">Words</p>
-                      <p className="text-supporting font-semibold text-forest tabular-nums">
-                        {wordCount}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2.5 px-3.5 py-3">
-                    <Clock
-                      aria-hidden="true"
-                      className="h-4 w-4 shrink-0 text-text-secondary"
-                    />
-                    <div className="min-w-0">
-                      <p className="text-xs text-text-secondary">Read time</p>
-                      <p className="text-supporting font-semibold text-forest tabular-nums">
-                        {formatReadingTime(readingTimeMinutes)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2 px-1 text-xs leading-relaxed text-text-secondary">
-                  <Info
-                    aria-hidden="true"
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest/70"
-                  />
-                  <p>
-                    Listings sort automatically by publication/update date and
-                    featured state (no{" "}
-                    <span className="font-medium text-forest">
-                      display_order
-                    </span>{" "}
-                    column on{" "}
-                    <span className="font-medium text-forest">blogs</span>
-                    ).
-                  </p>
-                </div>
-              </div>
-
-              {/* Action buttons */}
-              <div className="flex flex-col gap-2.5 border-t border-subtle pt-4">
-                <Button
-                  type="submit"
-                  variant="outline"
-                  size="default"
-                  loading={isSaving}
-                  disabled={noCategoriesAvailable}
-                  leadingIcon={<Save className="h-4 w-4" />}
-                  className="w-full"
-                >
-                  {mode === "create" ? "Save as Draft" : "Save Changes"}
-                </Button>
-
-                {form.status !== "published" ? (
-                  <div className="flex flex-col gap-1.5">
-                    <Button
-                      type="button"
-                      variant="coral"
-                      size="default"
-                      disabled={
-                        isSaving ||
-                        noCategoriesAvailable ||
-                        form.content_blocks.length === 0
-                      }
-                      leadingIcon={<Send className="h-4 w-4" />}
-                      onClick={() => setConfirmPublishOpen(true)}
-                      className="w-full"
-                    >
-                      Publish Article
-                    </Button>
-                    {!isSaving && form.content_blocks.length === 0 ? (
-                      <p className="flex items-center justify-center gap-1.5 text-center text-xs text-text-secondary">
-                        <CalendarClock
-                          aria-hidden="true"
-                          className="h-3.5 w-3.5 shrink-0"
-                        />
-                        <span>Add at least one content block to publish</span>
-                      </p>
-                    ) : null}
-                  </div>
-                ) : null}
-
-                {mode === "edit" && initialBlog ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={isSaving}
-                    leadingIcon={
-                      form.status === "archived" ? (
-                        <ArchiveRestore className="h-4 w-4" />
-                      ) : (
-                        <Archive className="h-4 w-4" />
-                      )
-                    }
-                    onClick={() => {
-                      void submitArticle(
-                        form.status === "archived" ? "draft" : "archived",
-                      );
-                    }}
-                    className="w-full"
-                  >
-                    {form.status === "archived"
-                      ? "Restore to Draft"
-                      : "Archive Article"}
-                  </Button>
-                ) : null}
-
-                {mode === "edit" && initialBlog?.slug ? (
-                  <Button asChild variant="link" size="sm" className="w-full">
-                    <Link href={`/blogs/${initialBlog.slug}`} target="_blank">
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                      <span>View Public Route</span>
-                    </Link>
-                  </Button>
-                ) : null}
-              </div>
-            </FormSection>
-
-            {mode === "edit" && initialBlog ? (
-              <FormSection
-                columns={1}
-                title="Danger Zone"
-                description="Prefer archiving over permanent deletion to preserve editorial history."
-                className="border-error/25"
-              >
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={isDeleting || isSaving}
-                  leadingIcon={<Trash2 className="h-4 w-4" />}
-                  onClick={() => setConfirmDeleteOpen(true)}
-                  className="w-full border-error text-error hover:bg-error-surface"
-                >
-                  Delete Article Permanently
-                </Button>
-              </FormSection>
-            ) : null}
-          </aside>
+          <BlogFormSidebar
+            mode={mode}
+            initialBlog={initialBlog}
+            form={form}
+            fieldErrors={fieldErrors}
+            wordCount={wordCount}
+            readingTimeMinutes={readingTimeMinutes}
+            noCategoriesAvailable={noCategoriesAvailable}
+            isSaving={isSaving}
+            isDeleting={isDeleting}
+            updateField={updateField}
+            onOpenPublishConfirm={() => setConfirmPublishOpen(true)}
+            onOpenDeleteConfirm={() => setConfirmDeleteOpen(true)}
+            onSubmitStatus={(status) => void submitArticle(status)}
+          />
         </div>
       </EditModeFieldset>
 
-      {/* Confirm Publish */}
       <ConfirmDialog
         open={confirmPublishOpen}
         onOpenChange={setConfirmPublishOpen}
@@ -1008,7 +702,6 @@ export function AdminBlogForm({
         }}
       />
 
-      {/* Confirm Delete */}
       <ConfirmDialog
         open={confirmDeleteOpen}
         onOpenChange={setConfirmDeleteOpen}

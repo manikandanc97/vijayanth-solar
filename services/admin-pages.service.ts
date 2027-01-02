@@ -10,11 +10,13 @@ import {
 import { pickDefinedFields } from "@/lib/validations/api";
 import {
   PAGE_ALLOWED_FIELDS,
+  type PageUpdateInput,
+} from "@/lib/validations/pages/shared";
+import {
   PAGE_SECTION_ALLOWED_FIELDS,
   validateSectionContent,
   type PageSectionUpdateInput,
-  type PageUpdateInput,
-} from "@/lib/validations/pages";
+} from "@/lib/validations/pages/section-update";
 import {
   assertApprovedMediaIds,
   MEDIA_ASSET_SELECT,

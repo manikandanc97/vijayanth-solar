@@ -9,10 +9,8 @@ import {
   PowerOverviewSection,
   PowerWhoWeServeSection,
 } from "@/components/sections/businesses/power-sales-sections";
-import {
-  getPowerSalesPageContent,
-  getPublicPageSeo,
-} from "@/services/content.service";
+import { getPowerSalesPageContent } from "@/services/content/pages";
+import { getPublicPageSeo } from "@/services/content/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPublicPageSeo("power-sales");

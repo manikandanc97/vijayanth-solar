@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { contentStatusSchema, uuidSchema } from "@/lib/validations/api";
-import { isSafePageHref } from "@/lib/validations/pages";
+import { isSafePageHref } from "@/lib/validations/pages/shared";
 
 /**
  * Fixed business routes/slugs enforced by architecture.

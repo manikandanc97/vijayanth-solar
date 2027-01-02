@@ -17,7 +17,7 @@ import {
   getPublicNavigation,
   getPublicSiteSettings,
   getSocialLinks,
-} from "@/services/content.service";
+} from "@/services/content/site";
 import type { SocialLink } from "@/types/content";
 
 /**

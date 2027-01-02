@@ -4,10 +4,8 @@ import {
   parseRouteParams,
   withAdminHandler,
 } from "@/lib/api";
-import {
-  pageSectionRouteParamsSchema,
-  pageSectionUpdateSchema,
-} from "@/lib/validations/pages";
+import { pageSectionRouteParamsSchema } from "@/lib/validations/pages/shared";
+import { pageSectionUpdateSchema } from "@/lib/validations/pages/section-update";
 import { updatePageSection } from "@/services/admin-pages.service";
 
 /**

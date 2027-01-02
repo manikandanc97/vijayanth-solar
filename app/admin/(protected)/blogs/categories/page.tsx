@@ -4,7 +4,7 @@ import { AdminPageHeader, ErrorState, TableSkeleton } from "@/components/admin";
 import { AdminBlogCategoriesView } from "@/components/admin/blogs/admin-blog-categories-view";
 import { requireAdminPage } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
-import { listBlogCategoriesWithCounts } from "@/services/admin-blogs.service";
+import { listBlogCategoriesWithCounts } from "@/services/admin-blogs/categories";
 
 export const metadata: Metadata = {
   title: "Blog Categories",

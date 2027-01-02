@@ -9,7 +9,7 @@ import {
 import { AdminProjectsListView } from "@/components/admin/projects/admin-projects-list-view";
 import { requireAdminPage } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
-import { listProjects } from "@/services/admin-projects.service";
+import { listProjects } from "@/services/admin-projects/queries";
 
 export const metadata: Metadata = {
   title: "Projects",

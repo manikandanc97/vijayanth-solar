@@ -9,7 +9,7 @@ import {
   EditModeFieldset,
   StatusBadge,
 } from "@/components/admin";
-import { sectionNavDotClass } from "@/components/admin/pages/section-editors";
+import { sectionNavDotClass } from "@/components/admin/pages/section-editors/shared-fields";
 import { cn } from "@/lib/utils/cn";
 import type { PageRow } from "@/services/admin-pages.service";
 

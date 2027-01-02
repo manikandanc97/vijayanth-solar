@@ -1,7 +1,7 @@
 import { AdminMediaView } from "@/components/admin/media/admin-media-view";
 import { requireAdminPage } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
-import { listAdminMediaAssets } from "@/services/admin-media.service";
+import { listAdminMediaAssets } from "@/services/admin-media/queries";
 
 export default async function AdminMediaPage() {
   await requireAdminPage();

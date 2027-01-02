@@ -7,7 +7,7 @@ import {
 import {
   pageRouteParamsSchema,
   pageUpdateSchema,
-} from "@/lib/validations/pages";
+} from "@/lib/validations/pages/shared";
 import { getPageById, updatePage } from "@/services/admin-pages.service";
 
 /**

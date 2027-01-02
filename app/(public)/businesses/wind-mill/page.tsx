@@ -9,11 +9,9 @@ import {
   WindInfrastructureSection,
   WindOverviewSection,
 } from "@/components/sections/businesses/wind-mill-sections";
-import {
-  getProjectsByCategory,
-  getPublicPageSeo,
-  getWindMillPageContent,
-} from "@/services/content.service";
+import { getProjectsByCategory } from "@/services/content/businesses-projects";
+import { getPublicPageSeo } from "@/services/content/site";
+import { getWindMillPageContent } from "@/services/content/pages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPublicPageSeo("wind-mill");

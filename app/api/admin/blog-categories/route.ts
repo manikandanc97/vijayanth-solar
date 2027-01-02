@@ -3,7 +3,7 @@ import { blogCategoryCreateSchema } from "@/lib/validations/blogs";
 import {
   createBlogCategory,
   listBlogCategoriesWithCounts,
-} from "@/services/admin-blogs.service";
+} from "@/services/admin-blogs/categories";
 
 /**
  * GET /api/admin/blog-categories

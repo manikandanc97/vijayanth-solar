@@ -1,6 +1,6 @@
 import { apiSuccess, parseJsonBody, withAdminHandler } from "@/lib/api";
 import { faqReorderSchema } from "@/lib/validations/faqs";
-import { reorderFaqs } from "@/services/admin-faqs.service";
+import { reorderFaqs } from "@/services/admin-faqs/mutations";
 
 /**
  * PUT /api/admin/faqs/reorder

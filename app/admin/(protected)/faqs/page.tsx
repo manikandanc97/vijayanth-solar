@@ -9,7 +9,7 @@ import {
 import { AdminFaqsView } from "@/components/admin/faqs/admin-faqs-view";
 import { requireAdminPage } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
-import { listFaqs } from "@/services/admin-faqs.service";
+import { listFaqs } from "@/services/admin-faqs/queries";
 
 export const metadata: Metadata = {
   title: "FAQs",

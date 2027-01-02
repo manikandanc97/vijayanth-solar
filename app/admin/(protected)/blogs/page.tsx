@@ -9,7 +9,7 @@ import {
 import { AdminBlogsListView } from "@/components/admin/blogs/admin-blogs-list-view";
 import { requireAdminPage } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
-import { listBlogs } from "@/services/admin-blogs.service";
+import { listBlogs } from "@/services/admin-blogs/articles";
 
 export const metadata: Metadata = {
   title: "Blogs & Insights",

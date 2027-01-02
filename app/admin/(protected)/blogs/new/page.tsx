@@ -8,7 +8,7 @@ import {
 import { AdminBlogForm } from "@/components/admin/blogs/admin-blog-form";
 import { requireAdminPage } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
-import { getBlogNewFormData } from "@/services/admin-blogs.service";
+import { getBlogNewFormData } from "@/services/admin-blogs/articles";
 
 export const metadata: Metadata = {
   title: "Create Article",

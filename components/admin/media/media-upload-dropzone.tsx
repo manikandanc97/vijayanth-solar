@@ -10,7 +10,7 @@ import {
 import { useCallback, useRef, useState, type DragEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
-import type { MediaAssetWithUsage } from "@/services/admin-media.service";
+import type { MediaAssetWithUsage } from "@/services/admin-media/usage";
 
 export interface UploadQueueItem {
   id: string;

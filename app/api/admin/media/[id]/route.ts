@@ -8,9 +8,9 @@ import { uuidSchema } from "@/lib/validations/api";
 import { mediaUpdateSchema } from "@/lib/validations/media";
 import {
   deleteMediaAsset,
-  getAdminMediaAssetById,
   updateMediaAsset,
-} from "@/services/admin-media.service";
+} from "@/services/admin-media/mutations";
+import { getAdminMediaAssetById } from "@/services/admin-media/queries";
 import { z } from "zod";
 
 const idParamSchema = z.object({ id: uuidSchema });

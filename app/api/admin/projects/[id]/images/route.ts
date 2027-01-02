@@ -11,9 +11,9 @@ import {
 } from "@/lib/validations/projects";
 import {
   addProjectImage,
-  listProjectImages,
   reorderProjectImages,
-} from "@/services/admin-projects.service";
+} from "@/services/admin-projects/mutations";
+import { listProjectImages } from "@/services/admin-projects/queries";
 
 /**
  * GET /api/admin/projects/[id]/images

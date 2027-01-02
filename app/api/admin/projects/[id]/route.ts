@@ -10,9 +10,9 @@ import {
 } from "@/lib/validations/projects";
 import {
   deleteProject,
-  getProjectEditorData,
   updateProject,
-} from "@/services/admin-projects.service";
+} from "@/services/admin-projects/mutations";
+import { getProjectEditorData } from "@/services/admin-projects/queries";
 
 /**
  * GET /api/admin/projects/[id]

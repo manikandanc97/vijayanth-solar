@@ -11,7 +11,7 @@ import {
   getFirstError,
   type FieldErrors,
   type SectionDraft,
-} from "@/components/admin/pages/section-editors";
+} from "@/components/admin/pages/section-editors/shared-fields";
 import { Button } from "@/components/ui/button";
 import {
   getCategoryOptionPreview,

@@ -7,10 +7,8 @@ import { EnergyPortfolioSection } from "@/components/sections/about/energy-portf
 import { OurApproachSection } from "@/components/sections/about/our-approach-section";
 import { SustainabilitySection } from "@/components/sections/about/sustainability-section";
 import { VisionMissionSection } from "@/components/sections/about/vision-mission-section";
-import {
-  getAboutPageContent,
-  getPublicPageSeo,
-} from "@/services/content.service";
+import { getAboutPageContent } from "@/services/content/pages";
+import { getPublicPageSeo } from "@/services/content/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPublicPageSeo("about");

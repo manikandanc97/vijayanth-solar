@@ -1,6 +1,5 @@
 "use client";
 
-import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   Check,
   Copy,
@@ -10,10 +9,7 @@ import {
   LayoutGrid,
   Link2,
   List,
-  Save,
-  Trash2,
   UploadCloud,
-  X,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -27,14 +23,12 @@ import { AdminStatCard } from "@/components/admin/admin-stat-card";
 import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/admin/empty-state";
 import { ErrorState } from "@/components/admin/error-state";
-import { FormField } from "@/components/admin/form-field";
 import { LoadingSkeleton } from "@/components/admin/loading-skeleton";
 import { Pagination } from "@/components/admin/pagination";
 import { SearchInput } from "@/components/admin/search-input";
 import { TableToolbar } from "@/components/admin/table-toolbar";
 import { useAdminToast } from "@/components/admin/toast";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -42,13 +36,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils/cn";
 import { formatBytes } from "@/lib/utils/format";
 import type {
   MediaAssetWithUsage,
   MediaListResult,
-} from "@/services/admin-media.service";
+} from "@/services/admin-media/usage";
+import { MediaAssetDetailDialog } from "./media-asset-detail-dialog";
+import { MediaGrid } from "./media-grid";
 
 const MediaUploadDropzone = dynamic(
   () =>
@@ -72,7 +66,6 @@ export function AdminMediaView({ initialData }: AdminMediaViewProps) {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [showUploadPanel, setShowUploadPanel] = useState(false);
 
-  // Filters
   const [search, setSearch] = useState("");
   const [mimeType, setMimeType] = useState("all");
   const [usage, setUsage] = useState("all");
@@ -82,7 +75,6 @@ export function AdminMediaView({ initialData }: AdminMediaViewProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Selected asset modal
   const [selectedAsset, setSelectedAsset] =
     useState<MediaAssetWithUsage | null>(null);
   const [editFileName, setEditFileName] = useState("");
@@ -92,7 +84,6 @@ export function AdminMediaView({ initialData }: AdminMediaViewProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // Delete confirmation
   const [deleteTarget, setDeleteTarget] = useState<MediaAssetWithUsage | null>(
     null,
   );
@@ -401,7 +392,6 @@ export function AdminMediaView({ initialData }: AdminMediaViewProps) {
         }
       />
 
-      {/* Summary KPI cards */}
       <section aria-label="Media summary">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <AdminStatCard
@@ -431,7 +421,6 @@ export function AdminMediaView({ initialData }: AdminMediaViewProps) {
         </div>
       </section>
 
-      {/* Collapsible Upload Dropzone */}
       {showUploadPanel ? (
         <section
           aria-label="Upload new images"
@@ -459,7 +448,6 @@ export function AdminMediaView({ initialData }: AdminMediaViewProps) {
         </section>
       ) : null}
 
-      {/* Toolbar */}
       <TableToolbar
         search={
           <SearchInput
@@ -582,7 +570,6 @@ export function AdminMediaView({ initialData }: AdminMediaViewProps) {
         />
       ) : null}
 
-      {/* Content */}
       {data.items.length === 0 && !isLoading ? (
         <EmptyState
           icon={<ImageIcon className="h-6 w-6" />}
@@ -601,99 +588,14 @@ export function AdminMediaView({ initialData }: AdminMediaViewProps) {
           }
         />
       ) : viewMode === "grid" ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {data.items.map((asset) => (
-            <div
-              key={asset.id}
-              className="group flex flex-col overflow-hidden rounded-card border border-subtle bg-surface-white transition-colors duration-150 hover:border-forest/45"
-            >
-              <button
-                type="button"
-                onClick={() => openAsset(asset)}
-                className="relative aspect-video w-full overflow-hidden border-b border-subtle bg-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-              >
-                {asset.public_url ? (
-                  <Image
-                    src={asset.public_url}
-                    alt={asset.alt_text || asset.file_name}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 280px"
-                    className={cn(
-                      asset.storage_path.startsWith("logos/")
-                        ? "object-contain p-3"
-                        : "object-cover",
-                    )}
-                  />
-                ) : null}
-                {asset.usageCount > 0 ? (
-                  <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-forest/90 px-2 py-0.5 text-xs font-medium text-cream">
-                    <Link2 className="h-3 w-3" aria-hidden="true" />
-                    {asset.usageCount}
-                  </span>
-                ) : null}
-                {asset.is_illustrative ? (
-                  <span className="absolute top-2 right-2 rounded-full bg-warning-surface px-2 py-0.5 text-xs font-medium text-warning">
-                    Illustrative
-                  </span>
-                ) : null}
-              </button>
-
-              <div className="flex flex-1 flex-col gap-2 p-3">
-                <div className="min-w-0">
-                  <p className="truncate text-supporting font-semibold text-forest">
-                    {asset.file_name}
-                  </p>
-                  <p className="truncate text-xs text-text-secondary">
-                    {asset.alt_text || "No alt text added"}
-                  </p>
-                </div>
-
-                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-subtle pt-2 text-xs text-text-secondary tabular-nums">
-                  <span>
-                    {formatMimeLabel(asset.mime_type)} ·{" "}
-                    {formatBytes(asset.byte_size)}
-                  </span>
-                  {asset.width && asset.height ? (
-                    <span>
-                      {asset.width}×{asset.height}
-                    </span>
-                  ) : null}
-                </div>
-
-                <div className="flex items-center gap-2 pt-1">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="flex-1"
-                    leadingIcon={<ImageIcon className="h-3.5 w-3.5" />}
-                    onClick={() => openAsset(asset)}
-                  >
-                    Manage
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    aria-label={`Copy URL for ${asset.file_name}`}
-                    leadingIcon={
-                      copiedId === asset.id ? (
-                        <Check className="h-3.5 w-3.5 text-success" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )
-                    }
-                    onClick={() => {
-                      void handleCopyUrl(asset);
-                    }}
-                  >
-                    Copy
-                  </Button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+        <MediaGrid
+          items={data.items}
+          copiedId={copiedId}
+          onOpenAsset={openAsset}
+          onCopyUrl={(asset) => {
+            void handleCopyUrl(asset);
+          }}
+        />
       ) : (
         <AdminDataTable
           caption="Media library assets"
@@ -717,251 +619,45 @@ export function AdminMediaView({ initialData }: AdminMediaViewProps) {
         />
       ) : null}
 
-      {/* Asset Detail / Edit / Replace Dialog */}
-      <DialogPrimitive.Root
-        open={Boolean(selectedAsset)}
-        onOpenChange={(open) => {
-          if (!open) setSelectedAsset(null);
+      <MediaAssetDetailDialog
+        selectedAsset={selectedAsset}
+        onClose={() => setSelectedAsset(null)}
+        editFileName={editFileName}
+        setEditFileName={setEditFileName}
+        editAltText={editAltText}
+        setEditAltText={setEditAltText}
+        editCaption={editCaption}
+        setEditCaption={setEditCaption}
+        editIllustrative={editIllustrative}
+        setEditIllustrative={setEditIllustrative}
+        isSaving={isSaving}
+        copiedId={copiedId}
+        onCopyUrl={(asset) => {
+          void handleCopyUrl(asset);
         }}
-      >
-        <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-dark/60 backdrop-blur-xs" />
-          <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 flex max-h-mobile-menu w-full max-w-4xl -translate-x-1/2 -translate-y-1/2 flex-col rounded-card border border-subtle bg-surface-white shadow-floating focus:outline-none">
-            {selectedAsset ? (
-              <>
-                <div className="flex items-start justify-between gap-4 border-b border-subtle px-5 py-4 sm:px-6">
-                  <div className="min-w-0 space-y-1">
-                    <DialogPrimitive.Title className="truncate text-feature-title font-display text-forest">
-                      {selectedAsset.file_name}
-                    </DialogPrimitive.Title>
-                    <DialogPrimitive.Description className="text-xs text-text-secondary">
-                      {formatMimeLabel(selectedAsset.mime_type)} ·{" "}
-                      {formatBytes(selectedAsset.byte_size)}
-                      {selectedAsset.width && selectedAsset.height
-                        ? ` · ${selectedAsset.width} × ${selectedAsset.height}px`
-                        : ""}
-                    </DialogPrimitive.Description>
-                  </div>
-                  <DialogPrimitive.Close
-                    aria-label="Close asset details"
-                    className="inline-flex min-h-touch min-w-touch shrink-0 items-center justify-center rounded-button text-text-secondary transition-colors duration-150 hover:bg-cream hover:text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                  >
-                    <X className="h-5 w-5" aria-hidden="true" />
-                  </DialogPrimitive.Close>
-                </div>
+        onSaveMetadata={() => {
+          void handleSaveMetadata();
+        }}
+        onRequestDelete={(asset) => setDeleteTarget(asset)}
+        onReplaced={(updated) => {
+          setSelectedAsset(updated);
+          toast({
+            title: "Image replaced",
+            description:
+              "Content references were preserved with the new image URL.",
+            variant: "success",
+          });
+          void fetchMedia();
+        }}
+        onDuplicate={(_dupId, message) => {
+          toast({
+            title: "Duplicate image",
+            description: message,
+            variant: "info",
+          });
+        }}
+      />
 
-                <div className="flex-1 overflow-y-auto p-5 sm:p-6">
-                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                    {/* Left: Preview + Replace + URL */}
-                    <div className="flex flex-col gap-4 lg:col-span-5">
-                      <div className="relative aspect-video w-full overflow-hidden rounded-card border border-subtle bg-cream">
-                        {selectedAsset.public_url ? (
-                          <Image
-                            src={selectedAsset.public_url}
-                            alt={
-                              selectedAsset.alt_text || selectedAsset.file_name
-                            }
-                            fill
-                            sizes="(max-width: 1024px) 100vw, 380px"
-                            className={cn(
-                              selectedAsset.storage_path.startsWith("logos/")
-                                ? "object-contain p-4"
-                                : "object-cover",
-                            )}
-                          />
-                        ) : null}
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          leadingIcon={
-                            copiedId === selectedAsset.id ? (
-                              <Check className="h-4 w-4 text-success" />
-                            ) : (
-                              <Copy className="h-4 w-4" />
-                            )
-                          }
-                          onClick={() => {
-                            void handleCopyUrl(selectedAsset);
-                          }}
-                        >
-                          {copiedId === selectedAsset.id
-                            ? "Copied URL"
-                            : "Copy Public URL"}
-                        </Button>
-
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={selectedAsset.usageCount > 0}
-                          leadingIcon={<Trash2 className="h-4 w-4" />}
-                          onClick={() => setDeleteTarget(selectedAsset)}
-                          className={cn(
-                            selectedAsset.usageCount === 0 &&
-                              "border-error/40 text-error hover:bg-error-surface hover:text-error",
-                          )}
-                        >
-                          Delete
-                        </Button>
-                      </div>
-
-                      {/* Replace image upload */}
-                      <div className="space-y-2 rounded-card border border-subtle bg-cream/40 p-3">
-                        <p className="text-xs font-semibold text-forest">
-                          Replace Image File
-                        </p>
-                        <p className="text-xs text-text-secondary">
-                          Replaces the underlying file at a new unique path
-                          while preserving all {selectedAsset.usageCount}{" "}
-                          content reference(s).
-                        </p>
-                        <MediaUploadDropzone
-                          compact
-                          multiple={false}
-                          endpoint={`/api/admin/media/${selectedAsset.id}/replace`}
-                          onUploaded={(updated) => {
-                            setSelectedAsset(updated);
-                            toast({
-                              title: "Image replaced",
-                              description:
-                                "Content references were preserved with the new image URL.",
-                              variant: "success",
-                            });
-                            void fetchMedia();
-                          }}
-                          onDuplicate={(_dupId, message) => {
-                            toast({
-                              title: "Duplicate image",
-                              description: message,
-                              variant: "info",
-                            });
-                          }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Right: Metadata editor & Usage References */}
-                    <div className="flex flex-col gap-5 lg:col-span-7">
-                      <div className="flex flex-col gap-4 rounded-card border border-subtle bg-cream/30 p-4">
-                        <h3 className="text-supporting font-semibold text-forest">
-                          Image Metadata
-                        </h3>
-
-                        <FormField id="media-edit-filename" label="File Name">
-                          <Input
-                            id="media-edit-filename"
-                            value={editFileName}
-                            onChange={(e) => setEditFileName(e.target.value)}
-                            className="bg-surface-white"
-                          />
-                        </FormField>
-
-                        <FormField
-                          id="media-edit-alt"
-                          label="Alt Text"
-                          hint="Describe the image clearly for accessibility and SEO."
-                        >
-                          <Textarea
-                            id="media-edit-alt"
-                            rows={2}
-                            value={editAltText}
-                            onChange={(e) => setEditAltText(e.target.value)}
-                            className="bg-surface-white"
-                          />
-                        </FormField>
-
-                        <FormField id="media-edit-caption" label="Caption">
-                          <Input
-                            id="media-edit-caption"
-                            value={editCaption}
-                            onChange={(e) => setEditCaption(e.target.value)}
-                            placeholder="Optional caption"
-                            className="bg-surface-white"
-                          />
-                        </FormField>
-
-                        <label className="inline-flex cursor-pointer items-center gap-2 text-supporting text-forest">
-                          <input
-                            type="checkbox"
-                            checked={editIllustrative}
-                            onChange={(e) =>
-                              setEditIllustrative(e.target.checked)
-                            }
-                            className="h-4 w-4 rounded border-subtle accent-forest"
-                          />
-                          <span>Mark as illustrative / stock photography</span>
-                        </label>
-
-                        <div className="flex justify-end">
-                          <Button
-                            type="button"
-                            variant="coral"
-                            size="sm"
-                            loading={isSaving}
-                            leadingIcon={<Save className="h-4 w-4" />}
-                            onClick={() => {
-                              void handleSaveMetadata();
-                            }}
-                          >
-                            {isSaving ? "Saving..." : "Save Metadata"}
-                          </Button>
-                        </div>
-                      </div>
-
-                      {/* Usage References */}
-                      <div className="flex flex-col gap-3 rounded-card border border-subtle bg-surface-white p-4">
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="text-supporting font-semibold text-forest">
-                            Usage References ({selectedAsset.usageCount})
-                          </h3>
-                          {selectedAsset.usageCount > 0 ? (
-                            <span className="rounded-full bg-warning-surface px-2.5 py-0.5 text-xs font-medium text-warning">
-                              Delete Protected
-                            </span>
-                          ) : (
-                            <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-text-secondary">
-                              Unused
-                            </span>
-                          )}
-                        </div>
-
-                        {selectedAsset.usages.length === 0 ? (
-                          <p className="text-xs text-text-secondary">
-                            This image is not currently referenced by any page,
-                            section, business, project, blog, or site setting.
-                          </p>
-                        ) : (
-                          <ul className="flex max-h-48 flex-col gap-1.5 overflow-y-auto">
-                            {selectedAsset.usages.map((ref) => (
-                              <li
-                                key={`${ref.entity}-${ref.recordId}-${ref.field}`}
-                                className="flex items-center justify-between gap-2 rounded-input border border-subtle bg-cream/40 px-3 py-2 text-xs"
-                              >
-                                <span className="min-w-0 truncate font-medium text-forest">
-                                  {ref.label}
-                                </span>
-                                <span className="shrink-0 rounded-full bg-surface-white px-2 py-0.5 text-xs text-text-secondary">
-                                  {ref.source === "jsonb" ? "JSONB" : "Field"}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </>
-            ) : null}
-          </DialogPrimitive.Content>
-        </DialogPrimitive.Portal>
-      </DialogPrimitive.Root>
-
-      {/* Safe Delete Confirmation */}
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         onOpenChange={(open) => {
