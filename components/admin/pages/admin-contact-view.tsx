@@ -11,6 +11,12 @@ import {
 import { useMemo, useState } from "react";
 import { StatusBadge, useAdminToast } from "@/components/admin";
 import {
+  buildHeroDraft,
+  buildSectionDraft,
+  buildSeoDraft,
+  emptyToNull,
+} from "@/components/admin/pages/page-editor-utils";
+import {
   ContactEnquiryFocusStructuredEditor,
   ContactLocationStructuredEditor,
   ContactPageOverviewStructuredEditor,
@@ -21,7 +27,6 @@ import {
   type EditorNavItem,
 } from "@/components/admin/pages/editor-shell";
 import {
-  asRecord,
   CommonHeadingFields,
   CtaFieldsSection,
   PageHeroEditor,
@@ -29,7 +34,6 @@ import {
   RelatedFaqsCard,
   StatusAndVisibilityControls,
   type FieldErrors,
-  type PageHeroBreadcrumb,
   type PageHeroDraft,
   type PageSeoDraft,
   type SectionDraft,
@@ -66,66 +70,6 @@ const CONTACT_SECTION_META: Record<
     icon: HelpCircle,
   },
 };
-
-function parseBreadcrumbs(value: unknown): PageHeroBreadcrumb[] {
-  if (!Array.isArray(value)) return [];
-  return value
-    .filter((item): item is Record<string, unknown> =>
-      Boolean(item && typeof item === "object" && !Array.isArray(item)),
-    )
-    .map((item) => {
-      const label = typeof item.label === "string" ? item.label : "";
-      const href = typeof item.href === "string" ? item.href : undefined;
-      return href ? { label, href } : { label };
-    });
-}
-
-function buildSectionDraft(section: PageSectionRow): SectionDraft {
-  return {
-    eyebrow: section.eyebrow ?? "",
-    heading: section.heading ?? "",
-    heading_accent: section.heading_accent ?? "",
-    description: section.description ?? "",
-    cta_label: section.cta_label ?? "",
-    cta_href: section.cta_href ?? "",
-    secondary_cta_label: section.secondary_cta_label ?? "",
-    secondary_cta_href: section.secondary_cta_href ?? "",
-    image_id: section.image_id,
-    is_visible: section.is_visible,
-    status: section.status,
-    is_placeholder: section.is_placeholder,
-    content: structuredClone(asRecord(section.content)),
-  };
-}
-
-function buildHeroDraft(page: PageRow): PageHeroDraft {
-  return {
-    hero_eyebrow: page.hero_eyebrow ?? "",
-    hero_heading: page.hero_heading ?? "",
-    hero_heading_accent: page.hero_heading_accent ?? "",
-    hero_description: page.hero_description ?? "",
-    hero_image_id: page.hero_image_id,
-    breadcrumbs: structuredClone(parseBreadcrumbs(page.breadcrumbs)),
-  };
-}
-
-function buildSeoDraft(page: PageRow): PageSeoDraft {
-  return {
-    title: page.title,
-    seo_title: page.seo_title ?? "",
-    seo_description: page.seo_description ?? "",
-    canonical_path: page.canonical_path ?? "",
-    og_image_id: page.og_image_id,
-    no_index: page.no_index,
-    status: page.status,
-    is_placeholder: page.is_placeholder,
-  };
-}
-
-function emptyToNull(value: string): string | null {
-  const trimmed = value.trim();
-  return trimmed === "" ? null : trimmed;
-}
 
 export function AdminContactView({
   initialData,

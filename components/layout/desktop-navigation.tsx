@@ -6,15 +6,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { NavigationIcon } from "@/components/layout/navigation-icon";
 import { cn } from "@/lib/utils/cn";
+import { isRouteActive } from "@/lib/utils/navigation";
 import type { NavigationItem } from "@/types/content";
 
 interface DesktopNavigationProps {
   items: NavigationItem[];
-}
-
-function isRouteActive(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 export function DesktopNavigation({ items }: DesktopNavigationProps) {

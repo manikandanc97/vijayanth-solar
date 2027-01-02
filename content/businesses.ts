@@ -113,7 +113,7 @@ export const solarPlantPageContent: SolarPlantPageContent = {
           "Focus on dependable generation",
         ],
         image: {
-          src: "/images/why-choose-us-engineers.jpg",
+          src: "/images/about-engineers-inspecting.jpg",
           alt: "Technical team inspecting an industrial-scale solar power plant",
           isIllustrative: true,
         },
@@ -608,7 +608,7 @@ export const powerSalesPageContent: PowerSalesPageContent = {
         description:
           "Manufacturing facilities and production plants seeking diversified renewable sourcing alongside operational dependability.",
         image: {
-          src: "/images/why-choose-us-engineers.jpg",
+          src: "/images/about-engineers-inspecting.jpg",
           alt: "Industrial energy engineers reviewing solar generation arrays",
           isIllustrative: true,
         },

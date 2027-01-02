@@ -1,8 +1,13 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useState } from "react";
-import { ConfirmDialog, FormSection } from "@/components/admin";
+import {
+  ConfirmDialog,
+  FormSection,
+  LoadingSkeleton,
+} from "@/components/admin";
 import {
   asRecord,
   asString,
@@ -11,23 +16,23 @@ import {
   type FieldErrors,
   type SectionDraft,
 } from "@/components/admin/pages/section-editors";
-import { MediaAssetPicker } from "@/components/admin/settings/media-asset-picker";
 import { Button } from "@/components/ui/button";
 import {
   isStringItemEmpty,
   truncatePreview,
 } from "@/lib/utils/cms-content-check";
+import { asRecordArray, asStringArray } from "@/lib/utils/cms-parsers";
 import type { MediaAssetOption } from "@/services/admin-settings.service";
 
-function asStringArray(value: unknown): string[] {
-  return Array.isArray(value)
-    ? value.filter((item): item is string => typeof item === "string")
-    : [];
-}
-
-function asRecordArray(value: unknown): Record<string, unknown>[] {
-  return Array.isArray(value) ? value.map((item) => asRecord(item)) : [];
-}
+const MediaAssetPicker = dynamic(
+  () =>
+    import("@/components/admin/settings/media-asset-picker").then(
+      (mod) => mod.MediaAssetPicker,
+    ),
+  {
+    loading: () => <LoadingSkeleton className="h-24 w-full rounded-card" />,
+  },
+);
 
 export function StringListEditor({
   idPrefix,

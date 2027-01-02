@@ -11,12 +11,12 @@ import {
 } from "@/lib/api";
 import { pickDefinedFields } from "@/lib/validations/api";
 import {
-  isApprovedImageMimeType,
   SITE_SETTINGS_ALLOWED_FIELDS,
   type NavigationItemsUpdateInput,
   type SiteSettingsUpdateInput,
   type SocialLinksUpdateInput,
 } from "@/lib/validations/settings";
+import { assertApprovedMediaIds } from "@/services/admin-media-checks";
 import type { Json, Tables, TablesUpdate } from "@/types/database";
 
 export type SiteSettingsRow = Tables<"site_settings">;
@@ -143,48 +143,6 @@ export async function getAdminSettingsPayload(
     socialLinks,
     navigationItems,
   };
-}
-
-async function assertApprovedMediaIds(
-  supabase: TypedSupabaseClient,
-  mediaIds: readonly string[],
-): Promise<void> {
-  const uniqueIds = Array.from(new Set(mediaIds));
-  if (uniqueIds.length === 0) return;
-
-  const { data, error } = await supabase
-    .from("media_assets")
-    .select("id, is_public, mime_type, bucket_id")
-    .in("id", uniqueIds);
-
-  if (error) {
-    throw mapSupabaseError(error, "Failed to validate selected media assets.");
-  }
-
-  const byId = new Map((data ?? []).map((item) => [item.id, item]));
-
-  for (const id of uniqueIds) {
-    const asset = byId.get(id);
-    if (!asset) {
-      throw new ApiError({
-        status: 400,
-        code: "VALIDATION_ERROR",
-        message: "One or more selected media assets do not exist.",
-      });
-    }
-    if (
-      !asset.is_public ||
-      asset.bucket_id !== "public-media" ||
-      !isApprovedImageMimeType(asset.mime_type)
-    ) {
-      throw new ApiError({
-        status: 400,
-        code: "VALIDATION_ERROR",
-        message:
-          "Selected media assets must be public raster images (JPEG, PNG, WebP, or AVIF).",
-      });
-    }
-  }
 }
 
 export async function updateSiteSettings(

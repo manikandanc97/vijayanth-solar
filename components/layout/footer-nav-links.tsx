@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NavigationIcon } from "@/components/layout/navigation-icon";
 import { cn } from "@/lib/utils/cn";
+import { isRouteActive } from "@/lib/utils/navigation";
 import type { NavigationIconName } from "@/types/content";
 
 export interface FooterNavLinkItem {
@@ -17,11 +18,6 @@ export interface FooterNavLinkItem {
 
 interface FooterNavLinksProps {
   items: FooterNavLinkItem[];
-}
-
-function isRouteActive(pathname: string, routeHref: string): boolean {
-  if (routeHref === "/") return pathname === "/";
-  return pathname === routeHref || pathname.startsWith(`${routeHref}/`);
 }
 
 export function FooterNavLinks({ items }: FooterNavLinksProps) {

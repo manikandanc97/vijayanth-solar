@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import "@/styles/public-patterns.css";
 import { AnimationProvider } from "@/components/animations/animation-provider";
 import { Footer } from "@/components/layout/footer";
 import { GlobalLoader } from "@/components/layout/global-loader";

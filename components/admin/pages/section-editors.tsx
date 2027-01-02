@@ -11,12 +11,13 @@ import {
   Layers,
   Star,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import {
   FormField as BaseFormField,
   FormSection,
+  LoadingSkeleton,
   StatusBadge,
 } from "@/components/admin";
-import { MediaAssetPicker } from "@/components/admin/settings/media-asset-picker";
 import {
   Select,
   SelectContent,
@@ -26,6 +27,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils/cn";
+
+const MediaAssetPicker = dynamic(
+  () =>
+    import("@/components/admin/settings/media-asset-picker").then(
+      (mod) => mod.MediaAssetPicker,
+    ),
+  {
+    loading: () => <LoadingSkeleton className="h-24 w-full rounded-card" />,
+  },
+);
 import type {
   CapacitySummaryTotals,
   PageRow,
@@ -148,6 +159,10 @@ export interface PageSeoDraft {
   is_placeholder: boolean;
 }
 
+import { asRecord, asString } from "@/lib/utils/cms-parsers";
+
+export { asRecord, asString };
+
 export type FieldErrors = Record<string, string[]>;
 
 export function getFirstError(
@@ -155,17 +170,6 @@ export function getFirstError(
   key: string,
 ): string | undefined {
   return errors[key]?.[0];
-}
-
-export function asRecord(value: unknown): Record<string, unknown> {
-  if (value && typeof value === "object" && !Array.isArray(value)) {
-    return value as Record<string, unknown>;
-  }
-  return {};
-}
-
-export function asString(value: unknown, fallback = ""): string {
-  return typeof value === "string" ? value : fallback;
 }
 
 export function ToggleRow({

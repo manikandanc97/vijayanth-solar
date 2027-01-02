@@ -16,6 +16,7 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -27,7 +28,7 @@ import {
 } from "@/components/admin/edit-mode-controls";
 import { FormField } from "@/components/admin/form-field";
 import { FormSection } from "@/components/admin/form-section";
-import { MediaAssetPicker } from "@/components/admin/settings/media-asset-picker";
+import { LoadingSkeleton } from "@/components/admin/loading-skeleton";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { useAdminToast } from "@/components/admin/toast";
 import { Button } from "@/components/ui/button";
@@ -52,7 +53,26 @@ import type {
 import type { MediaAssetOption } from "@/services/admin-settings.service";
 import type { BlogContentBlock } from "@/types/content";
 import type { Database } from "@/types/database";
-import { BlogContentBlockEditor } from "./blog-content-block-editor";
+
+const MediaAssetPicker = dynamic(
+  () =>
+    import("@/components/admin/settings/media-asset-picker").then(
+      (mod) => mod.MediaAssetPicker,
+    ),
+  {
+    loading: () => <LoadingSkeleton className="h-24 w-full rounded-card" />,
+  },
+);
+
+const BlogContentBlockEditor = dynamic(
+  () =>
+    import("./blog-content-block-editor").then(
+      (mod) => mod.BlogContentBlockEditor,
+    ),
+  {
+    loading: () => <LoadingSkeleton className="h-64 w-full rounded-card" />,
+  },
+);
 
 type ContentStatus = Database["public"]["Enums"]["content_status"];
 

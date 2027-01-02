@@ -28,8 +28,9 @@ import {
 } from "@/lib/validations/projects";
 import {
   assertApprovedMediaIds,
+  listApprovedRasterMedia,
   MEDIA_ASSET_SELECT,
-} from "@/services/admin-pages.service";
+} from "@/services/admin-media-checks";
 import type { MediaAssetOption } from "@/services/admin-settings.service";
 import type {
   Json,
@@ -105,13 +106,6 @@ const PROJECT_SELECT =
 const PROJECT_IMAGE_SELECT =
   "id, project_id, media_asset_id, alt_text_override, caption, is_cover, display_order, created_at";
 
-const APPROVED_IMAGE_MIMES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-] as const;
-
 async function listBusinessOptions(
   supabase: TypedSupabaseClient,
 ): Promise<ProjectBusinessOption[]> {
@@ -122,23 +116,6 @@ async function listBusinessOptions(
 
   if (error) {
     throw mapSupabaseError(error, "Failed to load business categories.");
-  }
-
-  return data ?? [];
-}
-
-async function listApprovedRasterMedia(
-  supabase: TypedSupabaseClient,
-): Promise<MediaAssetOption[]> {
-  const { data, error } = await supabase
-    .from("media_assets")
-    .select(MEDIA_ASSET_SELECT)
-    .eq("is_public", true)
-    .in("mime_type", [...APPROVED_IMAGE_MIMES])
-    .order("file_name", { ascending: true });
-
-  if (error) {
-    throw mapSupabaseError(error, "Failed to load media assets.");
   }
 
   return data ?? [];

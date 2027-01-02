@@ -12,17 +12,29 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import {
   ConfirmDialog,
   EmptyState,
   FormSection,
+  LoadingSkeleton,
   StatusBadge,
   useAdminToast,
 } from "@/components/admin";
+import { emptyToNull } from "@/components/admin/pages/page-editor-utils";
 import { EditorFormField } from "@/components/admin/pages/section-editors";
-import { MediaAssetPicker } from "@/components/admin/settings/media-asset-picker";
 import { Button } from "@/components/ui/button";
+
+const MediaAssetPicker = dynamic(
+  () =>
+    import("@/components/admin/settings/media-asset-picker").then(
+      (mod) => mod.MediaAssetPicker,
+    ),
+  {
+    loading: () => <LoadingSkeleton className="h-24 w-full rounded-card" />,
+  },
+);
 import {
   Select,
   SelectContent,
@@ -85,11 +97,6 @@ function rowToForm(row: BusinessFeatureRow): FeatureFormState {
     is_visible: row.is_visible,
     status: row.status,
   };
-}
-
-function emptyToNull(v: string): string | null {
-  const t = v.trim();
-  return t === "" ? null : t;
 }
 
 export interface BusinessFeatureGroupEditorProps {

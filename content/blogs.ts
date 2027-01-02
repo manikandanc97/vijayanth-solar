@@ -342,7 +342,7 @@ export const blogArticlesContent: BlogArticle[] = [
     publishedAt: "2026-01-12",
     dateLabel: "12 Jan 2026",
     image: {
-      src: "/images/why-choose-us-engineers.jpg",
+      src: "/images/about-engineers-inspecting.jpg",
       alt: "Renewable energy engineers inspecting solar infrastructure in natural morning light",
       isIllustrative: true,
     },

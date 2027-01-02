@@ -10,6 +10,7 @@ import { SocialIcon } from "@/components/icons/social-icon";
 import { NavigationIcon } from "@/components/layout/navigation-icon";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
+import { isRouteActive } from "@/lib/utils/navigation";
 import { buildWhatsAppDirectLink } from "@/lib/utils/whatsapp";
 import type {
   ContactInfo,
@@ -31,11 +32,6 @@ const ORDERED_SOCIAL_IDS: SocialLink["id"][] = [
   "instagram",
   "whatsapp",
 ];
-
-function isRouteActive(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
 
 export function MobileNavigation({
   items,

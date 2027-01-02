@@ -12,6 +12,14 @@ import {
   isGooglePlacesConfigured,
 } from "@/lib/integrations/google-places";
 import { createPublicClient } from "@/lib/supabase/public";
+import {
+  asNullableString,
+  asRecordArray,
+  asString,
+  asStringArray,
+  isRecord,
+  parseBreadcrumbs,
+} from "@/lib/utils/cms-parsers";
 import { formatReadingTime } from "@/lib/utils/reading-time";
 import type {
   AboutApproachIconName,
@@ -32,7 +40,6 @@ import type {
   BlogContentBlock,
   BlogsInsightsContent,
   BlogsPageContent,
-  BreadcrumbItem,
   BusinessBenefitItem,
   BusinessCategory,
   BusinessesContent,
@@ -151,30 +158,6 @@ export const DEFAULT_HEADER_CTA: HeaderCtaConfig = {
 /* -------------------------------------------------------------------------- */
 /* Internal Helpers                                                            */
 /* -------------------------------------------------------------------------- */
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function asRecordArray(value: unknown): Record<string, unknown>[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter((item): item is Record<string, unknown> =>
-    isRecord(item),
-  );
-}
-
-function asString(value: unknown, fallback = ""): string {
-  return typeof value === "string" ? value : fallback;
-}
-
-function asNullableString(value: unknown): string | null {
-  return typeof value === "string" && value.trim().length > 0 ? value : null;
-}
-
-function asStringArray(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter((item): item is string => typeof item === "string");
-}
 
 function toMediaAsset(
   media: MediaJoin | undefined,
@@ -387,19 +370,6 @@ function formatCapacityValue(
   }
   const formatted = `${Math.round(valueKw).toLocaleString("en-IN")} kW`;
   return { value: valueKw, formatted, unit: "kW" };
-}
-
-function parseBreadcrumbs(raw: Json): BreadcrumbItem[] {
-  if (!Array.isArray(raw)) return [];
-  const items: BreadcrumbItem[] = [];
-  for (const entry of raw) {
-    if (!isRecord(entry)) continue;
-    const label = asString(entry.label).trim();
-    if (!label) continue;
-    const href = asNullableString(entry.href);
-    items.push(href ? { label, href } : { label });
-  }
-  return items;
 }
 
 function parseBlogBlocks(raw: Json): BlogContentBlock[] {

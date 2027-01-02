@@ -17,11 +17,8 @@ import {
   getCategoryOptionPreview,
   isCategoryOptionEmpty,
 } from "@/lib/utils/cms-content-check";
+import { asRecordArray } from "@/lib/utils/cms-parsers";
 import type { SiteSettingsReference } from "@/services/admin-pages.service";
-
-function asRecordArray(value: unknown): Record<string, unknown>[] {
-  return Array.isArray(value) ? value.map((item) => asRecord(item)) : [];
-}
 
 /**
  * Read-only reference to centralized Site Settings so Contact Page never

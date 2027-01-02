@@ -15,8 +15,12 @@ import {
   type PageSectionUpdateInput,
   type PageUpdateInput,
 } from "@/lib/validations/pages";
-import { isApprovedImageMimeType } from "@/lib/validations/settings";
+import {
+  assertApprovedMediaIds,
+  MEDIA_ASSET_SELECT,
+} from "@/services/admin-media-checks";
 import type { MediaAssetOption } from "@/services/admin-settings.service";
+export { assertApprovedMediaIds, MEDIA_ASSET_SELECT };
 import type { Json, Tables, TablesUpdate } from "@/types/database";
 
 export type PageRow = Tables<"pages">;
@@ -110,9 +114,6 @@ const PAGE_SELECT =
 const PAGE_SECTION_SELECT =
   "id, page_id, section_key, eyebrow, heading, heading_accent, description, content, cta_label, cta_href, secondary_cta_label, secondary_cta_href, image_id, is_visible, display_order, status, is_placeholder, created_at, updated_at";
 
-export const MEDIA_ASSET_SELECT =
-  "id, bucket_id, storage_path, public_url, file_name, alt_text, mime_type, width, height, is_illustrative, is_public";
-
 export interface SiteSettingsReference {
   phone: string | null;
   email: string | null;
@@ -152,53 +153,6 @@ function resolveRoutePathForPage(page: Pick<PageRow, "route_path">): string[] {
     paths.add(PUBLIC_ROUTE_PATHS.home);
   }
   return Array.from(paths);
-}
-
-export async function assertApprovedMediaIds(
-  supabase: TypedSupabaseClient,
-  mediaIds: readonly string[],
-): Promise<Map<string, { id: string; public_url: string | null }>> {
-  const uniqueIds = Array.from(new Set(mediaIds));
-  const byId = new Map<string, { id: string; public_url: string | null }>();
-  if (uniqueIds.length === 0) return byId;
-
-  const { data, error } = await supabase
-    .from("media_assets")
-    .select("id, is_public, mime_type, bucket_id, public_url")
-    .in("id", uniqueIds);
-
-  if (error) {
-    throw mapSupabaseError(error, "Failed to validate selected media assets.");
-  }
-
-  for (const row of data ?? []) {
-    byId.set(row.id, { id: row.id, public_url: row.public_url });
-  }
-
-  for (const id of uniqueIds) {
-    const asset = (data ?? []).find((item) => item.id === id);
-    if (!asset) {
-      throw new ApiError({
-        status: 400,
-        code: "VALIDATION_ERROR",
-        message: "One or more selected media assets do not exist.",
-      });
-    }
-    if (
-      !asset.is_public ||
-      asset.bucket_id !== "public-media" ||
-      !isApprovedImageMimeType(asset.mime_type)
-    ) {
-      throw new ApiError({
-        status: 400,
-        code: "VALIDATION_ERROR",
-        message:
-          "Selected media assets must be public raster images (JPEG, PNG, WebP, or AVIF).",
-      });
-    }
-  }
-
-  return byId;
 }
 
 export async function getPageById(

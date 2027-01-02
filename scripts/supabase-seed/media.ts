@@ -105,14 +105,6 @@ export const PUBLIC_MEDIA_MANIFEST: LocalMediaSpec[] = [
     isIllustrative: true,
   },
   {
-    localSrc: "/images/why-choose-us-engineers.jpg",
-    storagePath: "images/why-choose-us-engineers.jpg",
-    altText:
-      "Renewable energy engineers inspecting a large-scale photovoltaic solar power plant in natural morning sunlight",
-    caption: "Illustrative engineering inspection photography",
-    isIllustrative: true,
-  },
-  {
     localSrc: "/logos/Vijayan D G.png",
     storagePath: "logos/vijayan-d-g.png",
     altText: "Vidhyan Cosmic Powers brand logo for light backgrounds",

@@ -15,6 +15,7 @@ import {
   UploadCloud,
   X,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useCallback, useState } from "react";
 import {
@@ -27,6 +28,7 @@ import { ConfirmDialog } from "@/components/admin/confirm-dialog";
 import { EmptyState } from "@/components/admin/empty-state";
 import { ErrorState } from "@/components/admin/error-state";
 import { FormField } from "@/components/admin/form-field";
+import { LoadingSkeleton } from "@/components/admin/loading-skeleton";
 import { Pagination } from "@/components/admin/pagination";
 import { SearchInput } from "@/components/admin/search-input";
 import { TableToolbar } from "@/components/admin/table-toolbar";
@@ -42,20 +44,22 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils/cn";
+import { formatBytes } from "@/lib/utils/format";
 import type {
   MediaAssetWithUsage,
   MediaListResult,
 } from "@/services/admin-media.service";
-import { MediaUploadDropzone } from "./media-upload-dropzone";
+
+const MediaUploadDropzone = dynamic(
+  () =>
+    import("./media-upload-dropzone").then((mod) => mod.MediaUploadDropzone),
+  {
+    loading: () => <LoadingSkeleton className="h-44 w-full rounded-card" />,
+  },
+);
 
 export interface AdminMediaViewProps {
   initialData: MediaListResult;
-}
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
 function formatMimeLabel(mime: string): string {

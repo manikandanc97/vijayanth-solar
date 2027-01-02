@@ -30,8 +30,8 @@ import {
 } from "@/lib/validations/blogs";
 import {
   assertApprovedMediaIds,
-  MEDIA_ASSET_SELECT,
-} from "@/services/admin-pages.service";
+  listApprovedRasterMedia,
+} from "@/services/admin-media-checks";
 import type { MediaAssetOption } from "@/services/admin-settings.service";
 import type { BlogContentBlock } from "@/types/content";
 import type {
@@ -90,36 +90,12 @@ const BLOG_SELECT =
 const BLOG_CATEGORY_SELECT =
   "id, slug, name, description, display_order, is_visible, created_at, updated_at";
 
-const APPROVED_IMAGE_MIMES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-] as const;
-
 function parseStoredBlocks(raw: Json): BlogContentBlock[] {
   const parsed = blogContentBlocksSchema.safeParse(raw);
   if (parsed.success) {
     return parsed.data;
   }
   return [];
-}
-
-async function listApprovedRasterMedia(
-  supabase: TypedSupabaseClient,
-): Promise<MediaAssetOption[]> {
-  const { data, error } = await supabase
-    .from("media_assets")
-    .select(MEDIA_ASSET_SELECT)
-    .eq("is_public", true)
-    .in("mime_type", [...APPROVED_IMAGE_MIMES])
-    .order("file_name", { ascending: true });
-
-  if (error) {
-    throw mapSupabaseError(error, "Failed to load media assets.");
-  }
-
-  return data ?? [];
 }
 
 async function assertValidCategory(

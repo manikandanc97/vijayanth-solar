@@ -253,7 +253,7 @@ export const whyChooseUsContent: WhyChooseUsContent = {
   description:
     "With a focus on renewable energy infrastructure and business-oriented power solutions, Vidhyan Cosmic Powers aims to contribute to a more sustainable and responsible energy future.",
   image: {
-    src: "/images/why-choose-us-engineers.jpg",
+    src: "/images/about-engineers-inspecting.jpg",
     alt: "Renewable energy engineers inspecting a large-scale photovoltaic solar power plant in natural morning sunlight",
     isIllustrative: true,
   },

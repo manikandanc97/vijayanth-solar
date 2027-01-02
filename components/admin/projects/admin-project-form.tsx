@@ -8,6 +8,7 @@ import {
   Trash2,
   Wand2,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
@@ -18,10 +19,10 @@ import {
   EditModeFieldset,
   FormField,
   FormSection,
+  LoadingSkeleton,
   StatusBadge,
   useAdminToast,
 } from "@/components/admin";
-import { MediaAssetPicker } from "@/components/admin/settings/media-asset-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -40,7 +41,26 @@ import type {
   ProjectRow,
 } from "@/services/admin-projects.service";
 import type { MediaAssetOption } from "@/services/admin-settings.service";
-import { ProjectGalleryManager } from "./project-gallery-manager";
+
+const MediaAssetPicker = dynamic(
+  () =>
+    import("@/components/admin/settings/media-asset-picker").then(
+      (mod) => mod.MediaAssetPicker,
+    ),
+  {
+    loading: () => <LoadingSkeleton className="h-24 w-full rounded-card" />,
+  },
+);
+
+const ProjectGalleryManager = dynamic(
+  () =>
+    import("./project-gallery-manager").then(
+      (mod) => mod.ProjectGalleryManager,
+    ),
+  {
+    loading: () => <LoadingSkeleton className="h-56 w-full rounded-card" />,
+  },
+);
 
 export interface AdminProjectFormProps {
   mode: "create" | "edit";

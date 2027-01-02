@@ -22,6 +22,7 @@ export interface UploadQueueItem {
   duplicateAssetId?: string;
 }
 
+import { formatBytes } from "@/lib/utils/format";
 export interface MediaUploadDropzoneProps {
   multiple?: boolean;
   compact?: boolean;
@@ -31,12 +32,6 @@ export interface MediaUploadDropzoneProps {
 }
 
 const ACCEPTED_TYPES = "image/jpeg,image/png,image/webp,image/avif";
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
 
 function uploadFileWithProgress(
   endpoint: string,
